@@ -6,7 +6,8 @@
     design
 }
 
-.pw_voom_fit <- function(counts, design, donor = NULL, filter_low = TRUE) {
+.pw_voom_fit <- function(counts, design, donor = NULL, filter_low = TRUE,
+                         keep_expression = FALSE) {
     if (!requireNamespace("limma", quietly = TRUE) ||
         !requireNamespace("edgeR", quietly = TRUE)) {
         stop("Install the Bioconductor packages limma and edgeR for count models.")
@@ -60,30 +61,40 @@
     }
     fit <- limma::lmFit(v, design, block = donor, correlation = correlation)
     out$fit <- limma::eBayes(fit)
+    if (keep_expression) out$expression <- v$E
     out$weights <- v$weights
     out$correlation <- correlation
     out
 }
 
-detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
-                                donor = NULL, filter_low = TRUE) {
-    if (!(is.matrix(counts) || inherits(counts, "Matrix")))
-        stop("Supply a genes-by-specimens count matrix.")
-    if (!is.numeric(time) || !is.null(dim(time)) || length(time) != ncol(counts) ||
-        any(!is.finite(time))) stop("Supply one finite numeric time per specimen.")
-    if (!is.numeric(periods) || !is.null(dim(periods)) || !length(periods) ||
-        any(!is.finite(periods) | periods <= 0) || anyDuplicated(periods))
-        stop("periods must be distinct positive finite numbers in the units of time.")
-    nuisance <- .pw_voom_covariates(covariates, length(time))
+.pw_clock_basis <- function(time, periods) {
     pairs <- lapply(periods, function(period) {
         angle <- 2 * pi * ((time %% period) / period)
         basis <- cbind(cos(angle), sin(angle))
         basis[abs(basis) < 10 * .Machine$double.eps] <- 0
         basis
     })
-    design <- cbind(nuisance, do.call(cbind, unname(pairs)))
-    colnames(design) <- c(colnames(nuisance), as.vector(rbind(
-        paste0("cos", seq_along(periods)), paste0("sin", seq_along(periods)))))
+    basis <- do.call(cbind, unname(pairs))
+    colnames(basis) <- as.vector(rbind(paste0("cos", seq_along(periods)),
+                                       paste0("sin", seq_along(periods))))
+    basis
+}
+
+.pw_clock_design <- function(time, n, periods, covariates) {
+    if (!is.numeric(time) || !is.null(dim(time)) || length(time) != n ||
+        any(!is.finite(time))) stop("Supply one finite numeric time per specimen.")
+    if (!is.numeric(periods) || !is.null(dim(periods)) || !length(periods) ||
+        any(!is.finite(periods) | periods <= 0) || anyDuplicated(periods))
+        stop("periods must be distinct positive finite numbers in the units of time.")
+    cbind(.pw_voom_covariates(covariates, n), .pw_clock_basis(time, periods))
+}
+
+detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
+                                donor = NULL, filter_low = TRUE) {
+    if (!(is.matrix(counts) || inherits(counts, "Matrix")))
+        stop("Supply a genes-by-specimens count matrix.")
+    design <- .pw_clock_design(time, ncol(counts), periods, covariates)
+    n_nuisance <- ncol(design) - 2L * length(periods)
     model <- .pw_voom_fit(counts, design, donor, filter_low)
     tables <- lapply(seq_along(periods), function(i) {
         period <- unname(periods[i])
@@ -91,7 +102,7 @@ detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
                           phase = NA_real_, F = NA_real_, p_voom = NA_real_,
                           q_voom = NA_real_, status = "filtered", stringsAsFactors = FALSE)
         if (is.null(model$fit)) return(ans)
-        cols <- ncol(nuisance) + (i - 1L) * 2L + 1:2
+        cols <- n_nuisance + (i - 1L) * 2L + 1:2
         tab <- limma::topTable(model$fit, coef = cols, number = Inf, sort.by = "none")
         beta <- model$fit$coefficients[, cols, drop = FALSE]
         keep <- model$keep

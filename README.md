@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.2.0.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.3.0.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 ```r
 library(PhaseWeave)
@@ -69,6 +69,48 @@ effects <- merge(bulk, voom24[, c("gene", "p_voom", "q_voom")], by = "gene")
 ```
 
 The default count filter can change the tested family relative to the ensemble. For repeated specimens from the same donor, pass `donor` to the count model to estimate a common within-donor correlation. Sparse cell data should first be aggregated by specimen and cell type using `pseudobulk_counts()`.
+
+## Inspect one gene and its replicates
+
+Fit the same periods and covariates used for detection. A profile can then be plotted for any retained gene without rerunning voom. The first view shows the combined fit over elapsed time. The second folds observations onto the selected period after adjusting for the other fitted clocks. In both panels, fitted nuisance effects are centered at their specimen mean.
+
+```r
+# Try this with expr and time from the first example.
+profiles <- fit_rhythm_profiles(expr, time, periods = 24)
+early <- gene_profile(profiles, "early", period = 24)
+plot(early, time_unit = "hours")
+early$samples
+early$components
+
+# With raw bulk or cell-type pseudobulk counts:
+profiles <- fit_rhythm_profiles(counts, meta$time, periods = periods,
+                               method = "voom", covariates = meta["batch"])
+plot(gene_profile(profiles, "your_gene_id", period = 24), time_unit = "hours")
+```
+
+Points represent individual biological specimens. Specimens sharing a time are spread slightly on the horizontal axis for visibility. A rug mark indicates missing expression. The returned tables retain exact times, observed and fitted expression, residuals, and the values shown in each panel. The plotted curve represents the fitted fundamental at each specified clock. The [mouse liver example](inst/examples/plot-bmal1.R) uses the public GSE108688 count matrix and plots all 18 normal-chow specimens.
+
+To use the same fitted curves in **platycycle**, call `export_platycycle(profiles, genes, "clock-panel", view = "phase", period = 24, time_unit = "hours")`, with `genes` a character vector of retained IDs. The new directory contains two CSVs and a dataset configuration. Use it as the viewer's data directory and add the object in `config.json` to its `DATASET_CONFIG` list. The configured groups label the fitted curve and the specimens separately.
+
+## Compare sampling schedules before collection
+
+Each entry in a schedule is one independent specimen. Duplicate times allocate extra biological replicates. Record elapsed time through the whole experiment in common units across all clocks.
+
+```r
+at_times <- function(days) as.vector(outer(24 * days, c(0, 6, 12, 18), "+"))
+schedules <- list(
+  more_days = at_times(seq(0, 55, by = 5)),
+  more_replicates = rep(at_times(seq(0, 55, by = 11)), each = 2)
+)
+plan <- simulate_design(schedules, periods = c(daily = 24, lunar = 29.53 * 24),
+                        n_sim = 100, amplitude = c(0.55, 0.7), dispersion = 0.2,
+                        dropout = 0.1, seed = 197)
+plan$summary
+plan$by_period
+plot(plan, metric = "power")
+```
+
+Choose amplitudes, baseline counts, dispersion, and frequency of rhythmic genes that reflect your proposed experiment. The simulator draws negative-binomial counts with known phases, drops planned specimens at the specified probabilities and fits each retained schedule using the joint count model. Compare power, false discoveries, wrong-clock calls, and circular phase error. The output includes fit success and Monte Carlo standard errors. Failed fits count as zero discoveries in the power calculation. Phase error is conditional on obtaining an estimate. A schedule table with a `dropout` column can model different loss probabilities for different specimens. [Equal-budget example and assumptions](inst/examples/design-planning/README.md)
 
 ## Compare rhythmic responses between conditions
 
