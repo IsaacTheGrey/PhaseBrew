@@ -1,0 +1,188 @@
+# Numerical columns of an orthogonal basis for the nuisance model.
+.pw_nuisance <- function(covariates, n) {
+    design <- matrix(1, n, 1L)
+    if (!is.null(covariates)) {
+        if (!(is.data.frame(covariates) || is.matrix(covariates)) || nrow(covariates) != n)
+            stop("covariates must have one row per sample")
+        covariates <- as.data.frame(covariates)
+        if (anyNA(covariates)) stop("covariates contain missing values")
+        varying <- vapply(covariates, function(x) length(unique(x)) > 1L, logical(1))
+        if (any(varying)) design <- stats::model.matrix(~ ., covariates[, varying, drop = FALSE])
+    }
+    if (any(!is.finite(design))) stop("covariates must produce a finite model matrix")
+    unname(design)
+}
+
+# Successive splits avoid collisions from concatenated categorical labels or rounded times.
+.pw_strata <- function(design, blocks) {
+    groups <- list(seq_len(nrow(design)))
+    fields <- as.list(as.data.frame(design))
+    if (!is.null(blocks)) fields <- c(fields, list(blocks))
+    for (field in fields) {
+        ids <- match(field, unique(field))
+        if (length(unique(ids)) > 1L)
+            groups <- unname(do.call(c, lapply(groups, function(i) split(i, ids[i]))))
+    }
+    groups
+}
+
+.pw_logbf <- function(r2, d, k, g) {
+    -0.5 * k * log1p(g) - 0.5 * d * log1p(-g / (1 + g) * pmin(r2, 1))
+}
+
+.pw_mixbf <- function(r2, r2_full, d, k, g) {
+    first <- .pw_logbf(r2, d, 2L, g)
+    if (k == 2L) return(first)
+    second <- .pw_logbf(r2_full, d, k, g)
+    hi <- pmax(first, second)
+    hi + log1p(exp(-abs(first - second))) - log(2)
+}
+
+# Compute all permutation scores for one small batch of genes in a matrix multiply.
+.pw_scores <- function(basis, response) {
+    crossprod(response, basis)^2
+}
+
+.pw_empirical <- function(score) {
+    # A tie receives the largest (most conservative) upper-tail probability.
+    rank(-round(score, 12L), ties.method = "max") / length(score)
+}
+
+.pw_permutation_tests <- function(y, ranked, basis, groups, b, d) {
+    n <- nrow(y)
+    k <- ncol(basis)
+    # Within-stratum permutations commute with the nuisance projection. We can
+    # permute the orthonormal Fourier basis once and reuse it across genes.
+    ordering <- seq_len(n)
+    shuffled <- matrix(0, n, k * (b + 1L))
+    shuffled[, seq_len(k)] <- basis
+    for (j in seq_len(b)) {
+        for (ii in groups) if (length(ii) > 1L) ordering[ii] <- ii[sample.int(length(ii))]
+        shuffled[, j * k + seq_len(k)] <- basis[ordering, , drop = FALSE]
+    }
+    first <- seq.int(1L, ncol(shuffled), by = k)
+    result <- matrix(NA_real_, ncol(y), 2L)
+    # Bound intermediate gene-by-permutation matrices to a few MiB each.
+    chunk_size <- max(1L, min(128L, floor(500000 / ncol(shuffled))))
+    for (start in seq.int(1L, ncol(y), by = chunk_size)) {
+        cols <- seq.int(start, min(ncol(y), start + chunk_size - 1L))
+        components <- .pw_scores(shuffled, y[, cols, drop = FALSE])
+        harm <- components[, first, drop = FALSE] + components[, first + 1L, drop = FALSE]
+        full <- harm
+        if (k == 4L) full <- full + components[, first + 2L, drop = FALSE] +
+            components[, first + 3L, drop = FALSE]
+        bayes <- .pw_mixbf(harm, full, d, k, n)
+        components <- .pw_scores(shuffled, ranked[, cols, drop = FALSE])
+        rank_score <- components[, first, drop = FALSE]
+        for (j in seq_len(k - 1L)) rank_score <- rank_score + components[, first + j, drop = FALSE]
+        for (i in seq_along(cols)) {
+            rank_p <- .pw_empirical(rank_score[i, ])
+            best <- pmin(.pw_empirical(harm[i, ]), rank_p, .pw_empirical(bayes[i, ]))
+            result[cols[i], ] <- c(rank_p[1L], mean(best <= best[1L]))
+        }
+    }
+    result
+}
+
+# Fit genes sharing a missingness pattern against exactly the same design.
+.pw_fit_group <- function(values, time, period, design, blocks, permutations, result) {
+    n <- length(time)
+    result$n <- n
+    result$status <- "insufficient_design"
+    if (n < 4L) return(result)
+    angle <- 2 * pi * ((time %% period) / period)
+    harmonic <- cbind(cos(angle), sin(angle))
+    null <- qr(design)
+    design <- design[, null$pivot[seq_len(null$rank)], drop = FALSE]
+    null <- qr(design)
+    d <- n - null$rank
+    fit <- qr(cbind(design, harmonic))
+    if (d <= 2L || fit$rank != null$rank + 2L) return(result)
+    extended <- qr(cbind(design, harmonic, cos(2 * angle), sin(2 * angle)))
+    k <- if (d > 4L && extended$rank == null$rank + 4L) 4L else 2L
+    basis <- qr.Q(if (k == 4L) extended else fit)[, null$rank + seq_len(k), drop = FALSE]
+    y <- t(values)
+    y <- sweep(y, 2L, colMeans(y))
+    resid <- qr.resid(null, y)
+    ss <- colSums(resid^2)
+    keep <- which(ss > .Machine$double.eps^2 * max(1, n^2) * colSums(y^2))
+    result$status <- "constant_after_adjustment"
+    if (!length(keep)) return(result)
+    result$status[keep] <- "ok"
+    y <- y[, keep, drop = FALSE]
+    residual_unit <- sweep(resid[, keep, drop = FALSE], 2L, sqrt(ss[keep]), "/")
+    coef <- qr.coef(fit, y)[null$rank + 1:2, , drop = FALSE]
+    result$amplitude[keep] <- sqrt(colSums(coef^2))
+    phase <- ((atan2(coef[2L, ], coef[1L, ]) / (2 * pi)) %% 1) * period
+    phase[phase >= period] <- 0
+    scores <- crossprod(basis, residual_unit)^2
+    r2 <- pmin(1, colSums(scores[1:2, , drop = FALSE]))
+    phase[r2 <= (.Machine$double.eps * n)^2] <- NA_real_
+    result$phase[keep] <- phase
+    rss_full <- colSums(qr.resid(fit, y)^2)
+    f <- ((d - 2) / 2) * (ss[keep] * r2) / rss_full
+    result$p_harmonic[keep] <- stats::pf(f, 2, d - 2, lower.tail = FALSE)
+    result$log_bf[keep] <- .pw_mixbf(r2, colSums(scores), d, k, n)
+    if (!permutations) return(result)
+    groups <- .pw_strata(design, blocks)
+    if (!any(vapply(groups, function(i) length(unique(time[i] %% period)) > 1L, logical(1)))) {
+        result$status[keep] <- "no_exchangeable_times"
+        return(result)
+    }
+    ranks <- vapply(seq_len(ncol(y)), function(j) rank(y[, j]), numeric(n))
+    rank_resid <- qr.resid(null, ranks)
+    norm <- sqrt(colSums(rank_resid^2))
+    degenerate <- norm <= n * .Machine$double.eps * sqrt(colSums(ranks^2))
+    rank_resid[, degenerate] <- 0
+    norm[degenerate] <- 1
+    perm <- .pw_permutation_tests(residual_unit, sweep(rank_resid, 2L, norm, "/"),
+                                  basis, groups, permutations, d)
+    result$p_rank[keep] <- perm[, 1L]
+    result$p_omnibus[keep] <- perm[, 2L]
+    result
+}
+
+detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = NULL,
+                           permutations = 999L, seed = 1L) {
+    if (!is.matrix(expr) || !is.numeric(expr) || !all(dim(expr) > 0L))
+        stop("expr must be a nonempty numeric genes-by-samples matrix")
+    if (any(is.infinite(expr))) stop("expr contains infinite values")
+    if (!is.numeric(time) || !is.null(dim(time)) || length(time) != ncol(expr) || any(!is.finite(time)))
+        stop("time must contain one finite numeric collection time per sample")
+    if (!is.numeric(period) || length(period) != 1L || !is.finite(period) || period <= 0)
+        stop("period must be one finite positive number")
+    if (!is.numeric(permutations) || length(permutations) != 1L || !is.finite(permutations) ||
+        permutations < 0 || permutations >= .Machine$integer.max || permutations != floor(permutations))
+        stop("permutations must be a nonnegative integer")
+    if (!is.null(blocks) && (!is.atomic(blocks) || !is.null(dim(blocks)) ||
+        length(blocks) != ncol(expr) || anyNA(blocks))) stop("blocks must identify a block for each sample")
+    if (!is.null(seed) && (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) ||
+        abs(seed) > .Machine$integer.max || seed != floor(seed))) stop("seed must be an integer or NULL")
+    design <- .pw_nuisance(covariates, ncol(expr))
+    if (permutations > 0 && !is.null(seed)) {
+        saved_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+        on.exit(if (is.null(saved_seed)) rm(".Random.seed", envir = .GlobalEnv) else
+            assign(".Random.seed", saved_seed, envir = .GlobalEnv))
+        set.seed(seed)
+    }
+    genes <- rownames(expr)
+    if (is.null(genes)) genes <- as.character(seq_len(nrow(expr)))
+    result <- data.frame(gene = genes, period = period, n = 0L, amplitude = NA_real_,
+                         phase = NA_real_, p_harmonic = NA_real_, p_rank = NA_real_,
+                         log_bf = NA_real_, p_omnibus = NA_real_, status = "insufficient_design",
+                         stringsAsFactors = FALSE)
+    available <- !is.na(expr)
+    patterns <- if (all(available)) list(seq_len(nrow(expr))) else
+        split(seq_len(nrow(expr)), apply(available, 1L, function(x) paste(which(x), collapse = ",")))
+    for (ii in patterns) {
+        ok <- available[ii[1L], ]
+        result[ii, ] <- .pw_fit_group(expr[ii, ok, drop = FALSE], time[ok], period,
+                                      design[ok, , drop = FALSE], blocks[ok], permutations,
+                                      result[ii, , drop = FALSE])
+    }
+    for (method in c("harmonic", "rank", "omnibus")) {
+        p <- result[[paste0("p_", method)]]
+        result[[paste0("q_", method)]] <- stats::p.adjust(p, "BH", n = sum(!is.na(p)))
+    }
+    result
+}
