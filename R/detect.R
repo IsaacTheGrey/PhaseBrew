@@ -184,5 +184,41 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
         p <- result[[paste0("p_", method)]]
         result[[paste0("q_", method)]] <- stats::p.adjust(p, "BH", n = sum(!is.na(p)))
     }
+    n_tests <- sum(is.finite(result$p_omnibus))
+    if (n_tests > 0L) {
+        resolution <- permutation_resolution(n_tests, permutations)
+        attr(result, "permutation_resolution") <- resolution
+        if (!any(result$q_omnibus <= 0.05, na.rm = TRUE) &&
+            (is.na(resolution$first_possible_rank) || resolution$first_possible_rank > 1)) {
+            rank <- resolution$first_possible_rank
+            crossing <- if (is.na(rank)) "no rank can cross" else
+                paste("the earliest possible crossing is rank", rank)
+            message("Omnibus test at BH 0.05: ", crossing, " among ", n_tests,
+                    " tested genes with ", permutations, " permutations.")
+        }
+    }
     result
+}
+
+# Plan the Monte Carlo budget for a BH step-up test. The bound is optimistic
+# for restricted permutations and for statistics with tied permutation scores.
+permutation_resolution <- function(n_tests, permutations = 999L, fdr = 0.05,
+                                   target_rank = 1L) {
+    whole <- function(x, minimum) {
+        is.numeric(x) && length(x) == 1L && is.finite(x) &&
+            x >= minimum && x == floor(x)
+    }
+    if (!whole(n_tests, 1)) stop("n_tests must be one positive integer.")
+    if (!whole(permutations, 1)) stop("permutations must be one positive integer.")
+    if (!whole(target_rank, 1) || target_rank > n_tests)
+        stop("target_rank must be an integer from 1 to n_tests.")
+    if (!is.numeric(fdr) || length(fdr) != 1L || !is.finite(fdr) || fdr <= 0 || fdr >= 1)
+        stop("fdr must be a single number strictly between 0 and 1.")
+    p_floor <- 1 / (as.double(permutations) + 1)
+    threshold <- fdr * target_rank / n_tests
+    first_rank <- ceiling(n_tests / ((as.double(permutations) + 1) * fdr))
+    data.frame(n_tests, permutations, fdr, p_floor,
+               first_possible_rank = if (first_rank <= n_tests) first_rank else NA_real_,
+               target_rank, bh_threshold = threshold,
+               min_permutations = ceiling(n_tests / (fdr * target_rank)) - 1)
 }

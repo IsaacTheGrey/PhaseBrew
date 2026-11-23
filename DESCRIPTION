@@ -1,6 +1,6 @@
 Package: PhaseWeave
 Title: Detect Fixed-Period Expression Rhythms and Infer Sample Phase
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Federico", "Scaramuzza", role = c("aut", "cre"),
     email = "108881168+IsaacTheGrey@users.noreply.github.com")
 Description: Test a prespecified biological period in bulk expression and
@@ -8,7 +8,9 @@ Description: Test a prespecified biological period in bulk expression and
     replication. Combine Gaussian harmonic regression, rank permutation
     tests, and Bayesian model comparison using joint permutation calibration.
     Estimate the phase of an independent sample using calibrated markers
-    with known peak phases.
+    with known peak phases. Evaluate sampling designs, fit precision-weighted
+    joint periodic models, compare rhythms between conditions and calibrate
+    circular prediction intervals using independent labeled specimens.
 License: file LICENSE
 Encoding: UTF-8
-Suggests: Matrix, limma, edgeR, MetaCycle
+Suggests: Matrix, limma, edgeR (>= 4.0.0), MetaCycle, statmod

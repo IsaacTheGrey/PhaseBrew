@@ -1,0 +1,45 @@
+library(PhaseWeave)
+if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {
+    set.seed(827)
+    times <- sort(runif(52, 0, 65 * 24))
+    times[2L] <- times[1L]
+    ps <- c(day = 24, moon = 29.53 * 24)
+    batch <- factor(rep(1:2, length.out = length(times)))
+    donor <- rep(seq_len(13), each = 4)
+    counts <- matrix(rnbinom(52 * 87, mu = 100, size = 40), 87,
+                     dimnames = list(paste0("g", 1:87), NULL))
+    counts[1L, ] <- round(150 * 2^(1.5 * cos(2 * pi * (times - 3) / ps[1]) +
+                                      0.8 * cos(2 * pi * (times - 280) / ps[2])))
+    counts[2L, ] <- 0
+    result <- detect_rhythms_voom(counts, times, ps, data.frame(batch), filter_low = FALSE)
+    keep <- rowSums(counts) > 0
+    dge <- edgeR::normLibSizes(edgeR::DGEList(counts[keep, ]))
+    design <- cbind(stats::model.matrix(~batch), cos(2 * pi * times / ps[1]),
+                    sin(2 * pi * times / ps[1]), cos(2 * pi * times / ps[2]),
+                    sin(2 * pi * times / ps[2]))
+    fit <- limma::eBayes(limma::lmFit(limma::voom(dge, design), design))
+    for (i in 1:2) {
+        cols <- 2L + 2L * (i - 1L) + 1:2
+        ref <- limma::topTable(fit, coef = cols, number = Inf, sort.by = "none")
+        rows <- result$period == ps[i] & result$status == "ok"
+        stopifnot(isTRUE(all.equal(result$p_voom[rows], ref$P.Value, tolerance = 1e-9)))
+    }
+    hits <- result[result$gene == "g1", ]
+    stopifnot(abs(hits$phase[1L] - 3) < 1, abs(hits$phase[2L] - 280) < 20,
+              all(hits$q_voom < 0.05), all(result$status[result$gene == "g2"] == "filtered"),
+              isTRUE(all.equal(result$q_voom, p.adjust(result$p_voom, "BH"))))
+    expect_error <- function(x) inherits(try(force(x), silent = TRUE), "try-error")
+    stopifnot(expect_error(detect_rhythms_voom(counts, times, c(24, 24))),
+              expect_error(detect_rhythms_voom(counts, rep(c(3, 15), 26))),
+              expect_error(detect_rhythms_voom(counts, rep(c(0, 12), 26))),
+              expect_error(detect_rhythms_voom(counts, times,
+                                               covariates = data.frame(alias = cos(2*pi*times/24)))),
+              expect_error(detect_rhythms_voom(counts + 0.2, times)))
+    if (requireNamespace("statmod", quietly = TRUE)) {
+        # Coincident observations from each subject share stable gene-specific offsets.
+        offsets <- matrix(rnorm(nrow(counts) * 13, sd = 0.5), nrow(counts))
+        repeated <- round(counts * exp(offsets[, donor]))
+        blockfit <- detect_rhythms_voom(repeated, times, donor = donor)
+        stopifnot(attr(blockfit, "donor_correlation") > 0.1)
+    }
+}
