@@ -1,0 +1,86 @@
+---
+title: "Detect and plot a rhythm in bulk RNA-seq"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Detect and plot a rhythm in bulk RNA-seq}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE,
+                      fig.width = 7, fig.height = 4)
+have_voom <- requireNamespace("edgeR", quietly = TRUE) &&
+  requireNamespace("limma", quietly = TRUE)
+```
+
+Suppose two days of RNA-seq sampling produced independent specimens at irregular times. Does expression follow a 24-hour cycle, and at what hour does it peak? Here we plant one transcript with a peak at hour 5 and use it to check the interpretation of both the count model and the gene plot.
+
+## Assemble the count matrix and collection times
+
+```{r specimens}
+library(PhaseWeave)
+set.seed(37)
+period <- 24
+time <- rep(c(0, 3.5, 8, 12, 17, 21, 24, 28, 33, 37, 42, 46),
+            times = c(2, 1, 2, 2, 1, 2, 2, 2, 1, 2, 2, 1))
+samples <- data.frame(id = sprintf("fish%02d", seq_along(time)), time = time)
+genes <- c("early_peak", paste0("background_", seq_len(59)))
+mu <- outer(runif(length(genes), 60, 200), runif(nrow(samples), 0.8, 1.2))
+mu[1, ] <- mu[1, ] * 2^(1.2 * cos(2 * pi * (time - 5) / period))
+counts <- matrix(rnbinom(length(mu), mu = mu, size = 20), nrow = length(genes),
+                 dimnames = list(genes, samples$id))
+
+# Match by specimen ID even if the sample sheet arrived in a different order.
+samples <- samples[order(samples$id, decreasing = TRUE), ]
+stopifnot(!anyDuplicated(samples$id), !anyDuplicated(colnames(counts)),
+          setequal(samples$id, colnames(counts)))
+samples <- samples[match(colnames(counts), samples$id), ]
+design <- check_design(samples, periods = period)
+design$coverage[, c("n_phases", "largest_gap", "joint_rank_gain", "status")]
+```
+
+Each column is a collected specimen. Keep replicates at the same time as separate columns and omit a specimen that was never collected. A zero in a count column means the gene was measured with zero reads. Use elapsed hours from one common origin so the second cycle remains visible.
+
+## Test raw counts and inspect a gene
+
+The next two chunks use edgeR and limma, which can be installed with `BiocManager::install(c("edgeR", "limma"))`. Give the count model the full raw matrix so it can estimate library normalization factors and precision weights across genes.
+
+```{r voom, eval=have_voom}
+result <- detect_rhythms_voom(counts, samples$time, periods = period)
+cols <- c("gene", "amplitude", "phase", "p_voom", "q_voom", "status")
+result[order(result$q_voom, result$p_voom)[1:4], cols]
+```
+
+`phase` gives the fitted peak hour since the chosen origin, modulo 24. An `amplitude` of 1 represents a one-log2-unit rise from the fitted mean to the peak. With several prespecified periods in the call, each test is conditional on the other periods and `q_voom` adjusts across the tested gene-period pairs. For repeated collections from the same donor, keep unique collection IDs and supply donor IDs in column order through `donor` (requires statmod).
+
+```{r gene-profile, eval=have_voom, fig.alt="Individual specimens and the fitted early_peak rhythm over elapsed time and folded onto a 24-hour cycle.", fig.cap="Each point represents one biological specimen. The elapsed-time panel keeps the two cycles visible. The folded panel overlays them."}
+fits <- fit_rhythm_profiles(counts, samples$time, periods = period, method = "voom")
+profile <- gene_profile(fits, "early_peak", period = period)
+plot(profile, time_unit = "hours")
+profile$components
+```
+
+Compare the two cycles in the elapsed-time panel before interpreting the folded peak. Replicates at the same time are spread horizontally for visibility. Their exact times and residuals are in `profile$samples`. If you fit batch effects or several periods during detection, pass those same predictors when fitting the profiles.
+
+## Combine three tests on normalized expression
+
+The ensemble accepts approximately constant-variance normalized expression. Here we use log-CPM on the simulated libraries and mark one gene measurement as missing. In the output, `n` counts the observed specimens for each gene.
+
+```{r ensemble}
+expression <- normalize_counts(counts)
+expression["early_peak", 2] <- NA_real_
+ensemble <- detect_rhythms(expression, samples$time, period = period,
+                           permutations = 1999, seed = 41)
+ensemble[ensemble$gene == "early_peak",
+         c("gene", "n", "phase", "p_harmonic", "p_rank", "log_bf",
+           "p_omnibus", "q_omnibus", "status")]
+```
+
+The estimated peak for `early_peak` is `r round(ensemble$phase[ensemble$gene == "early_peak"], 1)` hours, close to the planted peak at hour 5 even with one measurement missing. The three scores summarize a harmonic regression, a rank-based test and a Bayesian model comparison. They share the same data. The omnibus test calibrates their combination by applying the same permutations to all three methods. Interpret `q_omnibus` across the genes tested. The rank and Bayesian components can detect a second harmonic, while the reported peak describes the fundamental.
+
+The permutation test assumes observations are exchangeable under the null within the specified strata. Use `blocks` for exchangeable groups and `covariates` for mean effects that need adjustment. Serial correlation within a donor requires separate consideration. For a transcriptome-wide study, check the permutation budget before fitting. With 20,000 genes, the following reports the minimum budget that can reach the BH threshold at rank 200.
+
+```{r resolution}
+permutation_resolution(20000, permutations = 1999, fdr = 0.05, target_rank = 200)
+```

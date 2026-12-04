@@ -6,7 +6,16 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.1.0.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+Install the built source archive with `R CMD INSTALL PhaseWeave_0.3.2.tar.gz`. It includes the rendered vignettes. To build them when installing from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. From a local checkout, run `R CMD build PhaseWeave` in the parent directory and install the resulting archive. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+
+Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
+
+| Workflow | R command |
+| --- | --- |
+| Test a daily rhythm in bulk RNA-seq and plot a gene across two cycles | `vignette("bulk-rhythms", package = "PhaseWeave")` |
+| Aggregate cells by specimen, handle an absent cell type, and test cell-type rhythms | `vignette("single-cell-pseudobulk", package = "PhaseWeave")` |
+| Predict unknown specimen phases and evaluate circular prediction intervals | `vignette("marker-phase", package = "PhaseWeave")` |
+| Compare equal-budget designs for daily and lunar clocks before collecting samples | `vignette("sampling-design", package = "PhaseWeave")` |
 
 ```r
 library(PhaseWeave)
@@ -23,7 +32,7 @@ result[, c("gene", "amplitude", "phase", "q_omnibus", "status")]
 
 ## From RNA-seq counts
 
-For bulk counts, give each biological specimen its own column. Start from the full expression matrix when estimating library sizes. Read-depth normalization with `normalize_counts()` returns log2(CPM + 0.5). A variance-stabilized or composition-normalized expression matrix can also be supplied directly. Fit the experimental groups separately when their rhythmic responses may differ.
+For bulk counts, give each biological specimen its own column. Start from the full expression matrix when estimating library sizes. Read-depth normalization with `normalize_counts()` returns log2(CPM + 0.5). A variance-stabilized or composition-normalized expression matrix can also be supplied directly. Use the interaction model below to test for a difference in rhythmic response between two groups.
 
 ```r
 # counts: genes x specimens. samples: one row per biological specimen.
@@ -44,6 +53,86 @@ cell_type_results <- lapply(by_type, function(i) {
 
 A missing replicate is simply absent. An unobserved cell type in a specimen contributes no column. An observed gene count of zero stays in the matrix. Each cell-type fit has its own gene-level multiple-testing adjustment. For a study-wide gene-by-cell-type claim, adjust the raw p-values across the planned family.
 
+## Check the design and fit more than one period
+
+Keep all times and periods in one unit. For a lunar entrainment experiment, use the duration of the actual experimental cycle. Here both periods are specified in hours.
+
+```r
+periods <- c(daily = 24, lunar = 29.53 * 24)
+design <- check_design(meta, periods = periods, covariates = "batch")
+design$coverage
+design$alias
+plot(design)
+```
+
+The coverage table reports the largest unsampled arc per cycle, the number of cycles spanned, and whether each sine/cosine pair adds two estimable coefficients after accounting for batch and the other periods. Near-alias warnings summarize overlap among the sampled waves. If daily and lunar phase track each other on the observed dates, their separate effects can have large uncertainty even with many replicates.
+
+For raw bulk or cell-type pseudobulk counts, install limma and edgeR with Bioconductor. The count model uses TMM library normalization, voom precision weights and empirical Bayes variance moderation. Its gene-by-period table tests each period conditional on the other periods and covariates. It compares full and reduced models using the same gene-specific weights and, when supplied, within-donor correlation. BH adjustment covers the tested gene–period pairs in that call.
+
+```r
+joint <- detect_rhythms_voom(counts, meta$time, periods = periods,
+                             covariates = meta["batch"])
+# Compare the count and ensemble results at a single, prespecified period.
+voom24 <- detect_rhythms_voom(counts, meta$time, periods = 24)
+effects <- merge(bulk, voom24[, c("gene", "p_voom", "q_voom")], by = "gene")
+```
+
+The default count filter can change the tested family relative to the ensemble. For repeated specimens from the same donor, pass `donor` to the count model to estimate a common within-donor correlation. Sparse cell data should first be aggregated by specimen and cell type using `pseudobulk_counts()`.
+
+## Inspect one gene and its replicates
+
+Fit the same periods and covariates used for detection. A profile can then be plotted for any retained gene without rerunning voom. The first view shows the combined fit over elapsed time. The second folds observations onto the selected period after adjusting for the other fitted clocks. In both panels, fitted nuisance effects are centered at their specimen mean.
+
+```r
+# Try this with expr and time from the first example.
+profiles <- fit_rhythm_profiles(expr, time, periods = 24)
+early <- gene_profile(profiles, "early", period = 24)
+plot(early, time_unit = "hours")
+early$samples
+early$components
+
+# With raw bulk or cell-type pseudobulk counts:
+profiles <- fit_rhythm_profiles(counts, meta$time, periods = periods,
+                               method = "voom", covariates = meta["batch"])
+plot(gene_profile(profiles, "your_gene_id", period = 24), time_unit = "hours")
+```
+
+Points represent individual biological specimens. Specimens sharing a time are spread slightly on the horizontal axis for visibility. A rug mark indicates missing expression. The returned tables retain exact times, observed and fitted expression, residuals, and the values shown in each panel. The plotted curve represents the fitted fundamental at each specified clock. The [mouse liver example](inst/examples/plot-bmal1.R) uses the public GSE108688 count matrix and plots all 18 normal-chow specimens.
+
+To use the same fitted curves in **platycycle**, call `export_platycycle(profiles, genes, "clock-panel", view = "phase", period = 24, time_unit = "hours")`, with `genes` a character vector of retained IDs. The new directory contains two CSVs and a dataset configuration. Use it as the viewer's data directory and add the object in `config.json` to its `DATASET_CONFIG` list. The configured groups label the fitted curve and the specimens separately.
+
+## Compare sampling schedules before collection
+
+Each entry in a schedule is one independent specimen. Duplicate times allocate extra biological replicates. Record elapsed time through the whole experiment in common units across all clocks.
+
+```r
+at_times <- function(days) as.vector(outer(24 * days, c(0, 6, 12, 18), "+"))
+schedules <- list(
+  more_days = at_times(seq(0, 55, by = 5)),
+  more_replicates = rep(at_times(seq(0, 55, by = 11)), each = 2)
+)
+plan <- simulate_design(schedules, periods = c(daily = 24, lunar = 29.53 * 24),
+                        n_sim = 100, amplitude = c(0.55, 0.7), dispersion = 0.2,
+                        dropout = 0.1, seed = 197)
+plan$summary
+plan$by_period
+plot(plan, metric = "power")
+```
+
+Choose amplitudes, baseline counts, dispersion, and frequency of rhythmic genes that reflect your proposed experiment. The simulator draws negative-binomial counts with known phases, drops planned specimens at the specified probabilities and fits each retained schedule using the joint count model. Compare power, false discoveries, wrong-clock calls, and circular phase error. The output includes fit success and Monte Carlo standard errors. Failed fits count as zero discoveries in the power calculation. Phase error is conditional on obtaining an estimate. A schedule table with a `dropout` column can model different loss probabilities for different specimens. [Equal-budget example and assumptions](inst/examples/design-planning/README.md)
+
+## Compare rhythmic responses between conditions
+
+```r
+change <- compare_rhythms(counts, time = meta$time, group = meta$genotype,
+                          reference = "wild_type", period = 24,
+                          covariates = meta["batch"])
+change[order(change$q_diff), c("gene", "q_diff", "amplitude_diff",
+                               "phase_shift", "phase_shift_halfwidth", "status")]
+```
+
+The joint interaction test asks whether the sinusoidal response differs between two groups after allowing their mean expression to differ. The amplitude difference and signed phase shift run from reference to comparison group. A positive shift is a later peak, measured along the shortest circular arc. A phase interval covering the cycle indicates that the data do not resolve the shift.
+
 ## What the detector reports
 
 - A partial F test for the fundamental sine/cosine pair, plus its amplitude and peak time relative to time zero.
@@ -52,6 +141,8 @@ A missing replicate is simply absent. An unobserved cell type in a specimen cont
 - A combined p-value calibrated by recomputing all three scores on shared permutations, with a BH-adjusted value in `q_omnibus`. The methods share the same observations and harmonic basis. Their agreement provides correlated evidence.
 
 Supply biological replicates at their actual timestamps. Conditional permutation tests require exchangeable specimens within each block and nuisance profile. The `blocks` argument restricts shuffling. A repeat sample from the same animal can retain serial dependence even after adjusting for the animal. See `?detect_rhythms` for covariate, missing-value and status handling. The default 999 permutations gives a minimum p-value of 0.001. For genome-wide testing plan sufficient permutations for the intended BH threshold and number of discoveries. The reported phase describes the fundamental and can be poorly determined for two-peaked rhythms.
+
+Before a large screen, run `permutation_resolution(n_tests = 20000, permutations = 999, target_rank = 200)`. At BH 0.05, the first rank that could pass with this budget is 400. At rank 200, a budget of at least 1,999 permutations is needed just to reach the threshold. More draws can be needed to estimate tail probabilities precisely.
 
 ## Predict an unknown specimen's phase
 
@@ -70,8 +161,29 @@ infer_phase(target, peaks, reference_expression = reference,
 
 The output gives a phase in [0, period), the usable marker count, fitted signal strength, residual error and a diagnostic for marker phase coverage. Hold out target specimens when choosing markers and estimating reference parameters.
 
-## Evidence and scope
+## Put an interval around a phase prediction
 
-The [methods review](inst/review.md) connects existing detectors and phase estimators to the package design. The [synthetic benchmark](inst/benchmarks/README.md) compares the package with limma-voom and the Lomb–Scargle component of MetaCycle, with code, seeds and per-run results. In the installed package locate these files with `system.file("review.md", package = "PhaseWeave")` and `system.file("benchmarks", package = "PhaseWeave")`.
+```r
+prediction <- infer_phase_interval(target_expr, peaks,
+    calibration_expression = calibration_expr, calibration_time = calibration_times,
+    reference_expression = training_expr, reference_time = training_times,
+    coverage = 0.90)
+```
 
-Version 0.1.0 tests one specified period at a time. Screening several candidate periods needs an additional multiplicity adjustment. The single-cell workflow estimates rhythms of cell-type populations across specimens. The current validation covers simulations with known periods and independent specimens.
+Use three distinct sets of biological specimens. Choose markers and fit their profiles using the training set, calibrate errors on independent labeled specimens, and make predictions on the target set. All sets need comparable normalization, marker phase origin and units. A calibrated interval can cross phase zero. Wide and full-circle intervals identify estimates with little timing information. Nominal split-conformal coverage applies marginally to exchangeable calibration and target specimens. Coverage can change across tissues, diets or experimental batches.
+
+## Evidence
+
+In three 20,000-gene simulations with 200 planted rhythms each, the original ensemble at 999 permutations made zero discoveries at BH 0.05. Voom recovered 68.7% with its default expression filter and 83.0% with all nonzero genes included. Filtering accounted for a substantial difference in sensitivity among low-count genes. The permutation budget and input filtering policy are part of the analysis specification.
+
+In a retrospective mouse liver RNA-seq test, median collection-time error was 1.18 hours in six held-out normal-chow specimens and 1.80 hours in 18 high-fat-fed specimens. A nearest-reference predictor achieved 2.00 and 0.00 hours, respectively, on the same clock-time grid.
+
+
+- [Literature review and model assumptions](inst/review.md)
+- [Original bulk and single-cell simulation and external method comparison](inst/benchmarks/README.md)
+- [Genome-scale sparse-signal and all-null benchmarks](inst/benchmarks/genome-scale/README.md)
+- [Joint daily and lunar models under crossed and confounded sampling](inst/benchmarks/joint-clocks/README.md)
+- [Phase intervals under marker errors, dropout and batch shifts](inst/benchmarks/phase-validation/README.md)
+- [Blinded phase prediction in a biological time course](inst/benchmarks/biological/README.md)
+
+The benchmark directories contain reproduction scripts and measured results. Locate them after installation with `system.file("benchmarks", package = "PhaseWeave")`.

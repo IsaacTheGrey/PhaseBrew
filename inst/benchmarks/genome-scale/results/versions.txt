@@ -1,0 +1,4 @@
+R version 4.6.2 (2026-10-29)
+aarch64-apple-darwin23
+limma 3.68.5
+edgeR 4.10.5

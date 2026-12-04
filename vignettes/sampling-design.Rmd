@@ -1,0 +1,87 @@
+---
+title: "Plan sampling for daily and lunar rhythms"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plan sampling for daily and lunar rhythms}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE,
+                      fig.width = 6.5, fig.height = 3.8)
+have_voom <- requireNamespace("edgeR", quietly = TRUE) &&
+  requireNamespace("limma", quietly = TRUE)
+```
+
+You have budget for 48 independent specimens and want to separate daily and lunar expression rhythms. Should you visit more dates, or collect more replicates on each date? First check what the proposed collection times can distinguish. Then simulate counts using effects and noise levels plausible for your experiment.
+
+## Put both clocks on one timeline
+
+```{r schedules}
+library(PhaseWeave)
+periods <- c(daily = 24, lunar = 29.53 * 24)
+collect <- function(days) as.vector(outer(24 * days, c(0, 6, 12, 18), "+"))
+plans <- list(
+  more_dates = collect(seq(0, 55, by = 5)),
+  more_replicates = rep(collect(seq(0, 55, by = 11)), each = 2)
+)
+vapply(plans, length, integer(1))
+```
+
+Each time is an elapsed hour from the start of the experiment. Both plans cover the same date range and four daily phases. The first visits 12 dates with one specimen per slot. The second visits six dates with two specimens per slot. Substitute the period of the actual entrainment cycle if the experiment uses an artificial lunar schedule.
+
+```{r design-coverage}
+diagnostics <- lapply(plans, check_design, periods = periods)
+do.call(rbind, lapply(diagnostics, function(d) {
+  d$coverage[, c("label", "n_phases", "gap_fraction", "joint_rank_gain", "status")]
+}))
+diagnostics$more_dates$alias
+```
+
+`gap_fraction` is the largest unsampled arc as a fraction of that clock's cycle. A `joint_rank_gain` of two means the sine and cosine for that clock can both be estimated after accounting for the other clock. High correlation in the alias table means the schedules make some combinations of the two rhythms hard to distinguish. If the experiment has planned batches, pass a sample table with the batch assignments to `check_design(..., covariates = "batch")`.
+
+To see why additional dates alone can be insufficient, imagine moving all 48 collections to the same hour of successive days.
+
+```{r one-hour}
+one_hour <- check_design(24 * (0:47), periods = periods)
+one_hour$coverage[, c("label", "n_phases", "joint_rank_gain", "status")]
+```
+
+All observations then have the same daily phase. Even a strong daily rhythm can appear constant on this schedule.
+
+## Compare expected performance
+
+The simulator fits each generated experiment with the joint voom model and requires the Bioconductor packages edgeR and limma. These example assumptions give a daily peak 0.6 log2 units above baseline and a lunar peak 0.8 units above baseline. Each planned specimen has a 10% chance of being lost. The small number of runs keeps the tutorial quick.
+
+```{r simulate, eval=have_voom}
+plan <- simulate_design(plans, periods = periods, n_sim = 12, n_genes = 100,
+                        rhythmic_fraction = 0.2, amplitude = c(0.6, 0.8),
+                        mean_count = 80, dispersion = 0.2, dropout = 0.1,
+                        fdr = 0.05, seed = 197)
+plan$summary[, c("schedule", "fit_rate", "mean_n_observed", "power",
+                 "power_mcse", "fdp", "wrong_clock_rate")]
+plan$by_period[, c("schedule", "period_label", "power",
+                   "phase_estimable_rate", "phase_error")]
+```
+
+```{r power-plot, eval=have_voom, fig.alt="Power estimates for the two equal-budget collection schedules.", fig.cap="Mean detection power for the simulated experiments. The table above gives the Monte Carlo standard errors."}
+plot(plan, metric = "power")
+```
+
+* **Power** is the fraction of planted gene-clock effects detected. Failed fits count as zero discoveries, so check `fit_rate` alongside power.
+* **Wrong-clock rate** is the fraction of inactive gene-clock pairs called rhythmic among genes that cycle at another modeled period. **FDP** is the fraction of all calls assigned to inactive pairs.
+* **Phase error** in the per-period table measures mean absolute circular error in hours among estimable planted effects, including undetected ones. Read it alongside `phase_estimable_rate`.
+
+The simulator uses the same planted rhythms across plans within each iteration. For a direct comparison, pair the power values by iteration and calculate the Monte Carlo standard error of their difference.
+
+```{r paired, eval=have_voom}
+runs <- plan$runs
+paired <- merge(subset(runs, schedule == "more_dates", c(iteration, power)),
+                subset(runs, schedule == "more_replicates", c(iteration, power)),
+                by = "iteration", suffixes = c("_dates", "_replicates"))
+gain <- paired$power_dates - paired$power_replicates
+c(power_difference = mean(gain), paired_mcse = sd(gain) / sqrt(length(gain)))
+```
+
+A positive difference favors more dates under the supplied assumptions. In this example the 12 runs yield similar overall power, even though the 12-date plan leaves a smaller gap in lunar phase. For a collection decision, increase `n_sim` until simulation uncertainty is small relative to the difference that would change your choice. Repeat under plausible weaker rhythms, higher dispersion and specimen loss. The simulated specimens are independent and their phases are stable across cycles. Repeated-donor correlations, batch shifts or drifting rhythms would require a model for those processes.
