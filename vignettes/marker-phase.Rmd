@@ -1,0 +1,89 @@
+---
+title: "Infer specimen phase from a marker panel"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infer specimen phase from a marker panel}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+```
+
+Given a panel of markers with known peak times, where on the cycle does a new specimen belong? A panel measured on a normalized expression scale still needs gene-specific baselines and amplitudes. We learn these from timed reference specimens, calibrate prediction intervals on separate specimens, and keep a third set of times hidden until evaluation.
+
+## Fix the panel and time origin
+
+The six synthetic markers peak four hours apart. All times are hours since the same reference event. For an experimental lunar cycle measured in days, supply that cycle length and express all marker peaks and collection times in days. Select markers using independent data from the tissue or cell type you intend to predict.
+
+```{r panel}
+library(PhaseWeave)
+set.seed(80)
+period <- 24
+peaks <- c(A = 0, B = 4, C = 8, D = 12, E = 16, F = 20)
+make_assay <- function(times, prefix) {
+  level <- c(5, 6, 8, 4, 7, 5)
+  amplitude <- c(0.9, 1.4, 0.8, 1.2, 1.5, 1.1)
+  wave <- cos(2 * pi * outer(peaks, times, "-") / period)
+  y <- level + amplitude * wave + rnorm(length(wave), sd = 0.25)
+  dimnames(y) <- list(names(peaks), paste0(prefix, seq_along(times)))
+  y
+}
+reference_time <- rep(seq(0, 21, by = 3), each = 2)
+calibration_time <- runif(30, 0, period)
+held_out_time <- runif(24, 0, period)
+reference <- make_assay(reference_time, "ref")
+calibration <- make_assay(calibration_time, "cal")
+target <- make_assay(held_out_time, "target")
+```
+
+Each column represents an independent specimen. In a longitudinal study, keep all collections from a donor in the same split and account for dependence when validating coverage. Apply the same preprocessing and frozen marker panel to each split.
+
+## Predict a phase
+
+```{r point-estimate}
+point <- infer_phase(target[, 1, drop = FALSE], peaks, period = period,
+                     reference_expression = reference, reference_time = reference_time)
+point[, c("sample", "phase", "n_genes", "signal", "residual_rmse", "status")]
+```
+
+`phase` gives the estimated hour in the cycle. `signal` measures the strength of the fitted pattern across standardized markers, and `residual_rmse` measures their disagreement with that fit. If you already have externally estimated marker levels and positive peak-to-mean amplitudes, supply them as named vectors through `baseline` and `amplitude` in place of the reference assay and times.
+
+## Attach a circular prediction interval
+
+```{r arcs}
+arcs <- infer_phase_interval(target, peaks, calibration, calibration_time,
+                             period = period, reference_expression = reference,
+                             reference_time = reference_time, coverage = 0.9)
+head(arcs[, c("sample", "phase", "lower", "upper", "wraps", "width",
+              "interval_status")])
+```
+
+A wrapping arc with endpoints 23 and 2 hours covers the last hour of the day and the first two hours of the next cycle. An interval marked `full_circle` includes every phase. This can occur when a point estimate fails or too few calibration specimens are usable. At 90% nominal coverage, at least nine usable calibration specimens are needed for a narrower interval to be possible.
+
+## Evaluate on the held-out times
+
+```{r held-out}
+truth <- setNames(held_out_time, colnames(target))[arcs$sample] %% period
+distance <- abs(arcs$phase - truth)
+error_hours <- pmin(distance, period - distance)
+covered <- arcs$full_circle | ifelse(arcs$wraps,
+                                     truth >= arcs$lower | truth <= arcs$upper,
+                                     truth >= arcs$lower & truth <= arcs$upper)
+data.frame(specimens = nrow(arcs), point_estimates = sum(is.finite(error_hours)),
+           median_error_hours = median(error_hours, na.rm = TRUE),
+           covered = sum(covered), median_width_hours = median(arcs$width))
+```
+
+The shortest circular error counts a prediction of 23.5 h for a true phase of 0.5 h as a one-hour error. Read held-out coverage together with arc width. The nominal coverage is a marginal target for future specimens exchangeable with the calibration specimens. The observed fraction in this small example can differ from 90%.
+
+```{r missing-markers}
+sparse_target <- target[, 1, drop = FALSE]
+sparse_target[3:6, 1] <- NA_real_
+failed <- infer_phase(sparse_target, peaks, period = period,
+                      reference_expression = reference, reference_time = reference_time)
+failed[, c("n_genes", "phase", "status")]
+```
+
+Two observed markers fall below the default minimum of three. Even with enough measured genes, markers clustered near a single peak can give poor phase coverage. Check the observed marker count and the fit status for every specimen.

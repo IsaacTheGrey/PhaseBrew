@@ -1,0 +1,92 @@
+---
+title: "Test a rhythm within a cell type"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Test a rhythm within a cell type}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+have_voom <- requireNamespace("edgeR", quietly = TRUE) &&
+  requireNamespace("limma", quietly = TRUE)
+```
+
+In this example, a transcript cycles in retinal progenitors. Each fish provides several cells at a single collection time. We sum raw counts within each fish and cell type, then test the progenitor rhythm across fish. This preserves the biological replication when some fish contribute more cells than others.
+
+## Prepare raw counts and cell annotations
+
+The small example uses a dense matrix so it runs in base R. For a real single-cell experiment, supply the raw gene-by-cell assay, which can be a sparse Matrix, and annotation rows named by the same cell barcodes.
+
+```{r simulate-cells}
+library(PhaseWeave)
+set.seed(62)
+time <- rep(c(0, 3.5, 7, 11, 16, 20, 25, 30, 35, 40, 44), each = 2)
+specimens <- data.frame(id = sprintf("fish%02d", seq_along(time)), time = time)
+types <- c("progenitor", "neuron")
+groups <- expand.grid(fish = seq_along(time), cell_type = types,
+                      stringsAsFactors = FALSE)
+groups$n_cells <- sample(10:22, nrow(groups), replace = TRUE)
+groups$n_cells[groups$fish == 2 & groups$cell_type == "progenitor"] <- 0L
+groups$n_cells[groups$fish == 5 & groups$cell_type == "neuron"] <- 3L
+observed <- groups[rep(seq_len(nrow(groups)), groups$n_cells), ]
+cells <- data.frame(sample_id = specimens$id[observed$fish],
+                    time = time[observed$fish], cell_type = observed$cell_type,
+                    row.names = sprintf("cell%04d", seq_len(nrow(observed))))
+
+genes <- c("marker", paste0("background_", seq_len(59)))
+# All cells from one fish share its gene-specific expression offsets.
+offset <- matrix(rnorm(length(genes) * length(time), sd = 0.18), nrow = length(genes))
+mu <- 2^(runif(length(genes), -0.5, 2) + offset[, observed$fish])
+cycling <- cells$cell_type == "progenitor"
+mu[1, cycling] <- mu[1, cycling] * 2^cos(2 * pi * (cells$time[cycling] - 4) / 24)
+umi <- matrix(rpois(length(mu), lambda = mu), nrow = length(genes),
+              dimnames = list(genes, rownames(cells)))
+```
+
+## Count the specimens available for each fit
+
+```{r aggregate}
+pb <- pseudobulk_counts(umi, cells, cell_type_col = "cell_type", min_cells = 8)
+stopifnot(identical(colnames(pb$counts), rownames(pb$samples)))
+table(pb$samples$cell_type)
+
+# Entries count retained cells. An empty specimen-type group has no assay column.
+cell_totals <- xtabs(n_cells ~ sample_id + cell_type, data = pb$samples)
+cell_totals[c("fish01", "fish02", "fish05"), ]
+```
+
+Fish 02 contributed no progenitors. Fish 05 contributed three neurons, below the example threshold of eight. Each fish can still contribute its other cell type. Choose a minimum cell count appropriate for the assay before testing. Review the resulting phase coverage separately for each type, especially if recovery depends on collection time.
+
+```{r coverage}
+by_type <- split(seq_len(ncol(pb$counts)), pb$samples$cell_type)
+coverage <- lapply(by_type, function(i) {
+  design <- check_design(pb$samples[i, , drop = FALSE], periods = 24)
+  design$coverage[, c("n_phases", "largest_gap", "status")]
+})
+do.call(rbind, coverage)
+```
+
+## Test one rhythm per gene and cell type
+
+The following fit requires the Bioconductor packages edgeR and limma. Subset to one cell type before normalization and supply its specimen times in the same order as the pseudobulk columns.
+
+```{r fit, eval=have_voom}
+fits <- lapply(names(by_type), function(type) {
+  i <- by_type[[type]]
+  result <- detect_rhythms_voom(pb$counts[, i, drop = FALSE],
+                                pb$samples$time[i], periods = 24)
+  result$cell_type <- type
+  result
+})
+results <- do.call(rbind, fits)
+# One discovery family across the tested gene-by-cell-type pairs.
+tested <- is.finite(results$p_voom)
+results$q_study <- NA_real_
+results$q_study[tested] <- p.adjust(results$p_voom[tested], method = "BH")
+results[results$gene == "marker",
+        c("cell_type", "amplitude", "phase", "p_voom", "q_voom", "q_study")]
+```
+
+Use `q_voom` for the testing family within a cell type or `q_study` for the pooled family, according to the claim you planned. Read the marker's peak alongside its amplitude and evidence for a rhythm. A difference in significance between two types does not test whether their rhythmic effects differ. For longitudinal specimens, join donor IDs to `pb$samples$sample_id` and supply the matching donor vector for each fit.

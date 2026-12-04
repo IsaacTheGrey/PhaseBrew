@@ -1,3 +1,7 @@
+# PhaseWeave 0.3.2
+
+* Four executable vignettes walk through bulk RNA-seq rhythm detection and gene plots, cell-type pseudobulk analysis, marker-based phase prediction, and sampling-design simulation.
+
 # PhaseWeave 0.3.1
 
 * `detect_rhythms_voom()` now uses each gene's precision weights for the full and reduced models in its two-coefficient test, including fits with repeated donors. The earlier calculation used a common coefficient correlation. Recompute voom p-values, BH adjustments, and rankings when upgrading. The fitted coefficients and expression profiles use the same model as in 0.3.0. Numerically flat fitted rhythms now receive F = 0 and p = 1.

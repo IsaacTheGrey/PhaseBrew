@@ -6,7 +6,16 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.3.1.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+Install the built source archive with `R CMD INSTALL PhaseWeave_0.3.2.tar.gz`. It includes the rendered vignettes. To build them when installing from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. From a local checkout, run `R CMD build PhaseWeave` in the parent directory and install the resulting archive. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+
+Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
+
+| Workflow | R command |
+| --- | --- |
+| Test a daily rhythm in bulk RNA-seq and plot a gene across two cycles | `vignette("bulk-rhythms", package = "PhaseWeave")` |
+| Aggregate cells by specimen, handle an absent cell type, and test cell-type rhythms | `vignette("single-cell-pseudobulk", package = "PhaseWeave")` |
+| Predict unknown specimen phases and evaluate circular prediction intervals | `vignette("marker-phase", package = "PhaseWeave")` |
+| Compare equal-budget designs for daily and lunar clocks before collecting samples | `vignette("sampling-design", package = "PhaseWeave")` |
 
 ```r
 library(PhaseWeave)
