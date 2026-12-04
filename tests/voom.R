@@ -17,12 +17,25 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     design <- cbind(stats::model.matrix(~batch), cos(2 * pi * times / ps[1]),
                     sin(2 * pi * times / ps[1]), cos(2 * pi * times / ps[2]),
                     sin(2 * pi * times / ps[2]))
-    fit <- limma::eBayes(limma::lmFit(limma::voom(dge, design), design))
+    v <- limma::voom(dge, design)
+    fit <- limma::eBayes(limma::lmFit(v, design))
+    # Independently form each gene's WLS coefficient covariance for a
+    # two-coefficient Wald test conditional on all other clock and batch terms.
+    reference <- function(fit, design, weights, cols, correlation) {
+        vapply(seq_len(nrow(weights)), function(g) {
+            weighted <- design * sqrt(weights[g, ])
+            vcov <- solve(crossprod(weighted, solve(correlation, weighted)))[cols, cols]
+            b <- fit$coefficients[g, cols]
+            drop(crossprod(b, solve(vcov, b))) / (2 * fit$s2.post[g])
+        }, numeric(1L))
+    }
     for (i in 1:2) {
         cols <- 2L + 2L * (i - 1L) + 1:2
-        ref <- limma::topTable(fit, coef = cols, number = Inf, sort.by = "none")
+        ref <- reference(fit, design, v$weights, cols, diag(length(times)))
         rows <- result$period == ps[i] & result$status == "ok"
-        stopifnot(isTRUE(all.equal(result$p_voom[rows], ref$P.Value, tolerance = 1e-9)))
+        prob <- stats::pf(ref, 2, fit$df.total, lower.tail = FALSE)
+        stopifnot(isTRUE(all.equal(result$F[rows], ref, tolerance = 1e-9)),
+                  isTRUE(all.equal(result$p_voom[rows], prob, tolerance = 1e-9)))
     }
     hits <- result[result$gene == "g1", ]
     stopifnot(abs(hits$phase[1L] - 3) < 1, abs(hits$phase[2L] - 280) < 20,
@@ -35,11 +48,26 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
               expect_error(detect_rhythms_voom(counts, times,
                                                covariates = data.frame(alias = cos(2*pi*times/24)))),
               expect_error(detect_rhythms_voom(counts + 0.2, times)))
+    # A constant expression panel can exhibit apparent rhythms from the ratio
+    # of two round-off errors when posterior residual variances approach zero.
+    set.seed(4)
+    flat <- detect_rhythms_voom(outer((1:60) * 10, rep(1, 12)), runif(12, 0, 24),
+                                filter_low = FALSE)
+    stopifnot(all(flat$F == 0), all(flat$p_voom == 1), all(is.na(flat$phase)))
     if (requireNamespace("statmod", quietly = TRUE)) {
         # Coincident observations from each subject share stable gene-specific offsets.
         offsets <- matrix(rnorm(nrow(counts) * 13, sd = 0.5), nrow(counts))
         repeated <- round(counts * exp(offsets[, donor]))
-        blockfit <- detect_rhythms_voom(repeated, times, donor = donor)
-        stopifnot(attr(blockfit, "donor_correlation") > 0.1)
+        blockfit <- detect_rhythms_voom(repeated, times, donor = donor, filter_low = FALSE)
+        rho <- attr(blockfit, "donor_correlation")
+        stopifnot(rho > 0.1)
+        repeated_dge <- edgeR::normLibSizes(edgeR::DGEList(repeated[keep, ]))
+        d <- design[, c(1L, 3L, 4L)]
+        v <- limma::voom(repeated_dge, d, block = donor, correlation = rho)
+        f <- limma::eBayes(limma::lmFit(v, d, block = donor, correlation = rho))
+        corr <- outer(donor, donor, "==") * rho
+        diag(corr) <- 1
+        ref <- reference(f, d, v$weights, 2:3, corr)
+        stopifnot(isTRUE(all.equal(blockfit$F[keep], ref, tolerance = 1e-8)))
     }
 }

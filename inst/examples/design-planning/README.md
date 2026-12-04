@@ -4,9 +4,9 @@ Three candidate studies each allocate 48 independent specimens over approximatel
 
 | Schedule | Mean observed specimens | Power | Power MCSE | Mean false discovery proportion |
 |---|---:|---:|---:|---:|
-| 12 days, four daily phases | 42.97 | 84.82% | 0.43 percentage points | 4.15% |
-| Six days, four daily phases, two replicates | 42.97 | 84.73% | 0.43 percentage points | 4.53% |
-| Daily collection hour tracks lunar phase | 42.97 | 0.05% | 0.02 percentage points | 2.50% |
+| 12 days, four daily phases | 42.97 | 84.65% | 0.43 percentage points | 4.17% |
+| Six days, four daily phases, two replicates | 42.97 | 84.53% | 0.44 percentage points | 4.54% |
+| Daily collection hour tracks lunar phase | 42.97 | 0.05% | 0.02 percentage points | 3.50% |
 
 Each schedule was evaluated in 100 paired simulated experiments, with 10% specimen loss, 300 genes, mean baseline count 100, dispersion 0.2, daily amplitude 0.55 and lunar amplitude 0.70 on the log2 scale. Each clock has 60 planted gene effects. Some genes carry both clocks. The test family contains 600 gene-period hypotheses at BH 0.05. Simulated specimens are independent, the periods are known and stable, and loss is independent of expression. The difference between the first two schedules was small under these assumptions. The third schedule produced few discoveries even though all 100 fits completed.
 

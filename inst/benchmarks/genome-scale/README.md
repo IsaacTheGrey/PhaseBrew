@@ -1,27 +1,27 @@
 # Genome-scale bulk RNA-seq benchmark
 
-At a BH threshold of 0.05, the default 999-permutation ensemble made zero discoveries in three 1%-prevalence experiments. Harmonic regression recovered 73.8% of planted rhythms and voom recovered 82.8% when retaining all 20,000 genes. All methods made zero discoveries in the three global-null datasets. Three null experiments give limited evidence about study-level error rates.
+At a BH threshold of 0.05, the default 999-permutation ensemble made zero discoveries in three 1%-prevalence experiments. Harmonic regression recovered 73.8% of planted rhythms and voom recovered 83.0% when retaining all 20,000 genes. All methods made zero discoveries in the three global-null datasets. Three null experiments give limited evidence about study-level error rates.
 
 | Method | Sparse datasets | Sensitivity | Mean false discovery proportion | Median elapsed time |
 |---|---:|---:|---:|---:|
-| Harmonic | 3 | 73.8% | 3.9% | 0.04 s |
-| Ensemble, 999 permutations | 3 | 0% | 0% | 6.24 s |
-| Voom, all nonzero genes | 3 | 82.8% | 3.1% | 0.63 s |
-| Voom, default expression filter | 3 | 68.7% | 2.6% | 0.45 s |
+| Harmonic | 3 | 73.8% | 3.9% | 0.045 s |
+| Ensemble, 999 permutations | 3 | 0% | 0% | 4.26 s |
+| Voom, all nonzero genes | 3 | 83.0% | 3.1% | 0.95 s |
+| Voom, default expression filter | 3 | 68.7% | 2.6% | 0.67 s |
 
-Each sensitivity and false discovery proportion (FDP) is the mean of three study-level values. FDP is defined as zero when there are no discoveries. Times summarize all six timed datasets. The voom filter retained about 15,000 genes per run and excluded most of the low-count stratum. The unfiltered fit recovered 56% of the planted low-count rhythms and the filtered fit recovered zero. Thus the preferred filtering policy depends on the expression range of biological interest.
+Each sensitivity and false discovery proportion (FDP) is the mean of three study-level values. FDP is defined as zero when there are no discoveries. Times summarize all six timed datasets. The voom filter retained about 15,000 genes per run and excluded most of the low-count stratum. The unfiltered fit recovered 56.7% of the planted low-count rhythms and the filtered fit recovered zero. Thus the preferred filtering policy depends on the expression range of biological interest.
 
 ## Permutation resolution
 
 With 20,000 tests, a BH threshold of 0.05, and a p-value floor of 0.001, rank 400 is the earliest possible BH crossing. Only 200 genes are rhythmic in these simulations. The default ensemble had about 133 genes at the p-value floor on average across sparse datasets. Unadjusted null rejection averaged 4.95% at p ≤ 0.05 despite the complete loss of BH discoveries.
 
-A prespecified rerun used 9,999 permutations on the first sparse and first global-null seeds. The floor fell to 0.0001, making rank 40 eligible. In the sparse rerun the ensemble detected 133 rhythmic genes and flagged 2 null genes (66.5% sensitivity, 1.5% FDP). Median runtime over the two runs was 66.45 seconds. The global-null rerun returned zero calls. The following results use the **same single sparse dataset**, seed 6301, with 50 planted rhythms in each group.
+A prespecified rerun used 9,999 permutations on the first sparse and first global-null seeds. The floor fell to 0.0001, making rank 40 eligible. In the sparse rerun the ensemble detected 133 rhythmic genes and flagged 2 null genes (66.5% sensitivity, 1.5% FDP). Median runtime over the two runs was 39.14 seconds. The global-null rerun returned zero calls. The following results use the **same single sparse dataset**, seed 6301, with 50 planted rhythms in each group.
 
 | Method | Sinusoids found | Asymmetric waves found | Rhythms with an outlier found | Low-count rhythms found |
 |---|---:|---:|---:|---:|
 | Harmonic | 48 | 27 | 41 | 25 |
 | Ensemble, 9,999 permutations | 46 | 27 | 38 | 22 |
-| Voom, all nonzero genes | 50 | 34 | 48 | 30 |
+| Voom, all nonzero genes | 50 | 34 | 48 | 31 |
 | Voom, default expression filter | 50 | 34 | 48 | 0 |
 
 For this draw, the higher-budget ensemble matched harmonic regression on asymmetric waveforms and fell below unfiltered voom in each stratum. These comparisons depend on waveform, dispersion, biological replication, and the prespecified period. The simulated data contain independent specimens, accurate phase labels, and a single oscillation period.

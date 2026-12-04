@@ -16,7 +16,11 @@
     if (!is.numeric(x) || !is.null(dim(x)) || !length(x) || any(!is.finite(x)))
         stop("Each schedule needs one finite numeric collection time per planned specimen.")
     .pw_sim_parameter(dropout, "dropout", c(1L, length(x)), upper = 1)
-    data.frame(time = as.numeric(x), dropout = rep_len(dropout, length(x)))
+    # Assign the shared random draws to the same (time, loss probability)
+    # pairs even if equivalent plans were imported in different row orders.
+    loss <- rep_len(dropout, length(x))
+    idx <- order(x, loss)
+    data.frame(time = as.numeric(x[idx]), dropout = as.numeric(loss[idx]))
 }
 
 # Generate one profile per specimen. The identities, phases and amplitudes

@@ -95,7 +95,7 @@ detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
         stop("Supply a genes-by-specimens count matrix.")
     design <- .pw_clock_design(time, ncol(counts), periods, covariates)
     n_nuisance <- ncol(design) - 2L * length(periods)
-    model <- .pw_voom_fit(counts, design, donor, filter_low)
+    model <- .pw_voom_fit(counts, design, donor, filter_low, keep_expression = TRUE)
     tables <- lapply(seq_along(periods), function(i) {
         period <- unname(periods[i])
         ans <- data.frame(gene = model$genes, period = period, amplitude = NA_real_,
@@ -103,19 +103,31 @@ detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
                           q_voom = NA_real_, status = "filtered", stringsAsFactors = FALSE)
         if (is.null(model$fit)) return(ans)
         cols <- n_nuisance + (i - 1L) * 2L + 1:2
-        tab <- limma::topTable(model$fit, coef = cols, number = Inf, sort.by = "none")
-        beta <- model$fit$coefficients[, cols, drop = FALSE]
+        # Nest the fits under the same gene-specific weights and donor covariance.
+        # The extra residual sum of squares is the conditional two-df numerator.
+        reduced <- limma::lmFit(model$expression, design[, -cols, drop = FALSE],
+                                weights = model$weights, block = model$donor,
+                                correlation = model$correlation)
+        full <- model$fit
+        rss_full <- full$sigma^2 * full$df.residual
+        rss_reduced <- reduced$sigma^2 * reduced$df.residual
+        stat <- pmax(0, rss_reduced - rss_full) / (2 * full$s2.post)
+        beta <- full$coefficients[, cols, drop = FALSE]
         keep <- model$keep
-        ans$F[keep] <- tab$F
-        ans$p_voom[keep] <- tab$P.Value
         amplitude <- sqrt(rowSums(beta^2))
+        negligible <- amplitude <= 16 * .Machine$double.eps *
+            pmax(1, abs(full$coefficients[, 1L]))
+        # Perfectly flat profiles can have tiny nonzero RSS and posterior
+        # variance from floating-point arithmetic alone.
+        stat[which(negligible)] <- 0
+        ans$F[keep] <- stat
+        ans$p_voom[keep] <- stats::pf(stat, 2, full$df.total, lower.tail = FALSE)
         ans$amplitude[keep] <- amplitude
         cycle_fraction <- atan2(beta[, 2L], beta[, 1L]) / (2 * pi)
         phase <- ((cycle_fraction %% 1) * period) %% period
-        phase[amplitude <= 16 * .Machine$double.eps *
-                  pmax(1, abs(model$fit$coefficients[, 1L]))] <- NA_real_
+        phase[which(negligible)] <- NA_real_
         ans$phase[keep] <- phase
-        ans$status[keep] <- "ok"
+        ans$status[keep] <- ifelse(is.finite(ans$p_voom[keep]), "ok", "nonestimable")
         ans
     })
     out <- do.call(rbind, tables)

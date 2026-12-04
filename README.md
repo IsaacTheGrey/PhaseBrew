@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.3.0.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+With access to the repository, use `remotes::install_github("IsaacTheGrey/PhaseWeave", ref = "feature/v0.2")`. Alternatively, install the source archive with `R CMD INSTALL PhaseWeave_0.3.1.tar.gz`. From a source checkout, run `R CMD INSTALL .` in the package directory. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 ```r
 library(PhaseWeave)
@@ -58,7 +58,7 @@ plot(design)
 
 The coverage table reports the largest unsampled arc per cycle, the number of cycles spanned, and whether each sine/cosine pair adds two estimable coefficients after accounting for batch and the other periods. Near-alias warnings summarize overlap among the sampled waves. If daily and lunar phase track each other on the observed dates, their separate effects can have large uncertainty even with many replicates.
 
-For raw bulk or cell-type pseudobulk counts, install limma and edgeR with Bioconductor. The count model uses TMM library normalization, voom precision weights and empirical Bayes variance moderation. Its gene-by-period table gives a partial test for each period conditional on the other periods and covariates. BH adjustment covers the tested gene–period pairs in that call.
+For raw bulk or cell-type pseudobulk counts, install limma and edgeR with Bioconductor. The count model uses TMM library normalization, voom precision weights and empirical Bayes variance moderation. Its gene-by-period table tests each period conditional on the other periods and covariates. It compares full and reduced models using the same gene-specific weights and, when supplied, within-donor correlation. BH adjustment covers the tested gene–period pairs in that call.
 
 ```r
 joint <- detect_rhythms_voom(counts, meta$time, periods = periods,
@@ -165,7 +165,7 @@ Use three distinct sets of biological specimens. Choose markers and fit their pr
 
 ## Evidence
 
-In three 20,000-gene simulations with 200 planted rhythms each, the original ensemble at 999 permutations made zero discoveries at BH 0.05. Voom recovered 68.7% with its default expression filter and 82.8% with all nonzero genes included. Filtering accounted for a substantial difference in sensitivity among low-count genes. The permutation budget and input filtering policy are part of the analysis specification.
+In three 20,000-gene simulations with 200 planted rhythms each, the original ensemble at 999 permutations made zero discoveries at BH 0.05. Voom recovered 68.7% with its default expression filter and 83.0% with all nonzero genes included. Filtering accounted for a substantial difference in sensitivity among low-count genes. The permutation budget and input filtering policy are part of the analysis specification.
 
 In a retrospective mouse liver RNA-seq test, median collection-time error was 1.18 hours in six held-out normal-chow specimens and 1.80 hours in 18 high-fat-fed specimens. A nearest-reference predictor achieved 2.00 and 0.00 hours, respectively, on the same clock-time grid.
 

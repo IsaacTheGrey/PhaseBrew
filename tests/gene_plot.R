@@ -55,3 +55,25 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
         stopifnot(isTRUE(all.equal(gene_profile(sparse, "g1"), gene_profile(dense, "g1"))))
     }
 }
+
+# Harmonic profiles retain peak and amplitude when the measurement unit changes.
+tt <- seq(0, 46, by = 2)
+for (scale in c(1e-170, 1e-18, 1, 1e160)) {
+    e <- rbind(gene = scale * cos(2 * pi * (tt - 5) / 24))
+    g <- gene_profile(fit_rhythm_profiles(e, tt), "gene")
+    stopifnot(abs(g$components$amplitude / scale - 1) < 1e-10,
+              abs(g$components$peak - 5) < 1e-10)
+}
+# Missing specimens from known batches have a prediction. A completely
+# unobserved batch has an unidentified offset that must not default to zero.
+batch <- factor(rep(c("train", "unseen"), c(20, 4)))
+missing <- batch == "unseen"
+e <- rbind(gene = 2 + cos(2 * pi * (tt - 5) / 24))
+e[, missing] <- NA_real_
+e[, 3] <- NA_real_
+g <- gene_profile(fit_rhythm_profiles(e, tt, covariates = data.frame(batch)), "gene")
+stopifnot(all(is.na(g$samples$fitted[missing])), is.finite(g$samples$fitted[3]),
+          max(abs(g$components$peak - 5)) < 1e-10)
+grDevices::pdf(NULL)
+plot(g, time_unit = "hours")
+grDevices::dev.off()

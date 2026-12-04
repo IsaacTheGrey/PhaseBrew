@@ -42,4 +42,18 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
               null$runs$n_observed < null$runs$n_planned, null$runs$planted == 0)
     bad <- try(simulate_design(list(a = data.frame(time = times, dropout = 1.1))), silent = TRUE)
     stopifnot(inherits(bad, "try-error"), identical(.Random.seed, rng))
+
+    # Equivalent candidate plans must share missing specimens and counts
+    # even with different row order and several loss rates at one time.
+    plan <- data.frame(collected = times, dropout = rep(c(0, .2, .6), length.out = length(times)))
+    reordered <- simulate(list(as_collected = plan, reverse_order = plan[nrow(plan):1L, ]))
+    stopifnot(identical(clean(reordered, "as_collected"), clean(reordered, "reverse_order")),
+              identical(reordered$settings$schedules[[1L]], reordered$settings$schedules[[2L]]))
+
+    summary_plot <- reordered
+    summary_plot$summary$schedule[1L] <- "48 specimens across 12 days at four circadian phases"
+    grDevices::pdf(NULL, width = 3, height = 3)
+    margins <- graphics::par("mar")
+    stopifnot(identical(plot(summary_plot), summary_plot), identical(margins, graphics::par("mar")))
+    grDevices::dev.off()
 }

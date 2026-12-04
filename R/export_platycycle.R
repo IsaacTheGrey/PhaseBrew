@@ -18,6 +18,16 @@ export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"
     if (!dir.create(stage)) stop("Could not stage the export.")
     on.exit(unlink(stage, recursive = TRUE))
 
+    # The viewer reads CSV with pandas' default type inference. Quoting an
+    # ID does not protect leading zeros, boolean-like IDs, or missing tokens.
+    # A common prefix keeps the panel searchable and preserves uniqueness.
+    missing_tokens <- c("#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN",
+                        "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A", "NA", "NULL",
+                        "NaN", "None", "n/a", "nan", "null")
+    numeric_ids <- !is.na(suppressWarnings(as.numeric(genes)))
+    viewer_ids <- if (any(genes %in% missing_tokens) || all(numeric_ids) ||
+                      all(tolower(genes) %in% c("true", "false"))) paste0("gene:", genes) else genes
+
     # Stream genes to a wide CSV to bound memory when browsing a large panel.
     expr_path <- file.path(stage, "expression.csv")
     con <- file(expr_path, "wt", encoding = "UTF-8")
@@ -34,8 +44,12 @@ export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"
                      paste0("curve_", seq_along(grid)))
             # Preserve actual specimen IDs separately. Synthetic columns are
             # prediction grid values and receive their own viewer trace.
+            specimen_labels <- obs$sample_id
+            if (any(specimen_labels %in% missing_tokens)) {
+                specimen_labels <- paste0("specimen:", specimen_labels)
+            }
             md <- data.frame(sample_id = ids, timepoint = c(obs[[axis]], grid),
-                             replicate = c(obs$sample_id, rep("fit", length(grid))),
+                             replicate = c(specimen_labels, rep("fit", length(grid))),
                              trace = rep(c("Specimens", "Fitted curve"), c(nrow(obs), length(grid))))
             utils::write.csv(md, file.path(stage, "metadata.csv"), row.names = FALSE)
             utils::write.table(t(c("gene_id", ids)), con, sep = ",", row.names = FALSE,
@@ -43,7 +57,7 @@ export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"
         } else if (!identical(grid, curve[[axis]])) {
             stop("These genes have different prediction grids.")
         }
-        id <- paste0('"', gsub('"', '""', genes[i], fixed = TRUE), '"')
+        id <- paste0('"', gsub('"', '""', viewer_ids[i], fixed = TRUE), '"')
         vals <- c(points, curve$value)
         # Keep missing measurements empty so Dataset.gene_time_course omits them.
         line <- paste(ifelse(is.na(vals), "", sprintf("%.16g", vals)), collapse = ",")

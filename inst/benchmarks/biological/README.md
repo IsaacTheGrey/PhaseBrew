@@ -22,7 +22,7 @@ The discrete nearest-reference predictor benefits from the shared sampling grid 
 
 The 12 control training specimens also supplied rankings for the voom, ensemble and harmonic detectors. All three considered 14,824 eligible features after filtering with training data. The top 100 included ties at the cutoff. For each selected gene, the fitted first-harmonic phase predicted a waveform at the six independent control collection times. The score is the Pearson correlation between this prediction and the held-out expression profile. With six observations per gene, these correlations describe waveform reproducibility. Biological truth labels for detection power or false discoveries are unavailable.
 
-At the 100th rank, voom selected 100 genes (median held-out correlation 0.914) and the ordinary harmonic model selected 100 (0.894). With 999 permutations, the ensemble tied across the cutoff and retained 291 (0.772). Comparing 291 genes for every method yielded median correlations of 0.857 for voom, 0.833 for harmonic regression and 0.772 for the ensemble. The metric favors first-harmonic shapes and does not assess reproduction of higher harmonics.
+At the 100th rank, voom selected 100 genes (median held-out correlation 0.914) and the ordinary harmonic model selected 100 (0.894). With 999 permutations, the ensemble tied across the cutoff and retained 291 (0.772). Comparing 291 genes for every method yielded median correlations of 0.858 for voom, 0.833 for harmonic regression and 0.772 for the ensemble. The metric favors first-harmonic shapes and does not assess reproduction of higher harmonics.
 
 ## Reproduce
 

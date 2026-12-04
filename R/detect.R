@@ -43,9 +43,22 @@
     crossprod(response, basis)^2
 }
 
-.pw_empirical <- function(score) {
-    # A tie receives the largest (most conservative) upper-tail probability.
-    rank(-round(score, 12L), ties.method = "max") / length(score)
+.pw_permutation_pvalues <- function(harmonic, ranked, bayes) {
+    harmonic <- round(harmonic, 12L)
+    ranked <- round(ranked, 12L)
+    bayes <- round(bayes, 12L)
+    n <- length(ranked)
+    rank_count <- sum(ranked >= ranked[1L])
+    best_count <- min(sum(harmonic >= harmonic[1L]), rank_count, sum(bayes >= bayes[1L]))
+    if (best_count == n) return(c(rank_count / n, 1))
+
+    # A permutation contributes if any upper-tail rank is <= best_count.
+    # Select a single order statistic in each margin. The strict comparison
+    # excludes a whole tie group when its largest rank crosses the boundary.
+    boundary <- n - best_count
+    qualifies <- function(x) x > sort.int(x, partial = boundary)[boundary]
+    omnibus <- mean(qualifies(harmonic) | qualifies(ranked) | qualifies(bayes))
+    c(rank_count / n, omnibus)
 }
 
 .pw_permutation_tests <- function(y, ranked, basis, groups, b, d) {
@@ -76,9 +89,7 @@
         rank_score <- components[, first, drop = FALSE]
         for (j in seq_len(k - 1L)) rank_score <- rank_score + components[, first + j, drop = FALSE]
         for (i in seq_along(cols)) {
-            rank_p <- .pw_empirical(rank_score[i, ])
-            best <- pmin(.pw_empirical(harm[i, ]), rank_p, .pw_empirical(bayes[i, ]))
-            result[cols[i], ] <- c(rank_p[1L], mean(best <= best[1L]))
+            result[cols[i], ] <- .pw_permutation_pvalues(harm[i, ], rank_score[i, ], bayes[i, ])
         }
     }
     result
@@ -102,6 +113,12 @@
     k <- if (d > 4L && extended$rank == null$rank + 4L) 4L else 2L
     basis <- qr.Q(if (k == 4L) extended else fit)[, null$rank + seq_len(k), drop = FALSE]
     y <- t(values)
+    # Exact power-of-two rescaling keeps squared norms in range. Restore
+    # expression units for amplitude after the scale-free inferential steps.
+    peak <- apply(abs(y), 2L, max)
+    scale <- 2 ^ pmin(1023, floor(log2(peak)))
+    scale[peak == 0] <- 1
+    y <- sweep(y, 2L, scale, "/")
     y <- sweep(y, 2L, colMeans(y))
     resid <- qr.resid(null, y)
     ss <- colSums(resid^2)
@@ -112,7 +129,7 @@
     y <- y[, keep, drop = FALSE]
     residual_unit <- sweep(resid[, keep, drop = FALSE], 2L, sqrt(ss[keep]), "/")
     coef <- qr.coef(fit, y)[null$rank + 1:2, , drop = FALSE]
-    result$amplitude[keep] <- sqrt(colSums(coef^2))
+    result$amplitude[keep] <- sqrt(colSums(coef^2)) * scale[keep]
     phase <- ((atan2(coef[2L, ], coef[1L, ]) / (2 * pi)) %% 1) * period
     phase[phase >= period] <- 0
     scores <- crossprod(basis, residual_unit)^2
@@ -129,7 +146,7 @@
         result$status[keep] <- "no_exchangeable_times"
         return(result)
     }
-    ranks <- vapply(seq_len(ncol(y)), function(j) rank(y[, j]), numeric(n))
+    ranks <- vapply(seq_len(ncol(y)), function(j) rank(values[keep[j], ]), numeric(n))
     rank_resid <- qr.resid(null, ranks)
     norm <- sqrt(colSums(rank_resid^2))
     degenerate <- norm <= n * .Machine$double.eps * sqrt(colSums(ranks^2))

@@ -46,8 +46,10 @@ rows. Loss is an independent Bernoulli event for each specimen.}
 Within a replicate experiment the identity and uniform peak phase of each rhythmic
 gene are shared by every candidate schedule. Log2 rhythmic effects add across
 clocks. Independent specimen library size factors are lognormal with log SD 0.25.
-Candidates reuse a random stream within an iteration, enabling paired comparisons
-and yielding identical outcomes for identical schedules. Inspect differences by
+Candidates reuse a random stream within an iteration, enabling paired comparisons.
+Specimens are ordered by collection time and then loss probability before
+sampling, so equivalent schedules yield identical outcomes regardless of input
+row order. Inspect differences by
 matching rows in \code{runs} on \code{iteration}. Simulations assume independent
 biological specimens and stable sinusoidal rhythms. These inputs do not model
 repeated-donor correlation, drifting phases, batch effects or individual cells.

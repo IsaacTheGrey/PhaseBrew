@@ -38,14 +38,29 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     nuisance <- seq_len(n_nuisance)
     if (!any(ok)) stop("Gene has no observed values.")
     qr0 <- qr(design[ok, nuisance, drop = FALSE])
-    columns <- c(qr0$pivot[seq_len(qr0$rank)], seq.int(n_nuisance + 1L, ncol(design)))
+    kept <- qr0$pivot[seq_len(qr0$rank)]
+    columns <- c(kept, seq.int(n_nuisance + 1L, ncol(design)))
     subdesign <- design[ok, columns, drop = FALSE]
-    fitted <- stats::lm.fit(subdesign, y[ok])
+    center <- mean(y[ok])
+    fitted <- stats::lm.fit(subdesign, y[ok] - center)
     if (fitted$rank < ncol(subdesign) || fitted$df.residual < 1L)
         stop("Observed specimens cannot estimate these clocks with residual degrees of freedom.")
     beta <- numeric(ncol(design))
     beta[columns] <- fitted$coefficients
-    beta
+    beta[1L] <- beta[1L] + center
+    estimable <- rep(TRUE, nrow(design))
+    dropped <- setdiff(nuisance, kept)
+    if (length(dropped) && any(!ok)) {
+        # A redundant nuisance column may become independent on held-out
+        # rows, e.g. a batch that was never observed for this gene.
+        known <- design[, kept, drop = FALSE]
+        aliased <- design[, dropped, drop = FALSE]
+        mapping <- qr.coef(qr(known[ok, , drop = FALSE]), aliased[ok, , drop = FALSE])
+        difference <- known[!ok, , drop = FALSE] %*% mapping - aliased[!ok, , drop = FALSE]
+        tolerance <- sqrt(.Machine$double.eps) * apply(abs(aliased), 2L, max)
+        estimable[!ok] <- rowSums(sweep(abs(difference), 2L, tolerance, ">")) == 0L
+    }
+    list(beta = beta, estimable = estimable)
 }
 
 gene_profile <- function(fit, gene, period = fit$periods[1L]) {
@@ -61,12 +76,19 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
     periods <- as.numeric(fit$periods)
     k <- length(periods)
     n_nuisance <- ncol(d) - 2L * k
-    beta <- if (fit$method == "voom") as.numeric(fit$coefficients[row, ]) else
-        .pw_profile_lm(y, d, n_nuisance)
+    if (fit$method == "voom") {
+        beta <- as.numeric(fit$coefficients[row, ])
+        estimable <- rep(TRUE, nrow(d))
+    } else {
+        model <- .pw_profile_lm(y, d, n_nuisance)
+        beta <- model$beta
+        estimable <- model$estimable
+    }
     nuisance <- drop(d[, seq_len(n_nuisance), drop = FALSE] %*% beta[seq_len(n_nuisance)])
     baseline <- mean(nuisance[is.finite(y)])
     clock_beta <- matrix(beta[-seq_len(n_nuisance)], nrow = 2)
     fitted_y <- drop(d %*% beta)
+    fitted_y[!estimable] <- NA_real_
     j <- match(period, periods)
     ix <- n_nuisance + 2L * (j - 1L) + 1:2
     chosen <- drop(d[, ix, drop = FALSE] %*% clock_beta[, j])
@@ -84,9 +106,13 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
     folded <- seq(0, period, length.out = 241L)
     phase_curve <- data.frame(phase = folded,
         value = baseline + drop(.pw_clock_basis(folded, period) %*% clock_beta[, j]))
-    amp <- sqrt(colSums(clock_beta^2))
+    # Scale before squaring so amplitude stays accurate in the input units.
+    size <- apply(abs(clock_beta), 2L, max)
+    scaled <- sweep(clock_beta, 2L, ifelse(size > 0, size, 1), "/")
+    amp <- size * sqrt(colSums(scaled^2))
     peak <- (((atan2(clock_beta[2, ], clock_beta[1, ]) / (2*pi)) %% 1) * periods) %% periods
-    peak[amp <= 16 * .Machine$double.eps * max(1, abs(beta[1]))] <- NA_real_
+    scale <- if (fit$method == "voom") max(1, abs(beta[1L])) else max(abs(y), na.rm = TRUE)
+    peak[amp <= 16 * .Machine$double.eps * scale] <- NA_real_
     components <- data.frame(period = periods, cosine = clock_beta[1, ], sine = clock_beta[2, ],
                              amplitude = amp, peak = peak)
     metadata <- data.frame(gene = gene, method = fit$method, period = unname(period),
