@@ -2,11 +2,11 @@
 
 An R package to detect rhythmicity and phase. PhaseBrew was called PhaseWeave through version 0.5.0. In existing R scripts, replace `library(PhaseWeave)` with `library(PhaseBrew)` and change namespace calls to `PhaseBrew::`.
 
-PhaseBrew tests whether gene expression varies with the phase of a prespecified biological cycle. Supply the period in the same units as elapsed collection time. For example, use 24 with times in hours for a daily rhythm, or the duration of your experimental lunar cycle with times in days. A second function estimates the internal phase of an unknown specimen from a calibrated panel of rhythmic genes.
+PhaseBrew tests whether gene expression varies with the phase of a prespecified biological cycle. Supply the period in the same units as elapsed collection time. For example, use 24 with times in hours for a daily rhythm, or the duration of your experimental lunar cycle with times in days. It can also predict the phase of an unknown specimen from calibrated marker peaks or from the relative expression of markers in timed references.
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseBrew` in the parent directory, then `R CMD INSTALL PhaseBrew_0.6.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseBrew", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseBrew` in the parent directory, then `R CMD INSTALL PhaseBrew_0.7.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseBrew", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 Open the tutorials from R with `vignette(package = "PhaseBrew")`, or open a topic directly.
 
@@ -163,7 +163,7 @@ At the start of a permutation run, `detect_rhythms()` reports the p-value floor 
 
 ## Predict an unknown specimen's phase
 
-Marker peak times and the training times must use the same units and phase origin. For one unknown specimen, expression needs a reference level and scale for each marker. Use independent, timed expression from the same tissue or cell type on a comparable scale. Alternatively, supply calibrated named `baseline` and `amplitude` vectors. For data already expressed in baseline-subtracted, amplitude-scaled units, supply zeros and ones respectively.
+The default method uses known marker peaks and a reference level and scale for each marker. Marker peaks and training times must use the same units and phase origin. Use independent, timed expression from the same tissue or cell type on a comparable scale. Alternatively, supply calibrated named `baseline` and `amplitude` vectors. For data already expressed in baseline-subtracted, amplitude-scaled units, supply zeros and ones respectively.
 
 ```r
 peaks <- c(a = 1, b = 7, c = 13, d = 19)
@@ -177,6 +177,15 @@ infer_phase(target, peaks, reference_expression = reference,
 ```
 
 The output gives a phase in [0, period), the usable marker count, fitted signal strength, residual error and a diagnostic for marker phase coverage. Hold out target specimens when choosing markers and estimating reference parameters.
+
+To learn the clock from **relative expression within each specimen**, supply marker IDs and a timed reference. Each reference and target column is centered and scaled across its usable markers. A common shift or positive multiplier on the supplied expression scale leaves the prediction unchanged. A gene-specific change in measurement or biology can still move the estimate. Use log-normalized expression and validate transfer on held-out specimens from the intended tissue and assay.
+
+```r
+infer_phase(target, names(peaks), reference_expression = reference,
+            reference_time = reference_time, method = "within_specimen")
+```
+
+One target column is sufficient. The reference supplies the clock's time origin. For cell-type pseudobulks, use each specimen's cell-type profile as a column and train on an appropriate reference.
 
 ## Put an interval around a phase prediction
 
@@ -193,17 +202,17 @@ Use three distinct sets of biological specimens. Choose markers and fit their pr
 
 ### Collection-time prediction against tauFisher
 
-We compared PhaseBrew 0.6.0 with tauFisher 1.0.0 on anonymous mouse expression profiles. Each method learned its marker panel from the same timed bulk study and predicted the same targets without target-time calibration. Values are median absolute errors on a 24-hour circle.
+We compared PhaseBrew 0.7.0 with tauFisher 1.0.0 on anonymous mouse expression profiles. Both PhaseBrew modes used the same markers, selected from the timed bulk reference. Each method predicted the same targets without target-time calibration. Values are median absolute errors on a 24-hour circle.
 
-| Target | Profiles | PhaseBrew | tauFisher |
-|---|---:|---:|---:|
-| Liver RNA-seq, normal chow, one replicate per time held out per fold | 18 | 1.24 h | 1.00 h |
-| Liver RNA-seq, train on normal chow and predict high fat | 18 | 1.69 h | 1.00 h |
-| Independent liver microarray, normal chow | 18 | 5.34 h | 2.00 h |
-| Independent liver microarray, high fat | 18 | 5.70 h | 3.50 h |
-| Independent SCN single-cell data pooled by collection time | 12 | 5.07 h | 1.50 h |
+| Target | Profiles | PhaseBrew calibrated | PhaseBrew within specimen | tauFisher |
+|---|---:|---:|---:|---:|
+| Liver RNA-seq, normal chow, one replicate per time held out per fold | 18 | 1.24 h | 0.67 h | 1.00 h |
+| Liver RNA-seq, train on normal chow and predict high fat | 18 | 1.69 h | 1.75 h | 1.00 h |
+| Independent liver microarray, normal chow | 18 | 5.34 h | 1.21 h | 2.00 h |
+| Independent liver microarray, high fat | 18 | 5.70 h | 3.39 h | 3.50 h |
+| Independent SCN single-cell data pooled by collection time | 12 | 5.07 h | 4.89 h | 1.50 h |
 
-PhaseBrew uses reference marker levels and amplitudes on the training expression scale. When transferred directly from RNA-seq to arrays, it placed all 36 liver specimens between ZT3.4 and ZT5.6 despite the six collection times spanning the day. On the SCN targets, using tauFisher's marker panel reduced PhaseBrew's median error to 3.17 h. Each SCN prediction is for a whole-tissue pool, and its label is collection time. Individual-cell phase accuracy remains untested. [Liver methods and predictions](inst/benchmarks/taufisher/README.md) · [SCN methods and predictions](inst/benchmarks/taufisher-scn/README.md) · [Paired errors for every target](inst/benchmarks/taufisher/results/paired-errors.png)
+The liver transfer results motivated the within-specimen method, so this is a retrospective evaluation. The calibrated mode placed all 36 liver arrays between ZT3.4 and ZT5.6 despite the six collection times spanning the day. The within-specimen mode recovered 11 of 18 normal-chow collection times within two hours. On the SCN targets, using tauFisher's marker panel reduced the within-specimen median error to 1.98 h. Each SCN prediction is for a whole-tissue pool, and its label is collection time. Individual-cell phase accuracy remains untested. [Liver methods and predictions](inst/benchmarks/taufisher/README.md) · [SCN methods and predictions](inst/benchmarks/taufisher-scn/README.md) · [Paired errors for every target](inst/benchmarks/taufisher/results/paired-errors.png)
 
 ### Other validation studies
 

@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 ```
 
-Given a panel of markers with known peak times, where on the cycle does a new specimen belong? A panel measured on a normalized expression scale still needs gene-specific baselines and amplitudes. We learn these from timed reference specimens, calibrate prediction intervals on separate specimens, and keep a third set of times hidden until evaluation.
+Given a marker expression profile, where on the cycle does a new specimen belong? We show two ways to estimate phase. The default uses known gene peaks and estimates marker baselines and amplitudes from timed specimens. The within-specimen method learns how relative expression across the panel changes through the day. We use separate specimens for training, interval calibration and evaluation.
 
 ## Fix the panel and time origin
 
@@ -50,6 +50,26 @@ point[, c("sample", "phase", "n_genes", "signal", "residual_rmse", "status")]
 
 `phase` gives the estimated hour in the cycle. `signal` measures the strength of the fitted pattern across standardized markers, and `residual_rmse` measures their disagreement with that fit. If you already have externally estimated marker levels and positive peak-to-mean amplitudes, supply them as named vectors through `baseline` and `amplitude` in place of the reference assay and times.
 
+## Predict from relative expression within one specimen
+
+The within-specimen method requires marker IDs and a timed reference. It learns the reference pattern from the specimen times, so marker peak times are optional. Here we add the same shift to all markers and multiply their expression by a common factor. Both changes apply on the supplied log-expression scale. The phase estimate for this specimen is the same before and after the transformation.
+
+```{r within-specimen}
+markers <- names(peaks)
+one <- target[, 1, drop = FALSE]
+predict_relative <- function(x) {
+  infer_phase(x, markers, period = period, method = "within_specimen",
+              reference_expression = reference, reference_time = reference_time)
+}
+original <- predict_relative(one)
+shifted <- predict_relative(3 + 2 * one)
+stopifnot(original$status == "ok", shifted$status == "ok",
+          isTRUE(all.equal(original$phase, shifted$phase)))
+original[, c("sample", "phase", "n_genes", "status")]
+```
+
+Different assay biases for individual genes can still alter their relative expression. Check collection-time error on an independent experiment when transferring between platforms. For cell-type pseudobulks, use biological specimens as columns and validate the cell type of interest.
+
 ## Attach a circular prediction interval
 
 ```{r arcs}
@@ -61,6 +81,15 @@ head(arcs[, c("sample", "phase", "lower", "upper", "wraps", "width",
 ```
 
 A wrapping arc with endpoints 23 and 2 hours covers the last hour of the day and the first two hours of the next cycle. An interval marked `full_circle` includes every phase. This can occur when a point estimate fails or too few calibration specimens are usable. At 90% nominal coverage, at least nine usable calibration specimens are needed for a narrower interval to be possible.
+
+For intervals around the relative-expression predictor, calibrate it on held-out specimens with the same method you intend to use for targets.
+
+```{r within-specimen-interval}
+relative_arcs <- infer_phase_interval(one, markers, calibration, calibration_time,
+    reference_expression = reference, reference_time = reference_time,
+    method = "within_specimen", period = period, coverage = 0.9)
+relative_arcs[, c("sample", "phase", "lower", "upper", "width", "interval_status")]
+```
 
 ## Evaluate on the held-out times
 

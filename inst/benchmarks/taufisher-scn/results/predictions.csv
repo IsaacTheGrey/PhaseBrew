@@ -1,37 +1,61 @@
-"method","panel","profile","ct_elapsed","ct_mod24","predicted","error_h"
-"PhaseBrew","phase-balanced","CT14",14,14,21.3901907147718,7.39019071477185
-"PhaseBrew","phase-balanced","CT18",18,18,0.112303179402751,6.11230317940275
-"PhaseBrew","phase-balanced","CT22",22,22,23.5543128070176,1.55431280701762
-"PhaseBrew","phase-balanced","CT26",26,2,0.211339202409138,1.78866079759086
-"PhaseBrew","phase-balanced","CT30",30,6,0.796449281096013,5.20355071890399
-"PhaseBrew","phase-balanced","CT34",34,10,0.515202619138802,9.4847973808612
-"PhaseBrew","phase-balanced","CT38",38,14,20.9976787963111,6.99767879631112
-"PhaseBrew","phase-balanced","CT42",42,18,22.4592609146636,4.45926091466361
-"PhaseBrew","phase-balanced","CT46",46,22,23.1549346833702,1.15493468337023
-"PhaseBrew","phase-balanced","CT50",50,2,23.5902953686179,2.40970463138214
-"PhaseBrew","phase-balanced","CT54",54,6,1.0681521141179,4.93184788588211
-"PhaseBrew","phase-balanced","CT58",58,10,0.365970840602778,9.63402915939722
-"PhaseBrew","upstream JTK","CT14",14,14,14.3414084639296,0.341408463929632
-"PhaseBrew","upstream JTK","CT18",18,18,15.7096596293863,2.29034037061374
-"PhaseBrew","upstream JTK","CT22",22,22,17.6649472823182,4.33505271768176
-"PhaseBrew","upstream JTK","CT26",26,2,16.0790193173575,9.92098068264248
-"PhaseBrew","upstream JTK","CT30",30,6,13.8349245217455,7.83492452174555
-"PhaseBrew","upstream JTK","CT34",34,10,12.6839639168682,2.68396391686818
-"PhaseBrew","upstream JTK","CT38",38,14,15.4616262401697,1.46162624016968
-"PhaseBrew","upstream JTK","CT42",42,18,17.0778813285117,0.922118671488285
-"PhaseBrew","upstream JTK","CT46",46,22,19.0471079970118,2.9528920029882
-"PhaseBrew","upstream JTK","CT50",50,2,17.2922444084685,8.70775559153145
-"PhaseBrew","upstream JTK","CT54",54,6,12.5197556897769,6.5197556897769
-"PhaseBrew","upstream JTK","CT58",58,10,13.3835879162702,3.38358791627015
-"tauFisher","upstream JTK","CT14",14,14,13,1
-"tauFisher","upstream JTK","CT18",18,18,17,1
-"tauFisher","upstream JTK","CT22",22,22,0,2
-"tauFisher","upstream JTK","CT26",26,2,0,2
-"tauFisher","upstream JTK","CT30",30,6,10,4
-"tauFisher","upstream JTK","CT34",34,10,10,0
-"tauFisher","upstream JTK","CT38",38,14,13,1
-"tauFisher","upstream JTK","CT42",42,18,18,0
-"tauFisher","upstream JTK","CT46",46,22,0,2
-"tauFisher","upstream JTK","CT50",50,2,0,2
-"tauFisher","upstream JTK","CT54",54,6,9,3
-"tauFisher","upstream JTK","CT58",58,10,11,1
+"method","panel","profile","ct_elapsed","ct_mod24","predicted","error_h","status"
+"PhaseBrew","phase-balanced","CT14",14,14,21.3901907147718,7.39019071477185,"ok"
+"PhaseBrew","phase-balanced","CT18",18,18,0.112303179402751,6.11230317940275,"ok"
+"PhaseBrew","phase-balanced","CT22",22,22,23.5543128070176,1.55431280701762,"ok"
+"PhaseBrew","phase-balanced","CT26",26,2,0.211339202409138,1.78866079759086,"ok"
+"PhaseBrew","phase-balanced","CT30",30,6,0.796449281096013,5.20355071890399,"ok"
+"PhaseBrew","phase-balanced","CT34",34,10,0.515202619138802,9.4847973808612,"ok"
+"PhaseBrew","phase-balanced","CT38",38,14,20.9976787963111,6.99767879631112,"ok"
+"PhaseBrew","phase-balanced","CT42",42,18,22.4592609146636,4.45926091466361,"ok"
+"PhaseBrew","phase-balanced","CT46",46,22,23.1549346833702,1.15493468337023,"ok"
+"PhaseBrew","phase-balanced","CT50",50,2,23.5902953686179,2.40970463138214,"ok"
+"PhaseBrew","phase-balanced","CT54",54,6,1.0681521141179,4.93184788588211,"ok"
+"PhaseBrew","phase-balanced","CT58",58,10,0.365970840602778,9.63402915939722,"ok"
+"PhaseBrew","upstream JTK","CT14",14,14,14.3414084639296,0.341408463929632,"ok"
+"PhaseBrew","upstream JTK","CT18",18,18,15.7096596293863,2.29034037061374,"ok"
+"PhaseBrew","upstream JTK","CT22",22,22,17.6649472823182,4.33505271768176,"ok"
+"PhaseBrew","upstream JTK","CT26",26,2,16.0790193173575,9.92098068264248,"ok"
+"PhaseBrew","upstream JTK","CT30",30,6,13.8349245217455,7.83492452174555,"ok"
+"PhaseBrew","upstream JTK","CT34",34,10,12.6839639168682,2.68396391686818,"ok"
+"PhaseBrew","upstream JTK","CT38",38,14,15.4616262401697,1.46162624016968,"ok"
+"PhaseBrew","upstream JTK","CT42",42,18,17.0778813285117,0.922118671488285,"ok"
+"PhaseBrew","upstream JTK","CT46",46,22,19.0471079970118,2.9528920029882,"ok"
+"PhaseBrew","upstream JTK","CT50",50,2,17.2922444084685,8.70775559153145,"ok"
+"PhaseBrew","upstream JTK","CT54",54,6,12.5197556897769,6.5197556897769,"ok"
+"PhaseBrew","upstream JTK","CT58",58,10,13.3835879162702,3.38358791627015,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT14",14,14,19.0533404671404,5.05334046714035,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT18",18,18,23.2915731511138,5.29157315111383,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT22",22,22,22.1987129783117,0.198712978311736,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT26",26,2,23.1845891326674,2.81541086733257,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT30",30,6,23.6163404057569,6.38365959424311,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT34",34,10,22.1080572347029,11.8919427652971,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT38",38,14,18.7307532976828,4.73075329768275,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT42",42,18,21.4550274666257,3.45502746662567,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT46",46,22,22.3234384103223,0.323438410322289,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT50",50,2,23.3778884444742,2.62211155552582,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT54",54,6,0.258438935905396,5.7415610640946,"ok"
+"PhaseBrew within-specimen","phase-balanced","CT58",58,10,20.0175713927223,10.0175713927223,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT14",14,14,13.2475874008081,0.752412599191917,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT18",18,18,20.6475483834645,2.64754838346447,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT22",22,22,1.56976339903653,3.56976339903653,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT26",26,2,2.98857280081,0.988572800810001,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT30",30,6,8.518309718936,2.518309718936,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT34",34,10,9.95746136748255,0.0425386325174557,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT38",38,14,11.7846928015922,2.21530719840776,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT42",42,18,21.9447555655036,3.9447555655036,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT46",46,22,23.7480816809598,1.74808168095979,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT50",50,2,0.828599472512816,1.17140052748719,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT54",54,6,8.71332639405516,2.71332639405516,"ok"
+"PhaseBrew within-specimen","upstream JTK","CT58",58,10,10.7086463445778,0.708646344577772,"ok"
+"tauFisher","upstream JTK","CT14",14,14,13,1,"ok"
+"tauFisher","upstream JTK","CT18",18,18,17,1,"ok"
+"tauFisher","upstream JTK","CT22",22,22,0,2,"ok"
+"tauFisher","upstream JTK","CT26",26,2,0,2,"ok"
+"tauFisher","upstream JTK","CT30",30,6,10,4,"ok"
+"tauFisher","upstream JTK","CT34",34,10,10,0,"ok"
+"tauFisher","upstream JTK","CT38",38,14,13,1,"ok"
+"tauFisher","upstream JTK","CT42",42,18,18,0,"ok"
+"tauFisher","upstream JTK","CT46",46,22,0,2,"ok"
+"tauFisher","upstream JTK","CT50",50,2,0,2,"ok"
+"tauFisher","upstream JTK","CT54",54,6,9,3,"ok"
+"tauFisher","upstream JTK","CT58",58,10,11,1,"ok"

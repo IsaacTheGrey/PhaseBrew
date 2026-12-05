@@ -1,14 +1,16 @@
 # Predicting collection phase in mouse SCN pseudobulks
 
-We trained on 18 normal-chow bulk suprachiasmatic nucleus (SCN) profiles and predicted the collection phase of 12 single-cell pseudobulks from another study. All three configurations returned a prediction for every target. Errors are the shortest distances around a 24-hour clock. [Per-profile predictions](results/predictions.csv) · [Summary](results/summary.csv)
+We trained on 18 normal-chow bulk suprachiasmatic nucleus (SCN) profiles and predicted the collection phase of 12 single-cell pseudobulks from another study. All five configurations returned a prediction for every target. Errors are the shortest distances around a 24-hour clock. [Per-profile predictions](results/predictions.csv) · [Summary](results/summary.csv)
 
 | Method | Bulk marker panel | Median error | Mean error | Within two hours |
 |---|---|---:|---:|---:|
-| PhaseBrew | 24 phase-balanced genes | 5.07 h | 5.09 h | 3/12 |
-| PhaseBrew | 20 upstream JTK genes | 3.17 h | 4.28 h | 3/12 |
+| PhaseBrew calibrated | 24 phase-balanced genes | 5.07 h | 5.09 h | 3/12 |
+| PhaseBrew within specimen | Same 24 phase-balanced genes | 4.89 h | 4.88 h | 2/12 |
+| PhaseBrew calibrated | 20 upstream JTK genes | 3.17 h | 4.28 h | 3/12 |
+| PhaseBrew within specimen | Same 20 upstream JTK genes | 1.98 h | 1.92 h | 6/12 |
 | tauFisher | Same 20 upstream JTK genes | 1.50 h | 1.58 h | 10/12 |
 
-tauFisher gave the lowest error in this transfer. Sharing its marker panel reduced PhaseBrew's median error by 1.90 hours. These results concern pooled SCN collection times. The matrix has one profile per collection with cells aggregated across the tissue. It contains neither cell-type nor animal identifiers. The 12 collections cover six distinct phases twice, so they cannot measure individual-cell timing accuracy or support a donor-level comparison.
+tauFisher gave the lowest median error on these pools. PhaseBrew's within-specimen mode changed the median error by less than 0.2 h on the native panel, and reduced the median from 3.17 h to 1.98 h on the upstream JTK panel. The earlier evaluation of these profiles helped motivate the new mode. The matrix has one whole-tissue pool per collection and lacks cell-type and animal identifiers. The 12 collections cover six distinct phases twice. Individual-cell timing and donor-level accuracy require different samples.
 
 ## Data and timing
 
@@ -21,7 +23,7 @@ The upstream target filename is `GSE132608_scn_pseudobulk.RData`. The time-cours
 We averaged duplicate upper-case bulk gene symbols, set missing entries in the bundled pseudobulks to zero as in the upstream vignette, and matched assayed symbols. Target columns were shuffled and assigned anonymous IDs. Neither training nor panel selection used target labels or fitted parameters from the target cohort.
 
 - **tauFisher.** The upstream `find_periodic_genes()` function used the bundled full-training MetaCycle JTK results (`thres = 1`) and assayed target gene names. We followed the upstream example with linear bulk FPKM and pseudobulk totals, `train_tauFisher(nrep = 3, numbasis = 5)`, and `test_tauFisher()`. The training times interleave replicates as successive 24-hour cycles. The predictor applies its own log transform and within-sample scaling. It received missing values for its `test_time` argument. Reversing the target order gave the same predictions. [tauFisher paper](https://doi.org/10.1038/s41467-024-48041-6)
-- **PhaseBrew.** Before subsetting markers, we divided each complete expression column by its sum, multiplied by one million, and applied a log2 transform with offset 0.5. This gives per-million relative abundance from bulk FPKM and CPM from pooled counts. For the phase-balanced panel, we required at least one relative unit per million in half the training profiles and selected four genes per four-hour peak bin by the training harmonic p-value. In the shared-panel comparison we used the same 20 JTK genes as tauFisher. PhaseBrew fitted marker peaks, levels and amplitudes exclusively in bulk, then called `infer_phase()` on each target. The differing platforms and input units can affect transfer of marker levels and amplitudes. [Markers and fitted bulk peak times](results/markers.csv)
+- **PhaseBrew.** Before subsetting markers, we divided each complete expression column by its sum, multiplied by one million, and applied a log2 transform with offset 0.5. This gives per-million relative abundance from bulk FPKM and CPM from pooled counts. For the phase-balanced panel, we required at least one relative unit per million in half the training profiles and selected four genes per four-hour peak bin by the training harmonic p-value. In the shared-panel comparison we used the same 20 JTK genes as tauFisher. The calibrated mode used marker peaks, levels and amplitudes fitted on bulk. The within-specimen mode standardized expression across the same panel separately in each bulk or pooled specimen and used only the bulk collection times to learn the relative marker profiles. [Markers and fitted bulk peak times](results/markers.csv)
 
 ## Reproduce
 

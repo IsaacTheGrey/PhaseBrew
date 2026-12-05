@@ -1,217 +1,361 @@
-"experiment","fold","target_study","target_diet","sample","true_h","method","panel","estimate_h","abs_error_h"
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew","PhaseBrew",4.35853620730669,4.35853620730669
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew","tauFisher",1.38032810075263,1.38032810075264
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"tauFisher","tauFisher",6,6
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew","PhaseBrew",4.32541448671784,4.32541448671784
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew","tauFisher",1.44745506425703,1.44745506425703
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"tauFisher","tauFisher",5,5
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew","PhaseBrew",4.4911183645111,4.4911183645111
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew","tauFisher",1.63281923666668,1.63281923666668
-"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"tauFisher","tauFisher",6,6
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew","PhaseBrew",5.02092094553432,1.02092094553432
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew","tauFisher",1.64337303988718,2.35662696011282
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"tauFisher","tauFisher",8,4
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew","PhaseBrew",5.10619961710775,1.10619961710775
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew","tauFisher",1.68336164344772,2.31663835655228
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"tauFisher","tauFisher",8,4
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew","PhaseBrew",5.01964911642984,1.01964911642984
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew","tauFisher",1.71750185385494,2.28249814614506
-"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"tauFisher","tauFisher",8,4
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew","PhaseBrew",5.37295475026681,2.62704524973319
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew","tauFisher",0.758633645666811,7.24136635433319
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"tauFisher","tauFisher",10,2
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew","PhaseBrew",5.56194731118897,2.43805268881103
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew","tauFisher",0.833098260009504,7.1669017399905
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"tauFisher","tauFisher",10,2
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew","PhaseBrew",5.47336500270703,2.52663499729297
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew","tauFisher",1.06471084985676,6.93528915014324
-"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"tauFisher","tauFisher",10,2
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew","PhaseBrew",4.48907407277468,7.51092592722532
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew","tauFisher",23.9098045530259,11.9098045530259
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"tauFisher","tauFisher",15,3
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew","PhaseBrew",4.86896380645019,7.13103619354981
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew","tauFisher",0.0411258335241297,11.9588741664759
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"tauFisher","tauFisher",13,1
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew","PhaseBrew",5.09237892531012,6.90762107468988
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew","tauFisher",0.31234033755014,11.6876596624499
-"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"tauFisher","tauFisher",13,1
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew","PhaseBrew",3.8951925021915,11.8951925021915
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew","tauFisher",0.092343724312283,8.09234372431228
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"tauFisher","tauFisher",17,1
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew","PhaseBrew",3.99667019293552,11.9966701929355
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew","tauFisher",23.9230586808979,7.9230586808979
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"tauFisher","tauFisher",17,1
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew","PhaseBrew",4.0220741517958,11.9779258482042
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew","tauFisher",0.0715156340077262,8.07151563400772
-"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"tauFisher","tauFisher",17,1
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew","PhaseBrew",3.72070734732316,7.72070734732316
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew","tauFisher",0.441172728459557,4.44117272845956
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"tauFisher","tauFisher",0,4
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew","PhaseBrew",3.64720900343557,7.64720900343557
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew","tauFisher",0.478134239622676,4.47813423962268
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"tauFisher","tauFisher",0,4
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew","PhaseBrew",3.39745672092708,7.39745672092707
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew","tauFisher",0.30494946059836,4.30494946059836
-"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"tauFisher","tauFisher",0,4
-"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew","PhaseBrew",3.8615254647567,3.8615254647567
-"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew","tauFisher",0.996773656578951,0.99677365657895
-"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"tauFisher","tauFisher",3,3
-"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew","PhaseBrew",3.73920244238096,3.73920244238096
-"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew","tauFisher",1.10801998278327,1.10801998278327
-"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"tauFisher","tauFisher",4,4
-"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew","PhaseBrew",3.95528291985703,3.95528291985703
-"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew","tauFisher",1.22409596175028,1.22409596175028
-"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"tauFisher","tauFisher",5,5
-"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew","PhaseBrew",4.59699595611143,0.596995956111432
-"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew","tauFisher",1.86472570857331,2.13527429142669
-"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"tauFisher","tauFisher",7,3
-"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew","PhaseBrew",4.91256055930484,0.912560559304843
-"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew","tauFisher",1.67025592778302,2.32974407221698
-"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"tauFisher","tauFisher",7,3
-"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew","PhaseBrew",5.01254279173325,1.01254279173325
-"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew","tauFisher",1.97281182924843,2.02718817075156
-"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"tauFisher","tauFisher",8,4
-"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew","PhaseBrew",5.49701704577902,2.50298295422098
-"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew","tauFisher",1.4992796181843,6.5007203818157
-"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"tauFisher","tauFisher",9,1
-"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew","PhaseBrew",5.45234346259629,2.54765653740371
-"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew","tauFisher",1.64869277498296,6.35130722501705
-"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"tauFisher","tauFisher",9,1
-"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew","PhaseBrew",5.56156023573704,2.43843976426296
-"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew","tauFisher",1.76350873924261,6.23649126075739
-"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"tauFisher","tauFisher",9,1
-"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew","PhaseBrew",5.13597822584481,6.86402177415519
-"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew","tauFisher",0.155956390995886,11.8440436090041
-"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"tauFisher","tauFisher",12,0
-"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew","PhaseBrew",5.2716659023294,6.7283340976706
-"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew","tauFisher",0.41327214524031,11.5867278547597
-"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"tauFisher","tauFisher",12,0
-"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew","PhaseBrew",5.12279957027148,6.87720042972852
-"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew","tauFisher",0.548061885662016,11.451938114338
-"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"tauFisher","tauFisher",12,0
-"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew","PhaseBrew",4.33643119594569,11.6635688040543
-"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew","tauFisher",0.279896070981447,8.27989607098145
-"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"tauFisher","tauFisher",16,0
-"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew","PhaseBrew",4.07157882463552,11.9284211753645
-"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew","tauFisher",23.9954979565561,7.99549795655612
-"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"tauFisher","tauFisher",16,0
-"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew","PhaseBrew",3.95532472907267,11.9553247290727
-"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew","tauFisher",23.8425271112213,7.84252711122132
-"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"tauFisher","tauFisher",17,1
-"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew","PhaseBrew",3.51005216407227,7.51005216407227
-"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew","tauFisher",0.343753194507886,4.34375319450789
-"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"tauFisher","tauFisher",0,4
-"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew","PhaseBrew",3.76724017187798,7.76724017187798
-"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew","tauFisher",0.268394859583792,4.26839485958379
-"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"tauFisher","tauFisher",0,4
-"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew","PhaseBrew",3.77735683276553,7.77735683276553
-"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew","tauFisher",0.146494197492394,4.14649419749239
-"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"tauFisher","tauFisher",0,4
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew","PhaseBrew",1.43200086256468,1.43200086256468
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew","tauFisher",1.51798973332345,1.51798973332345
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"tauFisher","tauFisher",0,0
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew","PhaseBrew",1.37466413650472,1.37466413650472
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew","tauFisher",0.985444021900356,0.985444021900356
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"tauFisher","tauFisher",0,0
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew","PhaseBrew",2.24093342616006,2.24093342616006
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew","tauFisher",2.60535207360573,2.60535207360573
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"tauFisher","tauFisher",2,2
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew","PhaseBrew",6.24772495718305,2.24772495718305
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew","tauFisher",5.5922308718709,1.5922308718709
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"tauFisher","tauFisher",6,2
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew","PhaseBrew",5.96845998333672,1.96845998333671
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew","tauFisher",5.70930233567491,1.70930233567491
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"tauFisher","tauFisher",6,2
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew","PhaseBrew",6.3046571610034,2.3046571610034
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew","tauFisher",5.79246004028626,1.79246004028626
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"tauFisher","tauFisher",6,2
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew","PhaseBrew",8.35430109030748,0.354301090307482
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew","tauFisher",8.32217935840566,0.322179358405659
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"tauFisher","tauFisher",9,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew","PhaseBrew",9.85373912125052,1.85373912125052
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew","tauFisher",9.73824020267345,1.73824020267345
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"tauFisher","tauFisher",9,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew","PhaseBrew",9.91018340981515,1.91018340981515
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew","tauFisher",9.89652994022823,1.89652994022823
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"tauFisher","tauFisher",12,4
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew","PhaseBrew",10.9400441774354,1.05995582256458
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew","tauFisher",11.2487247618036,0.751275238196435
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"tauFisher","tauFisher",12,0
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew","PhaseBrew",11.6779735010693,0.322026498930684
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew","tauFisher",11.7901970789392,0.209802921060787
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"tauFisher","tauFisher",13,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew","PhaseBrew",14.0194903582879,2.01949035828794
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew","tauFisher",14.2875112111839,2.28751121118392
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"tauFisher","tauFisher",14,2
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew","PhaseBrew",17.5453488424212,1.54534884242124
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew","tauFisher",18.108122211998,2.108122211998
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"tauFisher","tauFisher",17,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew","PhaseBrew",17.8369470099633,1.83694700996327
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew","tauFisher",18.0695368928157,2.06953689281568
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"tauFisher","tauFisher",17,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew","PhaseBrew",17.0089832525398,1.00898325253976
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew","tauFisher",17.3107130142671,1.31071301426714
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"tauFisher","tauFisher",17,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew","PhaseBrew",20.4406955946884,0.440695594688393
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew","tauFisher",21.7557418216825,1.75574182168247
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"tauFisher","tauFisher",21,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew","PhaseBrew",20.7341812465082,0.734181246508189
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew","tauFisher",21.3525581194662,1.35255811946622
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"tauFisher","tauFisher",21,1
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew","PhaseBrew",22.5821214348079,2.58212143480795
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew","tauFisher",22.6079575250429,2.60795752504294
-"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"tauFisher","tauFisher",21,1
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew","PhaseBrew",3.06970079486792,3.06970079486792
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew","tauFisher",0.327174988633535,0.327174988633535
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"tauFisher","tauFisher",1,1
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew","PhaseBrew",2.30281886774836,2.30281886774836
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew","tauFisher",2.53223538312944,2.53223538312944
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"tauFisher","tauFisher",2,2
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew","PhaseBrew",23.768066023019,0.231933976980955
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew","tauFisher",23.8300993820116,0.169900617988418
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"tauFisher","tauFisher",22,2
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew","PhaseBrew",1.82176790620544,2.17823209379456
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew","tauFisher",0.629252743730102,3.3707472562699
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"tauFisher","tauFisher",2,2
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew","PhaseBrew",2.78192283617266,1.21807716382734
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew","tauFisher",2.14609383379765,1.85390616620235
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"tauFisher","tauFisher",4,0
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew","PhaseBrew",2.6343643319951,1.3656356680049
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew","tauFisher",2.8341150209777,1.1658849790223
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"tauFisher","tauFisher",4,0
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew","PhaseBrew",8.15762491060208,0.157624910602081
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew","tauFisher",7.65062389502136,0.349376104978635
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"tauFisher","tauFisher",8,0
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew","PhaseBrew",8.10067583077756,0.100675830777556
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew","tauFisher",8.62996465658044,0.629964656580443
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"tauFisher","tauFisher",8,0
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew","PhaseBrew",8.96654557912605,0.966545579126047
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew","tauFisher",9.90924906563289,1.90924906563289
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"tauFisher","tauFisher",7,1
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew","PhaseBrew",9.93750719044039,2.06249280955961
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew","tauFisher",10.2584037489985,1.74159625100155
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"tauFisher","tauFisher",11,1
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew","PhaseBrew",10.5418551778314,1.45814482216859
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew","tauFisher",10.3250943946984,1.67490560530161
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"tauFisher","tauFisher",12,0
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew","PhaseBrew",13.3762471038713,1.37624710387134
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew","tauFisher",10.7389139459031,1.26108605409686
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"tauFisher","tauFisher",13,1
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew","PhaseBrew",17.5347067815298,1.53470678152983
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew","tauFisher",16.5364745293924,0.536474529392407
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"tauFisher","tauFisher",17,1
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew","PhaseBrew",15.9013064692666,0.098693530733371
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew","tauFisher",16.6847376558707,0.684737655870656
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"tauFisher","tauFisher",15,1
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew","PhaseBrew",14.7390679005992,1.26093209940081
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew","tauFisher",13.8726506853332,2.12734931466676
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"tauFisher","tauFisher",15,1
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew","PhaseBrew",19.7071091698907,0.292890830109325
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew","tauFisher",20.3226944422015,0.322694442201456
-"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"tauFisher","tauFisher",20,0
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew","PhaseBrew",19.9908285244028,0.00917147559719211
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew","tauFisher",20.0135314135693,0.0135314135693356
-"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"tauFisher","tauFisher",21,1
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew","PhaseBrew",20.7954281621601,0.795428162160054
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew","tauFisher",20.0610778823241,0.0610778823240565
-"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"tauFisher","tauFisher",20,0
+"experiment","fold","target_study","target_diet","sample","true_h","method","panel","estimate_h","status","abs_error_h"
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew","PhaseBrew",4.35853620730669,"ok",4.35853620730669
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew","tauFisher",1.38032810075263,"ok",1.38032810075264
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew within-specimen","PhaseBrew",5.62324662589833,"ok",5.62324662589833
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"PhaseBrew within-specimen","tauFisher",5.3810375710686,"ok",5.3810375710686
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_1",0,"tauFisher","tauFisher",6,"ok",6
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew","PhaseBrew",4.32541448671784,"ok",4.32541448671784
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew","tauFisher",1.44745506425703,"ok",1.44745506425703
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew within-specimen","PhaseBrew",5.2925771253736,"ok",5.2925771253736
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"PhaseBrew within-specimen","tauFisher",5.178561888462,"ok",5.178561888462
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_2",0,"tauFisher","tauFisher",5,"ok",5
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew","PhaseBrew",4.4911183645111,"ok",4.4911183645111
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew","tauFisher",1.63281923666668,"ok",1.63281923666668
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew within-specimen","PhaseBrew",5.82007762191717,"ok",5.82007762191717
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"PhaseBrew within-specimen","tauFisher",5.57801684142699,"ok",5.57801684142699
+"external_array","all_chow","GSE52333","HFD","HFD_ZT0_3",0,"tauFisher","tauFisher",6,"ok",6
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew","PhaseBrew",5.02092094553432,"ok",1.02092094553432
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew","tauFisher",1.64337303988718,"ok",2.35662696011282
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew within-specimen","PhaseBrew",8.47310452160825,"ok",4.47310452160825
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"PhaseBrew within-specimen","tauFisher",7.74826096871805,"ok",3.74826096871805
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_1",4,"tauFisher","tauFisher",8,"ok",4
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew","PhaseBrew",5.10619961710775,"ok",1.10619961710775
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew","tauFisher",1.68336164344772,"ok",2.31663835655228
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew within-specimen","PhaseBrew",8.25659219119268,"ok",4.25659219119268
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"PhaseBrew within-specimen","tauFisher",7.50677144903006,"ok",3.50677144903006
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_2",4,"tauFisher","tauFisher",8,"ok",4
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew","PhaseBrew",5.01964911642984,"ok",1.01964911642984
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew","tauFisher",1.71750185385494,"ok",2.28249814614506
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew within-specimen","PhaseBrew",7.9091230595889,"ok",3.9091230595889
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"PhaseBrew within-specimen","tauFisher",7.22318260391992,"ok",3.22318260391992
+"external_array","all_chow","GSE52333","HFD","HFD_ZT4_3",4,"tauFisher","tauFisher",8,"ok",4
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew","PhaseBrew",5.37295475026681,"ok",2.62704524973319
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew","tauFisher",0.758633645666811,"ok",7.24136635433319
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew within-specimen","PhaseBrew",11.1386257855865,"ok",3.13862578558646
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"PhaseBrew within-specimen","tauFisher",11.3750652495235,"ok",3.37506524952346
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_1",8,"tauFisher","tauFisher",10,"ok",2
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew","PhaseBrew",5.56194731118897,"ok",2.43805268881103
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew","tauFisher",0.833098260009504,"ok",7.1669017399905
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew within-specimen","PhaseBrew",10.977644337365,"ok",2.97764433736503
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"PhaseBrew within-specimen","tauFisher",11.2602147875044,"ok",3.2602147875044
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_2",8,"tauFisher","tauFisher",10,"ok",2
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew","PhaseBrew",5.47336500270703,"ok",2.52663499729297
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew","tauFisher",1.06471084985676,"ok",6.93528915014324
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew within-specimen","PhaseBrew",10.9646465172458,"ok",2.96464651724583
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"PhaseBrew within-specimen","tauFisher",10.8391624537727,"ok",2.83916245377268
+"external_array","all_chow","GSE52333","HFD","HFD_ZT8_3",8,"tauFisher","tauFisher",10,"ok",2
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew","PhaseBrew",4.48907407277468,"ok",7.51092592722532
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew","tauFisher",23.9098045530259,"ok",11.9098045530259
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew within-specimen","PhaseBrew",14.1323443585672,"ok",2.13234435856715
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"PhaseBrew within-specimen","tauFisher",14.0740940158286,"ok",2.0740940158286
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_1",12,"tauFisher","tauFisher",15,"ok",3
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew","PhaseBrew",4.86896380645019,"ok",7.13103619354981
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew","tauFisher",0.0411258335241297,"ok",11.9588741664759
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew within-specimen","PhaseBrew",13.4047774551068,"ok",1.40477745510681
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"PhaseBrew within-specimen","tauFisher",13.340636126692,"ok",1.34063612669202
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_2",12,"tauFisher","tauFisher",13,"ok",1
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew","PhaseBrew",5.09237892531012,"ok",6.90762107468988
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew","tauFisher",0.31234033755014,"ok",11.6876596624499
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew within-specimen","PhaseBrew",12.8488333609118,"ok",0.848833360911838
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"PhaseBrew within-specimen","tauFisher",12.562310742568,"ok",0.562310742567991
+"external_array","all_chow","GSE52333","HFD","HFD_ZT12_3",12,"tauFisher","tauFisher",13,"ok",1
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew","PhaseBrew",3.8951925021915,"ok",11.8951925021915
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew","tauFisher",0.092343724312283,"ok",8.09234372431228
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew within-specimen","PhaseBrew",17.3297674274296,"ok",1.32976742742962
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"PhaseBrew within-specimen","tauFisher",18.9997961086189,"ok",2.99979610861891
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_1",16,"tauFisher","tauFisher",17,"ok",1
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew","PhaseBrew",3.99667019293552,"ok",11.9966701929355
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew","tauFisher",23.9230586808979,"ok",7.9230586808979
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew within-specimen","PhaseBrew",17.097314286572,"ok",1.09731428657203
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"PhaseBrew within-specimen","tauFisher",18.0380856211675,"ok",2.03808562116754
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_2",16,"tauFisher","tauFisher",17,"ok",1
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew","PhaseBrew",4.0220741517958,"ok",11.9779258482042
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew","tauFisher",0.0715156340077262,"ok",8.07151563400772
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew within-specimen","PhaseBrew",17.3610222710526,"ok",1.3610222710526
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"PhaseBrew within-specimen","tauFisher",19.209333497351,"ok",3.20933349735101
+"external_array","all_chow","GSE52333","HFD","HFD_ZT16_3",16,"tauFisher","tauFisher",17,"ok",1
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew","PhaseBrew",3.72070734732316,"ok",7.72070734732316
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew","tauFisher",0.441172728459557,"ok",4.44117272845956
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew within-specimen","PhaseBrew",0.482769477604553,"ok",4.48276947760455
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"PhaseBrew within-specimen","tauFisher",0.689233767198073,"ok",4.68923376719807
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_1",20,"tauFisher","tauFisher",0,"ok",4
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew","PhaseBrew",3.64720900343557,"ok",7.64720900343557
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew","tauFisher",0.478134239622676,"ok",4.47813423962268
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew within-specimen","PhaseBrew",1.04730060143538,"ok",5.04730060143538
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"PhaseBrew within-specimen","tauFisher",0.976441109688909,"ok",4.97644110968891
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_2",20,"tauFisher","tauFisher",0,"ok",4
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew","PhaseBrew",3.39745672092708,"ok",7.39745672092707
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew","tauFisher",0.30494946059836,"ok",4.30494946059836
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew within-specimen","PhaseBrew",23.6318768775309,"ok",3.63187687753091
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"PhaseBrew within-specimen","tauFisher",23.7152375219422,"ok",3.71523752194224
+"external_array","all_chow","GSE52333","HFD","HFD_ZT20_3",20,"tauFisher","tauFisher",0,"ok",4
+"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew","PhaseBrew",3.8615254647567,"ok",3.8615254647567
+"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew","tauFisher",0.996773656578951,"ok",0.99677365657895
+"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew within-specimen","PhaseBrew",2.86131238390686,"ok",2.86131238390686
+"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"PhaseBrew within-specimen","tauFisher",3.14584355233038,"ok",3.14584355233038
+"external_array","all_chow","GSE52333","NC","NC_ZT0_1",0,"tauFisher","tauFisher",3,"ok",3
+"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew","PhaseBrew",3.73920244238096,"ok",3.73920244238096
+"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew","tauFisher",1.10801998278327,"ok",1.10801998278327
+"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew within-specimen","PhaseBrew",2.88026254012514,"ok",2.88026254012514
+"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"PhaseBrew within-specimen","tauFisher",3.3873793453962,"ok",3.3873793453962
+"external_array","all_chow","GSE52333","NC","NC_ZT0_2",0,"tauFisher","tauFisher",4,"ok",4
+"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew","PhaseBrew",3.95528291985703,"ok",3.95528291985703
+"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew","tauFisher",1.22409596175028,"ok",1.22409596175028
+"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew within-specimen","PhaseBrew",4.4558040714806,"ok",4.4558040714806
+"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"PhaseBrew within-specimen","tauFisher",4.46185179736971,"ok",4.46185179736971
+"external_array","all_chow","GSE52333","NC","NC_ZT0_3",0,"tauFisher","tauFisher",5,"ok",5
+"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew","PhaseBrew",4.59699595611143,"ok",0.596995956111432
+"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew","tauFisher",1.86472570857331,"ok",2.13527429142669
+"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew within-specimen","PhaseBrew",6.68135056390284,"ok",2.68135056390284
+"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"PhaseBrew within-specimen","tauFisher",6.25451702423902,"ok",2.25451702423902
+"external_array","all_chow","GSE52333","NC","NC_ZT4_1",4,"tauFisher","tauFisher",7,"ok",3
+"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew","PhaseBrew",4.91256055930484,"ok",0.912560559304843
+"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew","tauFisher",1.67025592778302,"ok",2.32974407221698
+"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew within-specimen","PhaseBrew",7.0641077499191,"ok",3.0641077499191
+"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"PhaseBrew within-specimen","tauFisher",6.67151695212505,"ok",2.67151695212505
+"external_array","all_chow","GSE52333","NC","NC_ZT4_2",4,"tauFisher","tauFisher",7,"ok",3
+"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew","PhaseBrew",5.01254279173325,"ok",1.01254279173325
+"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew","tauFisher",1.97281182924843,"ok",2.02718817075156
+"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew within-specimen","PhaseBrew",7.45715202385596,"ok",3.45715202385596
+"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"PhaseBrew within-specimen","tauFisher",6.9590175352639,"ok",2.9590175352639
+"external_array","all_chow","GSE52333","NC","NC_ZT4_3",4,"tauFisher","tauFisher",8,"ok",4
+"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew","PhaseBrew",5.49701704577902,"ok",2.50298295422098
+"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew","tauFisher",1.4992796181843,"ok",6.5007203818157
+"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew within-specimen","PhaseBrew",9.7904178108166,"ok",1.7904178108166
+"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"PhaseBrew within-specimen","tauFisher",9.70138576459859,"ok",1.70138576459859
+"external_array","all_chow","GSE52333","NC","NC_ZT8_1",8,"tauFisher","tauFisher",9,"ok",1
+"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew","PhaseBrew",5.45234346259629,"ok",2.54765653740371
+"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew","tauFisher",1.64869277498296,"ok",6.35130722501705
+"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew within-specimen","PhaseBrew",9.22846267736171,"ok",1.22846267736171
+"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"PhaseBrew within-specimen","tauFisher",8.74260254684502,"ok",0.742602546845019
+"external_array","all_chow","GSE52333","NC","NC_ZT8_2",8,"tauFisher","tauFisher",9,"ok",1
+"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew","PhaseBrew",5.56156023573704,"ok",2.43843976426296
+"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew","tauFisher",1.76350873924261,"ok",6.23649126075739
+"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew within-specimen","PhaseBrew",10.0512427327334,"ok",2.05124273273336
+"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"PhaseBrew within-specimen","tauFisher",9.37278029166051,"ok",1.37278029166051
+"external_array","all_chow","GSE52333","NC","NC_ZT8_3",8,"tauFisher","tauFisher",9,"ok",1
+"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew","PhaseBrew",5.13597822584481,"ok",6.86402177415519
+"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew","tauFisher",0.155956390995886,"ok",11.8440436090041
+"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew within-specimen","PhaseBrew",12.2974714459385,"ok",0.297471445938465
+"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"PhaseBrew within-specimen","tauFisher",12.6599535486109,"ok",0.659953548610925
+"external_array","all_chow","GSE52333","NC","NC_ZT12_1",12,"tauFisher","tauFisher",12,"ok",0
+"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew","PhaseBrew",5.2716659023294,"ok",6.7283340976706
+"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew","tauFisher",0.41327214524031,"ok",11.5867278547597
+"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew within-specimen","PhaseBrew",12.3235980641719,"ok",0.32359806417192
+"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"PhaseBrew within-specimen","tauFisher",12.2042398954915,"ok",0.20423989549146
+"external_array","all_chow","GSE52333","NC","NC_ZT12_2",12,"tauFisher","tauFisher",12,"ok",0
+"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew","PhaseBrew",5.12279957027148,"ok",6.87720042972852
+"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew","tauFisher",0.548061885662016,"ok",11.451938114338
+"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew within-specimen","PhaseBrew",11.8776193157837,"ok",0.122380684216264
+"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"PhaseBrew within-specimen","tauFisher",11.8803342914721,"ok",0.119665708527901
+"external_array","all_chow","GSE52333","NC","NC_ZT12_3",12,"tauFisher","tauFisher",12,"ok",0
+"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew","PhaseBrew",4.33643119594569,"ok",11.6635688040543
+"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew","tauFisher",0.279896070981447,"ok",8.27989607098145
+"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew within-specimen","PhaseBrew",15.5946359801166,"ok",0.405364019883372
+"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"PhaseBrew within-specimen","tauFisher",14.903575896968,"ok",1.09642410303197
+"external_array","all_chow","GSE52333","NC","NC_ZT16_1",16,"tauFisher","tauFisher",16,"ok",0
+"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew","PhaseBrew",4.07157882463552,"ok",11.9284211753645
+"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew","tauFisher",23.9954979565561,"ok",7.99549795655612
+"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew within-specimen","PhaseBrew",16.5924150732565,"ok",0.592415073256475
+"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"PhaseBrew within-specimen","tauFisher",17.1984147222777,"ok",1.19841472227771
+"external_array","all_chow","GSE52333","NC","NC_ZT16_2",16,"tauFisher","tauFisher",16,"ok",0
+"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew","PhaseBrew",3.95532472907267,"ok",11.9553247290727
+"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew","tauFisher",23.8425271112213,"ok",7.84252711122132
+"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew within-specimen","PhaseBrew",17.1846452663134,"ok",1.18464526631342
+"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"PhaseBrew within-specimen","tauFisher",18.2220784674488,"ok",2.22207846744882
+"external_array","all_chow","GSE52333","NC","NC_ZT16_3",16,"tauFisher","tauFisher",17,"ok",1
+"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew","PhaseBrew",3.51005216407227,"ok",7.51005216407227
+"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew","tauFisher",0.343753194507886,"ok",4.34375319450789
+"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew within-specimen","PhaseBrew",20.8838272086087,"ok",0.883827208608707
+"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"PhaseBrew within-specimen","tauFisher",23.5138948528471,"ok",3.5138948528471
+"external_array","all_chow","GSE52333","NC","NC_ZT20_1",20,"tauFisher","tauFisher",0,"ok",4
+"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew","PhaseBrew",3.76724017187798,"ok",7.76724017187798
+"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew","tauFisher",0.268394859583792,"ok",4.26839485958379
+"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew within-specimen","PhaseBrew",19.8928730697489,"ok",0.10712693025113
+"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"PhaseBrew within-specimen","tauFisher",23.0125057841022,"ok",3.01250578410221
+"external_array","all_chow","GSE52333","NC","NC_ZT20_2",20,"tauFisher","tauFisher",0,"ok",4
+"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew","PhaseBrew",3.77735683276553,"ok",7.77735683276553
+"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew","tauFisher",0.146494197492394,"ok",4.14649419749239
+"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew within-specimen","PhaseBrew",20.5001617516397,"ok",0.500161751639702
+"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"PhaseBrew within-specimen","tauFisher",22.6074312693684,"ok",2.60743126936844
+"external_array","all_chow","GSE52333","NC","NC_ZT20_3",20,"tauFisher","tauFisher",0,"ok",4
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew","PhaseBrew",1.43200086256468,"ok",1.43200086256468
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew","tauFisher",1.51798973332345,"ok",1.51798973332345
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew within-specimen","PhaseBrew",1.22125290362605,"ok",1.22125290362605
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"PhaseBrew within-specimen","tauFisher",1.02780310432678,"ok",1.02780310432678
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_1",0,"tauFisher","tauFisher",0,"ok",0
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew","PhaseBrew",1.37466413650472,"ok",1.37466413650472
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew","tauFisher",0.985444021900356,"ok",0.985444021900356
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew within-specimen","PhaseBrew",1.00278328910274,"ok",1.00278328910274
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"PhaseBrew within-specimen","tauFisher",0.280177826300692,"ok",0.280177826300692
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_2",0,"tauFisher","tauFisher",0,"ok",0
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew","PhaseBrew",2.24093342616006,"ok",2.24093342616006
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew","tauFisher",2.60535207360573,"ok",2.60535207360573
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew within-specimen","PhaseBrew",1.84954994193742,"ok",1.84954994193742
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"PhaseBrew within-specimen","tauFisher",1.61690328470944,"ok",1.61690328470944
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT0_3",0,"tauFisher","tauFisher",2,"ok",2
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew","PhaseBrew",6.24772495718305,"ok",2.24772495718305
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew","tauFisher",5.5922308718709,"ok",1.5922308718709
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew within-specimen","PhaseBrew",6.38962318376549,"ok",2.38962318376549
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"PhaseBrew within-specimen","tauFisher",5.72167805338332,"ok",1.72167805338332
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_1",4,"tauFisher","tauFisher",6,"ok",2
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew","PhaseBrew",5.96845998333672,"ok",1.96845998333671
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew","tauFisher",5.70930233567491,"ok",1.70930233567491
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew within-specimen","PhaseBrew",6.42545110200033,"ok",2.42545110200033
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"PhaseBrew within-specimen","tauFisher",5.81152592092369,"ok",1.81152592092369
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_2",4,"tauFisher","tauFisher",6,"ok",2
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew","PhaseBrew",6.3046571610034,"ok",2.3046571610034
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew","tauFisher",5.79246004028626,"ok",1.79246004028626
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew within-specimen","PhaseBrew",6.63157210488432,"ok",2.63157210488432
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"PhaseBrew within-specimen","tauFisher",5.97315678947824,"ok",1.97315678947824
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT4_3",4,"tauFisher","tauFisher",6,"ok",2
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew","PhaseBrew",8.35430109030748,"ok",0.354301090307482
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew","tauFisher",8.32217935840566,"ok",0.322179358405659
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew within-specimen","PhaseBrew",9.33881297752804,"ok",1.33881297752804
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"PhaseBrew within-specimen","tauFisher",8.80734625566254,"ok",0.807346255662537
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_1",8,"tauFisher","tauFisher",9,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew","PhaseBrew",9.85373912125052,"ok",1.85373912125052
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew","tauFisher",9.73824020267345,"ok",1.73824020267345
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew within-specimen","PhaseBrew",10.3231584320383,"ok",2.32315843203834
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"PhaseBrew within-specimen","tauFisher",10.0474913614685,"ok",2.04749136146846
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_2",8,"tauFisher","tauFisher",9,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew","PhaseBrew",9.91018340981515,"ok",1.91018340981515
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew","tauFisher",9.89652994022823,"ok",1.89652994022823
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew within-specimen","PhaseBrew",10.9035647389812,"ok",2.90356473898124
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"PhaseBrew within-specimen","tauFisher",10.4983914136614,"ok",2.49839141366135
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT8_3",8,"tauFisher","tauFisher",12,"ok",4
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew","PhaseBrew",10.9400441774354,"ok",1.05995582256458
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew","tauFisher",11.2487247618036,"ok",0.751275238196435
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew within-specimen","PhaseBrew",11.4529828529817,"ok",0.547017147018259
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"PhaseBrew within-specimen","tauFisher",11.7006736400243,"ok",0.299326359975655
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_1",12,"tauFisher","tauFisher",12,"ok",0
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew","PhaseBrew",11.6779735010693,"ok",0.322026498930684
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew","tauFisher",11.7901970789392,"ok",0.209802921060787
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew within-specimen","PhaseBrew",11.8927382258838,"ok",0.107261774116237
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"PhaseBrew within-specimen","tauFisher",11.9896035257717,"ok",0.010396474228326
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_2",12,"tauFisher","tauFisher",13,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew","PhaseBrew",14.0194903582879,"ok",2.01949035828794
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew","tauFisher",14.2875112111839,"ok",2.28751121118392
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew within-specimen","PhaseBrew",14.2075302613491,"ok",2.20753026134907
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"PhaseBrew within-specimen","tauFisher",14.3916614720547,"ok",2.39166147205469
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT12_3",12,"tauFisher","tauFisher",14,"ok",2
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew","PhaseBrew",17.5453488424212,"ok",1.54534884242124
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew","tauFisher",18.108122211998,"ok",2.108122211998
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew within-specimen","PhaseBrew",17.6597252912075,"ok",1.6597252912075
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"PhaseBrew within-specimen","tauFisher",18.6079708348008,"ok",2.60797083480078
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_1",16,"tauFisher","tauFisher",17,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew","PhaseBrew",17.8369470099633,"ok",1.83694700996327
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew","tauFisher",18.0695368928157,"ok",2.06953689281568
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew within-specimen","PhaseBrew",17.8969389458063,"ok",1.89693894580635
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"PhaseBrew within-specimen","tauFisher",18.5238110284321,"ok",2.52381102843206
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_2",16,"tauFisher","tauFisher",17,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew","PhaseBrew",17.0089832525398,"ok",1.00898325253976
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew","tauFisher",17.3107130142671,"ok",1.31071301426714
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew within-specimen","PhaseBrew",16.8403485791975,"ok",0.840348579197542
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"PhaseBrew within-specimen","tauFisher",17.1913018435737,"ok",1.19130184357372
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT16_3",16,"tauFisher","tauFisher",17,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew","PhaseBrew",20.4406955946884,"ok",0.440695594688393
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew","tauFisher",21.7557418216825,"ok",1.75574182168247
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew within-specimen","PhaseBrew",20.3658676221796,"ok",0.365867622179579
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"PhaseBrew within-specimen","tauFisher",21.1962498072091,"ok",1.19624980720905
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_1",20,"tauFisher","tauFisher",21,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew","PhaseBrew",20.7341812465082,"ok",0.734181246508189
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew","tauFisher",21.3525581194662,"ok",1.35255811946622
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew within-specimen","PhaseBrew",20.3913290392566,"ok",0.391329039256604
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"PhaseBrew within-specimen","tauFisher",20.8370737394103,"ok",0.837073739410279
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_2",20,"tauFisher","tauFisher",21,"ok",1
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew","PhaseBrew",22.5821214348079,"ok",2.58212143480795
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew","tauFisher",22.6079575250429,"ok",2.60795752504294
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew within-specimen","PhaseBrew",21.8489795472628,"ok",1.84897954726276
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"PhaseBrew within-specimen","tauFisher",21.4471584758008,"ok",1.44715847580079
+"held_out_diet_RNA","all_chow","GSE108688","HFD","HFD_ZT20_3",20,"tauFisher","tauFisher",21,"ok",1
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew","PhaseBrew",3.06970079486792,"ok",3.06970079486792
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew","tauFisher",0.327174988633535,"ok",0.327174988633535
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew within-specimen","PhaseBrew",0.6490495346609,"ok",0.6490495346609
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"PhaseBrew within-specimen","tauFisher",23.8342253581176,"ok",0.165774641882365
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT0_1",0,"tauFisher","tauFisher",1,"ok",1
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew","PhaseBrew",2.30281886774836,"ok",2.30281886774836
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew","tauFisher",2.53223538312944,"ok",2.53223538312944
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew within-specimen","PhaseBrew",1.200144163127,"ok",1.200144163127
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"PhaseBrew within-specimen","tauFisher",1.5786477268322,"ok",1.5786477268322
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT0_2",0,"tauFisher","tauFisher",2,"ok",2
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew","PhaseBrew",23.768066023019,"ok",0.231933976980955
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew","tauFisher",23.8300993820116,"ok",0.169900617988418
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew within-specimen","PhaseBrew",23.9626931808056,"ok",0.037306819194427
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"PhaseBrew within-specimen","tauFisher",22.3927888289946,"ok",1.60721117100542
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT0_3",0,"tauFisher","tauFisher",22,"ok",2
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew","PhaseBrew",1.82176790620544,"ok",2.17823209379456
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew","tauFisher",0.629252743730102,"ok",3.3707472562699
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew within-specimen","PhaseBrew",2.04931392117274,"ok",1.95068607882726
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"PhaseBrew within-specimen","tauFisher",1.60102647120892,"ok",2.39897352879108
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT4_1",4,"tauFisher","tauFisher",2,"ok",2
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew","PhaseBrew",2.78192283617266,"ok",1.21807716382734
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew","tauFisher",2.14609383379765,"ok",1.85390616620235
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew within-specimen","PhaseBrew",3.90975761476486,"ok",0.0902423852351397
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"PhaseBrew within-specimen","tauFisher",3.87087190763244,"ok",0.129128092367562
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT4_2",4,"tauFisher","tauFisher",4,"ok",0
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew","PhaseBrew",2.6343643319951,"ok",1.3656356680049
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew","tauFisher",2.8341150209777,"ok",1.1658849790223
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew within-specimen","PhaseBrew",3.48363338075997,"ok",0.516366619240024
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"PhaseBrew within-specimen","tauFisher",3.32527808725545,"ok",0.674721912744548
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT4_3",4,"tauFisher","tauFisher",4,"ok",0
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew","PhaseBrew",8.15762491060208,"ok",0.157624910602081
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew","tauFisher",7.65062389502136,"ok",0.349376104978635
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew within-specimen","PhaseBrew",8.52195008949363,"ok",0.521950089493629
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"PhaseBrew within-specimen","tauFisher",7.41620969259921,"ok",0.583790307400793
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT8_1",8,"tauFisher","tauFisher",8,"ok",0
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew","PhaseBrew",8.10067583077756,"ok",0.100675830777556
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew","tauFisher",8.62996465658044,"ok",0.629964656580443
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew within-specimen","PhaseBrew",7.94352003241761,"ok",0.0564799675823906
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"PhaseBrew within-specimen","tauFisher",7.62496421915233,"ok",0.37503578084767
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT8_2",8,"tauFisher","tauFisher",8,"ok",0
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew","PhaseBrew",8.96654557912605,"ok",0.966545579126047
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew","tauFisher",9.90924906563289,"ok",1.90924906563289
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew within-specimen","PhaseBrew",9.0425834336277,"ok",1.0425834336277
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"PhaseBrew within-specimen","tauFisher",9.88145195302448,"ok",1.88145195302448
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT8_3",8,"tauFisher","tauFisher",7,"ok",1
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew","PhaseBrew",9.93750719044039,"ok",2.06249280955961
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew","tauFisher",10.2584037489985,"ok",1.74159625100155
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew within-specimen","PhaseBrew",11.2263117193686,"ok",0.773688280631411
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"PhaseBrew within-specimen","tauFisher",11.6055391732242,"ok",0.394460826775783
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT12_1",12,"tauFisher","tauFisher",11,"ok",1
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew","PhaseBrew",10.5418551778314,"ok",1.45814482216859
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew","tauFisher",10.3250943946984,"ok",1.67490560530161
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew within-specimen","PhaseBrew",11.3232767561237,"ok",0.676723243876262
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"PhaseBrew within-specimen","tauFisher",11.3749636348705,"ok",0.625036365129461
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT12_2",12,"tauFisher","tauFisher",12,"ok",0
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew","PhaseBrew",13.3762471038713,"ok",1.37624710387134
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew","tauFisher",10.7389139459031,"ok",1.26108605409686
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew within-specimen","PhaseBrew",12.4092635370985,"ok",0.409263537098504
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"PhaseBrew within-specimen","tauFisher",13.3825220149528,"ok",1.38252201495277
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT12_3",12,"tauFisher","tauFisher",13,"ok",1
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew","PhaseBrew",17.5347067815298,"ok",1.53470678152983
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew","tauFisher",16.5364745293924,"ok",0.536474529392407
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew within-specimen","PhaseBrew",17.3651718695693,"ok",1.36517186956932
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"PhaseBrew within-specimen","tauFisher",17.4733675224251,"ok",1.47336752242514
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT16_1",16,"tauFisher","tauFisher",17,"ok",1
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew","PhaseBrew",15.9013064692666,"ok",0.098693530733371
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew","tauFisher",16.6847376558707,"ok",0.684737655870656
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew within-specimen","PhaseBrew",15.2805040947124,"ok",0.719495905287578
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"PhaseBrew within-specimen","tauFisher",15.6127701776767,"ok",0.387229822323265
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT16_2",16,"tauFisher","tauFisher",15,"ok",1
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew","PhaseBrew",14.7390679005992,"ok",1.26093209940081
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew","tauFisher",13.8726506853332,"ok",2.12734931466676
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew within-specimen","PhaseBrew",14.5079338457294,"ok",1.49206615427059
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"PhaseBrew within-specimen","tauFisher",14.8529676197502,"ok",1.14703238024978
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT16_3",16,"tauFisher","tauFisher",15,"ok",1
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew","PhaseBrew",19.7071091698907,"ok",0.292890830109325
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew","tauFisher",20.3226944422015,"ok",0.322694442201456
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew within-specimen","PhaseBrew",19.8757735152274,"ok",0.124226484772567
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"PhaseBrew within-specimen","tauFisher",20.870992712788,"ok",0.870992712788045
+"held_out_replicate_RNA","held_rep1","GSE108688","NC","NC_ZT20_1",20,"tauFisher","tauFisher",20,"ok",0
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew","PhaseBrew",19.9908285244028,"ok",0.00917147559719211
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew","tauFisher",20.0135314135693,"ok",0.0135314135693356
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew within-specimen","PhaseBrew",20.6544873804534,"ok",0.654487380453375
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"PhaseBrew within-specimen","tauFisher",20.5122185354155,"ok",0.512218535415457
+"held_out_replicate_RNA","held_rep2","GSE108688","NC","NC_ZT20_2",20,"tauFisher","tauFisher",21,"ok",1
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew","PhaseBrew",20.7954281621601,"ok",0.795428162160054
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew","tauFisher",20.0610778823241,"ok",0.0610778823240565
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew within-specimen","PhaseBrew",20.7374926405439,"ok",0.737492640543934
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"PhaseBrew within-specimen","tauFisher",20.3312139975847,"ok",0.331213997584719
+"held_out_replicate_RNA","held_rep3","GSE108688","NC","NC_ZT20_3",20,"tauFisher","tauFisher",20,"ok",0

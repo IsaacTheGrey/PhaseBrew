@@ -64,24 +64,30 @@ balanced <- fit_liver_panel(ref[genes, , drop = FALSE], zt, filter_rna = TRUE)
 fixed_fit <- detect_rhythms(ref[jtk, ], zt, period = 24, permutations = 0)
 stopifnot(all(fixed_fit$status == "ok"), setequal(fixed_fit$gene, jtk))
 fixed <- setNames(fixed_fit$phase, fixed_fit$gene)
-predict_panel <- function(peaks) {
-    result <- infer_phase(query, peaks, reference_expression = ref, reference_time = zt)
-    stopifnot(identical(result$sample, key$id), all(result$n_genes == length(peaks)))
-    result$phase
+predict_panel <- function(peaks, method) {
+    result <- infer_phase(query, peaks, reference_expression = ref, reference_time = zt,
+                          method = method)
+    stopifnot(identical(result$sample, key$id),
+              all(is.finite(result$phase) == (result$status == "ok")))
+    result
 }
-balanced_phase <- predict_panel(balanced)
-fixed_phase <- predict_panel(fixed)
+balanced_phase <- predict_panel(balanced, "calibrated")
+fixed_phase <- predict_panel(fixed, "calibrated")
+within_balanced <- predict_panel(balanced, "within_specimen")
+within_fixed <- predict_panel(fixed, "within_specimen")
 
 # Open the time key only after all predictions, preserving abstentions.
-score <- function(method, panel, estimate) {
+score <- function(method, panel, estimate, status) {
     ct <- as.integer(sub("^CT", "", key$collection))
     error <- abs((estimate - ct + 12) %% 24 - 12)
     data.frame(method, panel, profile = key$collection, ct_elapsed = ct,
-               ct_mod24 = ct %% 24, predicted = estimate, error_h = error)
+               ct_mod24 = ct %% 24, predicted = estimate, error_h = error, status = status)
 }
-pred <- rbind(score("PhaseBrew", "phase-balanced", balanced_phase),
-              score("PhaseBrew", "upstream JTK", fixed_phase),
-              score("tauFisher", "upstream JTK", tau))
+pred <- rbind(score("PhaseBrew", "phase-balanced", balanced_phase$phase, balanced_phase$status),
+              score("PhaseBrew", "upstream JTK", fixed_phase$phase, fixed_phase$status),
+              score("PhaseBrew within-specimen", "phase-balanced", within_balanced$phase, within_balanced$status),
+              score("PhaseBrew within-specimen", "upstream JTK", within_fixed$phase, within_fixed$status),
+              score("tauFisher", "upstream JTK", tau, ifelse(is.finite(tau), "ok", "no_prediction")))
 pred <- pred[order(pred$method, pred$panel, pred$ct_elapsed), ]
 summary <- do.call(rbind, lapply(split(pred, list(pred$method, pred$panel), drop = TRUE),
     function(d) {

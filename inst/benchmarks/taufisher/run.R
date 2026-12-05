@@ -64,21 +64,25 @@ train_models <- function(train, samples, fold) {
 # Predictors accept no target metadata and see anonymous columns only.
 predict_blind <- function(model, expression, assay) {
     colnames(expression) <- paste0("target", seq_len(ncol(expression)))
-    brew <- lapply(names(model$panels), function(panel) {
+    predict_brew <- function(panel, method) {
         peaks <- model$panels[[panel]]
         result <- infer_phase(expression, peaks, reference_expression = model$ref,
-                              reference_time = model$time)
-        stopifnot(identical(result$sample, colnames(expression)), all(result$status == "ok"),
-                  all(result$n_genes == length(peaks)))
-        data.frame(method = "PhaseBrew", panel, estimate_h = result$phase)
-    })
+                              reference_time = model$time, method = method)
+        stopifnot(identical(result$sample, colnames(expression)),
+                  all(is.finite(result$phase) == (result$status == "ok")))
+        label <- if (method == "calibrated") "PhaseBrew" else "PhaseBrew within-specimen"
+        data.frame(method = label, panel, estimate_h = result$phase, status = result$status)
+    }
+    brew <- c(lapply(names(model$panels), predict_brew, method = "calibrated"),
+              lapply(names(model$panels), predict_brew, method = "within_specimen"))
     linear <- 2^expression[model$tau$Genes, , drop = FALSE]
     if (assay == "RNA") linear <- pmax(linear - 0.5, 0)
     tau <- tauFisher::test_tauFisher(model$tau$Genes, linear, rep(NA_real_, ncol(linear)),
                                      model$tau$PCA_embedding, model$tau$Model)
     stopifnot(nrow(tau) == ncol(expression), all(is.na(tau$truth)),
               all(is.finite(tau$predicted)), all(tau$predicted %in% 0:23))
-    c(brew, list(data.frame(method = "tauFisher", panel = "tauFisher", estimate_h = tau$predicted)))
+    c(brew, list(data.frame(method = "tauFisher", panel = "tauFisher",
+                            estimate_h = tau$predicted, status = "ok")))
 }
 
 evaluate <- function(model, expression, samples, assay, experiment, fold) {
@@ -113,11 +117,11 @@ pred <- pred[order(pred$experiment, pred$target_diet, pred$true_h, pred$sample, 
 groups <- c("experiment", "target_study", "target_diet", "method", "panel")
 summary <- do.call(rbind, lapply(split(pred, pred[groups], drop = TRUE), function(d) {
     stopifnot(nrow(d) == 18L, !anyDuplicated(d$sample))
-    e <- d$abs_error_h
-    data.frame(d[1, groups], n = length(e), median_h = median(e), mean_h = mean(e),
+    e <- d$abs_error_h[is.finite(d$abs_error_h)]
+    data.frame(d[1, groups], n = nrow(d), n_predicted = length(e), median_h = median(e), mean_h = mean(e),
                rmse_h = sqrt(mean(e^2)), within_2h_n = sum(e <= 2))
 }))
-stopifnot(nrow(summary) == 12L, nrow(pred) == 216L)
+stopifnot(nrow(summary) == 20L, nrow(pred) == 360L)
 write.csv(pred, file.path(out, "predictions.csv"), row.names = FALSE)
 write.csv(summary, file.path(out, "summary.csv"), row.names = FALSE)
 write.csv(do.call(rbind, lapply(models, "[[", "markers")), file.path(out, "markers.csv"), row.names = FALSE)

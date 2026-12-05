@@ -1,3 +1,7 @@
+# PhaseBrew 0.7.0
+
+* `infer_phase()` and `infer_phase_interval()` accept `method = "within_specimen"`. Supply a marker panel and independent timed reference profiles. The method learns how relative expression across the panel changes through the cycle and can score a single target specimen. The default method is `"calibrated"`.
+
 # PhaseBrew 0.6.0
 
 * PhaseWeave is now PhaseBrew. Install `IsaacTheGrey/PhaseBrew` and use `library(PhaseBrew)`. The exported analysis functions keep their names and arguments.

@@ -6,12 +6,13 @@ infer_phase_interval(expression, gene_phases, calibration_expression,
     calibration_time, period = 24, reference_expression = NULL,
     reference_time = NULL, baseline = NULL, amplitude = NULL,
     weights = NULL, min_genes = 3L, coverage = 0.9,
-    max_width = period / 2)
+    max_width = period / 2, method = c("calibrated", "within_specimen"))
 }
 \arguments{
 \item{expression}{Normalized expression, markers in rows, unknown specimens
 in columns, or a named numeric vector for a single specimen.}
-\item{gene_phases}{Named numeric vector of expected peak times for marker genes.}
+\item{gene_phases}{Named numeric vector of expected peak times. The
+within-specimen method also accepts a character vector of marker IDs.}
 \item{calibration_expression}{Normalized expression of independent specimens with
 known phase. Markers, expression preprocessing and model choices must have been
 fixed before inspecting these specimens.}
@@ -19,29 +20,33 @@ fixed before inspecting these specimens.}
 calibration column ID, sharing the marker phase origin and time units.}
 \item{period}{Positive cycle length in the units of the supplied phases.}
 \item{reference_expression,reference_time}{Independent timed training specimens
-for estimating each marker's baseline and amplitude. Use disjoint biological
+for estimating marker levels and amplitudes or training the within-specimen
+predictor. Use disjoint biological
 units for training, interval calibration and evaluation.}
-\item{baseline,amplitude}{Alternatively, named marker levels and positive
+\item{baseline,amplitude}{For the calibrated method, alternatively supply named marker levels and positive
 amplitudes previously estimated outside the calibration and target sets.}
 \item{weights,min_genes}{Marker weights and minimum usable marker count passed
 to \code{\link{infer_phase}}.}
 \item{coverage}{Desired marginal prediction coverage, strictly between zero and one.}
 \item{max_width}{Flag intervals at least this wide, in time units. Defaults to
 half the period. This flag does not alter the fitted interval.}
+\item{method}{Point prediction method from \code{\link{infer_phase}}.
+The same method is used to score every calibration and target specimen.}
 }
 \description{
 Returns a point estimate and split conformal prediction arc for each unknown
 specimen. Use labeled calibration specimens held out from all fitting and
-marker selection. Supply normalized expression on the same scale in all
-splits. Specimen IDs must be distinct wherever provided.
+marker selection. Use expression preprocessing appropriate for the selected
+point predictor. Specimen IDs must be distinct wherever provided.
 }
 \details{
 For each estimable calibration specimen, the shortest circular error in
 fractions of a cycle is divided by a positive difficulty score. The score is
 the larger of 0.01 and atan2(residual RMSE times design condition number,
 fitted signal times square root of the usable marker count) divided by two
-pi. With two usable markers the score is 0.25 because both residual degrees
-of freedom are consumed by the fit. This fixed score scales intervals for
+pi. The score is 0.25 when the point fit exhausts the marker degrees of
+freedom: two usable markers in calibrated mode or three after within-specimen
+centering. This fixed score scales intervals for
 sample quality without assuming a parametric error law.
 
 For n estimable calibration specimens take the order statistic with index

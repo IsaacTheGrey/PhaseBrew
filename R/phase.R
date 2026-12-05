@@ -27,8 +27,7 @@
     x
 }
 
-.phase_calibration <- function(reference, time, phase_angles, period) {
-    reference <- .phase_assay(reference, "reference_expression")
+.phase_reference_angles <- function(reference, time, period) {
     if (!is.numeric(time) || !is.null(dim(time)) ||
         length(time) != ncol(reference) || any(!is.finite(time))) {
         stop("reference_time must give one finite time per reference column.",
@@ -43,7 +42,12 @@
         }
         time <- time[colnames(reference)]
     }
-    reference_angles <- 2 * pi * ((time %% period) / period)
+    2 * pi * ((time %% period) / period)
+}
+
+.phase_calibration <- function(reference, time, phase_angles, period) {
+    reference <- .phase_assay(reference, "reference_expression")
+    reference_angles <- .phase_reference_angles(reference, time, period)
     baseline <- amplitude <- rep(NA_real_, length(phase_angles))
     for (i in seq_along(phase_angles)) {
         gene <- names(phase_angles)[i]
@@ -64,24 +68,148 @@
     list(baseline = baseline, amplitude = amplitude)
 }
 
+# Unit-length, weighted contrasts across the markers of one specimen.
+# Subtracting a measured value first keeps centering stable on shifted assays.
+.phase_relative_profile <- function(y, w) {
+    delta <- as.double(y) - y[which.max(w)]
+    if (any(!is.finite(delta))) {
+        y <- y / max(abs(y))
+        delta <- y - y[which.max(w)]
+    }
+    span <- max(abs(delta))
+    if (span == 0) return(rep(NA_real_, length(y)))
+    delta <- delta / span
+    contrast <- sqrt(w) * (delta - sum(w * delta))
+    norm <- sqrt(sum(contrast^2))
+    if (norm == 0) return(rep(NA_real_, length(y)))
+    contrast / norm
+}
+
+# On the target's observed panel, learn a harmonic profile independently in
+# each marker of the standardized training data, then invert its two directions.
+.phase_relative_template <- function(reference, clock, w) {
+    profiles <- vapply(seq_len(ncol(reference)), function(i)
+        .phase_relative_profile(reference[, i], w), numeric(nrow(reference)))
+    use <- is.finite(profiles[1L, ])
+    times <- clock[use, , drop = FALSE]
+    if (nrow(times) < 3L) return(list(status = "poor_reference_coverage"))
+    time_sv <- svd(times, nu = 0L, nv = 0L)$d
+    if (time_sv[3L] <= time_sv[1L] / 1e4)
+        return(list(status = "poor_reference_coverage"))
+    coefficients <- stats::lm.fit(times, t(profiles[, use, drop = FALSE]))$coefficients
+    wave <- t(coefficients[2:3, , drop = FALSE])
+    sv <- svd(wave, nu = 0L, nv = 0L)$d
+    condition <- if (sv[2L] > 0) sv[1L] / sv[2L] else Inf
+    # The profiles have unit norm, so an absolute cutoff also rejects the
+    # roundoff left by fitting time-independent profiles in every marker.
+    if (sv[2L] <= sqrt(.Machine$double.eps) || condition > 1e4)
+        return(list(status = "poor_phase_coverage", condition = condition))
+    list(status = "ok", condition = condition, baseline = coefficients[1L, ],
+         qr = qr(wave))
+}
+
+.phase_within_specimen <- function(expression, reference, time, period, weights,
+                                   min_genes, result) {
+    reference <- .phase_assay(reference, "reference_expression")
+    angle <- .phase_reference_angles(reference, time, period)
+    clock <- cbind(1, cos(angle), sin(angle))
+    genes <- intersect(rownames(expression)[is.finite(weights) & weights > 0],
+                       rownames(reference))
+    reference <- reference[genes, , drop = FALSE]
+    genes <- genes[rowSums(!is.finite(reference)) == 0L]
+    weights <- weights[match(genes, rownames(expression))]
+    expression <- expression[genes, , drop = FALSE]
+    reference <- reference[genes, , drop = FALSE]
+
+    previous <- NULL
+    for (i in seq_len(ncol(expression))) {
+        keep <- which(is.finite(expression[, i]))
+        result$n_genes[i] <- length(keep)
+        if (length(keep) < min_genes) next
+        # Reuse the fitted reference for consecutive matching panels. Holding
+        # one fit also bounds memory when many specimens have distinct masks.
+        if (!identical(keep, previous)) {
+            w <- weights[keep] / max(weights[keep])
+            w <- w / sum(w)
+            fit <- .phase_relative_template(reference[keep, , drop = FALSE], clock, w)
+            previous <- keep
+        }
+        result$status[i] <- fit$status
+        if (!is.null(fit$condition)) result$condition[i] <- fit$condition
+        if (fit$status != "ok") next
+        profile <- .phase_relative_profile(expression[keep, i], w)
+        if (anyNA(profile)) {
+            result$status[i] <- "no_phase_signal"
+            next
+        }
+        y <- profile - fit$baseline
+        beta <- qr.coef(fit$qr, y)
+        signal <- sqrt(sum(beta^2))
+        result$signal[i] <- signal
+        result$residual_rmse[i] <- sqrt(sum(qr.resid(fit$qr, y)^2))
+        if (signal <= sqrt(.Machine$double.eps)) {
+            result$status[i] <- "no_phase_signal"
+            next
+        }
+        result$phase[i] <- ((atan2(beta[2L], beta[1L]) / (2 * pi)) %% 1 * period) %% period
+    }
+    result
+}
+
 infer_phase <- function(expression, gene_phases, period = 24,
                         reference_expression = NULL, reference_time = NULL,
                         baseline = NULL, amplitude = NULL, weights = NULL,
-                        min_genes = 3L) {
+                        min_genes = 3L, method = c("calibrated", "within_specimen")) {
+    method <- match.arg(method)
     expression <- .phase_assay(expression, "expression")
-    gene_phases <- .phase_vector(gene_phases, "gene_phases")
+    if (method == "within_specimen" && is.character(gene_phases) &&
+        is.null(dim(gene_phases)) && length(gene_phases)) {
+        markers <- unname(gene_phases)
+        .phase_ids(markers, length(markers), "gene_phases")
+    } else {
+        gene_phases <- .phase_vector(gene_phases, "gene_phases")
+        markers <- names(gene_phases)
+    }
     if (!is.numeric(period) || length(period) != 1L ||
         !is.finite(period) || period <= 0) {
         stop("period must be one positive finite number.", call. = FALSE)
     }
-    if (any(!is.finite(gene_phases))) {
+    if (method == "calibrated" && any(!is.finite(gene_phases))) {
         stop("gene_phases must be finite.", call. = FALSE)
     }
+    minimum <- if (method == "within_specimen") 3L else 2L
     if (!is.numeric(min_genes) || length(min_genes) != 1L ||
-        !is.finite(min_genes) || min_genes < 2 || min_genes != floor(min_genes)) {
-        stop("min_genes must be an integer of at least two.", call. = FALSE)
+        !is.finite(min_genes) || min_genes < minimum || min_genes != floor(min_genes)) {
+        stop("min_genes must be an integer of at least ", minimum, ".", call. = FALSE)
     }
-    genes <- intersect(names(gene_phases), rownames(expression))
+    genes <- intersect(markers, rownames(expression))
+    expression <- expression[genes, , drop = FALSE]
+    if (is.null(weights)) {
+        weights <- rep(1, length(genes))
+    } else {
+        weights <- .phase_vector(weights, "weights")
+        if (any(!is.finite(weights) | weights < 0)) {
+            stop("weights must be finite and nonnegative.", call. = FALSE)
+        }
+        weights <- weights[genes]
+    }
+
+    samples <- colnames(expression)
+    if (is.null(samples)) samples <- paste0("sample", seq_len(ncol(expression)))
+    result <- data.frame(sample = samples, phase = NA_real_, n_genes = 0L,
+                         signal = NA_real_, residual_rmse = NA_real_,
+                         condition = NA_real_, status = "too_few_genes",
+                         stringsAsFactors = FALSE)
+    if (method == "within_specimen") {
+        if (is.null(reference_expression) || is.null(reference_time) ||
+            !is.null(baseline) || !is.null(amplitude)) {
+            stop("within_specimen requires reference_expression and reference_time ",
+                 "and does not accept baseline or amplitude.", call. = FALSE)
+        }
+        return(.phase_within_specimen(expression, reference_expression, reference_time,
+                                      period, weights, min_genes, result))
+    }
+
     angle <- 2 * pi * ((gene_phases[genes] %% period) / period)
     use_reference <- !is.null(reference_expression) || !is.null(reference_time)
     if (use_reference) {
@@ -109,26 +237,9 @@ infer_phase <- function(expression, gene_phases, period = 24,
         baseline <- baseline[genes]
         amplitude <- amplitude[genes]
     }
-    if (is.null(weights)) {
-        weights <- rep(1, length(genes))
-    } else {
-        weights <- .phase_vector(weights, "weights")
-        if (any(!is.finite(weights) | weights < 0)) {
-            stop("weights must be finite and nonnegative.", call. = FALSE)
-        }
-        weights <- weights[genes]
-    }
-
     design <- cbind(cos(angle), sin(angle))
-    expression <- expression[genes, , drop = FALSE]
     usable <- is.finite(baseline) & is.finite(amplitude) &
               is.finite(weights) & weights > 0
-    samples <- colnames(expression)
-    if (is.null(samples)) samples <- paste0("sample", seq_len(ncol(expression)))
-    result <- data.frame(sample = samples, phase = NA_real_, n_genes = 0L,
-                         signal = NA_real_, residual_rmse = NA_real_,
-                         condition = NA_real_, status = "too_few_genes",
-                         stringsAsFactors = FALSE)
     for (i in seq_len(ncol(expression))) {
         z <- (expression[, i] - baseline) / amplitude
         keep <- which(usable & is.finite(z))

@@ -1,4 +1,6 @@
 "method","panel","n_profiles","n_predicted","median_error_h","mean_error_h","within_2h"
 "PhaseBrew","phase-balanced",12,12,5.06769930239305,5.09343930579622,3
+"PhaseBrew within-specimen","phase-balanced",12,12,4.89204688241155,4.87709191753435,2
 "PhaseBrew","upstream JTK",12,12,3.16823995962917,4.27953389880883,3
+"PhaseBrew within-specimen","upstream JTK",12,12,1.98169443968378,1.91838860374564,6
 "tauFisher","upstream JTK",12,12,1.5,1.58333333333333,10

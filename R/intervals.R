@@ -9,11 +9,12 @@
 
 # Positive, pre-specified scale for comparing errors of easy and difficult fits.
 # This is a difficulty score. Held-out phase errors give it its calibration.
-.phase_difficulty <- function(fit) {
+.phase_difficulty <- function(fit, method = "calibrated") {
     angle <- atan2(fit$residual_rmse * fit$condition,
                    fit$signal * sqrt(fit$n_genes)) / (2 * pi)
-    # With only two markers, the two fitted coefficients exhaust the residual df.
-    angle[fit$n_genes <= 2L] <- 0.25
+    # Centering the within-specimen profile consumes another marker direction.
+    exhausted <- if (method == "within_specimen") 3L else 2L
+    angle[fit$n_genes <= exhausted] <- 0.25
     pmax(0.01, angle)
 }
 
@@ -22,7 +23,9 @@ infer_phase_interval <- function(expression, gene_phases, calibration_expression
                                  reference_expression = NULL, reference_time = NULL,
                                  baseline = NULL, amplitude = NULL, weights = NULL,
                                  min_genes = 3L, coverage = 0.9,
-                                 max_width = period / 2) {
+                                 max_width = period / 2,
+                                 method = c("calibrated", "within_specimen")) {
+    method <- match.arg(method)
     expression <- .phase_assay(expression, "expression")
     calibration <- .phase_assay(calibration_expression, "calibration_expression")
     if (!is.numeric(period) || length(period) != 1L || !is.finite(period) || period <= 0)
@@ -54,7 +57,7 @@ infer_phase_interval <- function(expression, gene_phases, calibration_expression
     }
     predict_phase <- function(assay) {
         infer_phase(assay, gene_phases, period, reference_expression, reference_time,
-                    baseline, amplitude, weights, min_genes)
+                    baseline, amplitude, weights, min_genes, method = method)
     }
     cal_fit <- predict_phase(calibration)
     target_fit <- predict_phase(expression)
@@ -64,12 +67,12 @@ infer_phase_interval <- function(expression, gene_phases, calibration_expression
     # period boundary works for both daily and monthly clocks.
     delta <- abs(cal_fit$phase[cal_ok] / period -
                  (calibration_time[cal_ok] %% period) / period)
-    scores <- pmin(delta, 1 - delta) / .phase_difficulty(cal_fit)[cal_ok]
+    scores <- pmin(delta, 1 - delta) / .phase_difficulty(cal_fit, method)[cal_ok]
     order_index <- ceiling((n + 1) * coverage)
     cutoff <- if (order_index <= n) sort(scores, partial = order_index)[order_index] else Inf
     radius <- rep(0.5, nrow(target_fit))
     ok <- target_fit$status == "ok"
-    radius[ok] <- pmin(0.5, cutoff * .phase_difficulty(target_fit)[ok] +
+    radius[ok] <- pmin(0.5, cutoff * .phase_difficulty(target_fit, method)[ok] +
                        8 * .Machine$double.eps)
     full <- radius >= 0.5
     center <- target_fit$phase / period
