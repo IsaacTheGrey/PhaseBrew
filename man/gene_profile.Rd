@@ -1,7 +1,7 @@
 \name{gene_profile}
 \alias{gene_profile}
 \alias{fit_rhythm_profiles}
-\alias{plot.phaseweave_gene_profile}
+\alias{plot.phasebrew_gene_profile}
 \title{Plot a gene's fitted rhythm and individual specimens}
 \description{Prepare harmonic or voom fits and extract the specimen data and curves for a gene. Plot the full rhythmic signal against elapsed time and an individual component against cycle phase.}
 \usage{
@@ -11,7 +11,7 @@ fit_rhythm_profiles(expression, time, periods = 24,
 
 gene_profile(fit, gene, period = fit$periods[1L])
 
-\method{plot}{phaseweave_gene_profile}(x, y = NULL, view = c("both", "elapsed", "phase"),
+\method{plot}{phasebrew_gene_profile}(x, y = NULL, view = c("both", "elapsed", "phase"),
     time_unit = NULL, label_samples = FALSE, ...)
 }
 \arguments{

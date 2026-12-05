@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 # Replicates and off-grid times retain their observed units and gaps.
 d <- check_design(c(0, 0, 4.5, 12), periods = 24)

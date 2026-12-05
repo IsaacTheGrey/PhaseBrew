@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 time <- 0:11
 expr <- rbind(gene = cos(2 * pi * time / 12))

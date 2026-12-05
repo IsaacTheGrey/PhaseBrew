@@ -1,12 +1,12 @@
 # From the source package root: Rscript --vanilla inst/benchmarks/run.R output-dir
-# Also works in a clean R session with PhaseWeave installed.
+# Also works in a clean R session with PhaseBrew installed.
 args <- commandArgs(trailingOnly = TRUE)
 output <- if (length(args)) args[[1L]] else "benchmark-output"
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 if (all(file.exists(file.path("R", c("input.R", "detect.R", "phase.R"))))) {
     for (f in c("input.R", "detect.R", "phase.R")) source(file.path("R", f))
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 packages <- c("Matrix", "limma", "edgeR", "MetaCycle")
 for (pkg in packages) {
@@ -103,10 +103,10 @@ compare_methods <- function(counts, time, truth, period, seed) {
                               timepoints = time, minper = period, maxper = period, cycMethod = "LS",
                               outputFile = FALSE, outIntegration = "noIntegration", releaseNote = FALSE)
     ls_p <- meta$LS$p[match(truth$gene, meta$LS$CycID)]
-    pvalues <- list("PhaseWeave omnibus" = pw$p_omnibus, "PhaseWeave harmonic" = pw$p_harmonic,
-                    "PhaseWeave rank" = pw$p_rank, "limma-voom" = voom_p, "MetaCycle LS" = ls_p)
+    pvalues <- list("PhaseBrew omnibus" = pw$p_omnibus, "PhaseBrew harmonic" = pw$p_harmonic,
+                    "PhaseBrew rank" = pw$p_rank, "limma-voom" = voom_p, "MetaCycle LS" = ls_p)
     out <- lapply(names(pvalues), function(m) score_method(m, -pvalues[[m]], pvalues[[m]], truth))
-    out[[length(out) + 1L]] <- score_method("PhaseWeave log BF", pw$log_bf, rep(NA_real_, nrow(truth)), truth)
+    out[[length(out) + 1L]] <- score_method("PhaseBrew log BF", pw$log_bf, rep(NA_real_, nrow(truth)), truth)
     do.call(rbind, out)
 }
 
@@ -128,7 +128,7 @@ phase_outcomes <- function(truth, training, time, period) {
     test_z <- (test - center) / spread
     nearest <- apply(test_z, 2, function(x) time[which.min(colSums((train_z - x)^2))] %% period)
     circular_error <- function(pred) abs(((pred - future_time + period / 2) %% period) - period / 2)
-    errors <- list("PhaseWeave" = circular_error(estimate$phase),
+    errors <- list("PhaseBrew" = circular_error(estimate$phase),
                    "nearest reference" = circular_error(nearest))
     do.call(rbind, lapply(names(errors), function(name) {
         data.frame(method = name, test_sample = seq_along(future_time),

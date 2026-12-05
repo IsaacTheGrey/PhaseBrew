@@ -1,4 +1,4 @@
-# Run from the PhaseWeave source directory. The optional second argument
+# Run from the PhaseBrew source directory. The optional second argument
 # selects "permutation" or "voom" to reproduce just that part of the run.
 args <- commandArgs(trailingOnly = TRUE)
 output <- if (length(args)) args[[1L]] else "genome-scale-output"

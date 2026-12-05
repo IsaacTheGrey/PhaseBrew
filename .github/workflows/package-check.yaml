@@ -36,10 +36,10 @@ jobs:
             Sys.getenv("GITHUB_REPOSITORY"), ref = Sys.getenv("GITHUB_SHA"),
             dependencies = FALSE, upgrade = "never", build_vignettes = TRUE
           )
-          desc <- packageDescription("PhaseWeave")
+          desc <- packageDescription("PhaseBrew")
           stopifnot(identical(desc$RemoteSha, Sys.getenv("GITHUB_SHA")))
-          library(PhaseWeave)
-          topics <- vignette(package = "PhaseWeave")$results[, "Item"]
+          library(PhaseBrew)
+          topics <- vignette(package = "PhaseBrew")$results[, "Item"]
           stopifnot(all(c("bulk-rhythms", "marker-phase", "sampling-design",
                           "single-cell-pseudobulk") %in% topics))
           stopifnot(check_design(0:23)$coverage$status == "estimable")

@@ -1,11 +1,11 @@
-# Run with Rscript from the package root, or with PhaseWeave installed.
+# Run with Rscript from the package root, or with PhaseBrew installed.
 args <- commandArgs(trailingOnly = TRUE)
 out <- if (length(args)) args[1L] else "design-planning-output"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (file.exists("R/simulate_design.R")) {
     for (f in list.files("R", pattern = "[.]R$", full.names = TRUE)) source(f)
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 
 periods <- c(daily = 24, lunar = 29.53 * 24)

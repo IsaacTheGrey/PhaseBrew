@@ -20,7 +20,7 @@ In this example, a transcript cycles in retinal progenitors. Each fish provides 
 The small example uses a dense matrix so it runs in base R. For a real single-cell experiment, supply the raw gene-by-cell assay, which can be a sparse Matrix, and annotation rows named by the same cell barcodes.
 
 ```{r simulate-cells}
-library(PhaseWeave)
+library(PhaseBrew)
 set.seed(62)
 time <- rep(c(0, 3.5, 7, 11, 16, 20, 25, 30, 35, 40, 44), each = 2)
 specimens <- data.frame(id = sprintf("fish%02d", seq_along(time)), time = time)

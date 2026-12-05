@@ -18,7 +18,7 @@ Given a panel of markers with known peak times, where on the cycle does a new sp
 The six synthetic markers peak four hours apart. All times are hours since the same reference event. For an experimental lunar cycle measured in days, supply that cycle length and express all marker peaks and collection times in days. Select markers using independent data from the tissue or cell type you intend to predict.
 
 ```{r panel}
-library(PhaseWeave)
+library(PhaseBrew)
 set.seed(80)
 period <- 24
 peaks <- c(A = 0, B = 4, C = 8, D = 12, E = 16, F = 20)

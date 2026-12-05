@@ -1,4 +1,4 @@
-# Run from the package source root or use the installed PhaseWeave package.
+# Run from the package source root or use the installed PhaseBrew package.
 args <- commandArgs(trailingOnly = TRUE)
 output <- if (length(args)) args[1L] else "phase-validation-output"
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
@@ -6,7 +6,7 @@ if (all(file.exists(c("R/phase.R", "R/intervals.R")))) {
     source("R/phase.R")
     source("R/intervals.R")
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 
 simulate_panel <- function(seed) {

@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 # Separators, escape sequences and suffixes can appear in either original label.
 samples <- c("D1|T", "D1", "D1%7CT", "D1", "D1|T", "D1", "D1", "100%", "plain")

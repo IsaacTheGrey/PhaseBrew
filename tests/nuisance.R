@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 # The offset is exact in binary, so both versions encode identical biology.
 set.seed(2)

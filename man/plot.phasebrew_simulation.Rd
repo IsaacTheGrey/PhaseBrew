@@ -1,8 +1,8 @@
-\name{plot.phaseweave_simulation}
-\alias{plot.phaseweave_simulation}
+\name{plot.phasebrew_simulation}
+\alias{plot.phasebrew_simulation}
 \title{Compare operating characteristics across planned sampling schedules}
 \usage{
-\method{plot}{phaseweave_simulation}(x, y = NULL,
+\method{plot}{phasebrew_simulation}(x, y = NULL,
     metric = c("power", "wrong_clock_rate", "fdp"), ...)
 }
 \arguments{

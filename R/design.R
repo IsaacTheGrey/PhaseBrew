@@ -122,10 +122,10 @@ check_design <- function(samples, periods = 24, time_col = "time",
     model <- data.frame(n_samples = n, n_times = length(unique(time)), nuisance_rank = ncol(base),
                         joint_rank = full_rank, residual_df = residual_df)
     structure(list(coverage = coverage, alias = pairs, phases = do.call(rbind, phases),
-                   model = model, alias_threshold = alias_threshold), class = "phaseweave_design")
+                   model = model, alias_threshold = alias_threshold), class = c("phasebrew_design", "phaseweave_design"))
 }
 
-print.phaseweave_design <- function(x, ...) {
+print.phasebrew_design <- function(x, ...) {
     cat("Sampling design for", x$model$n_samples, "specimens at", x$model$n_times,
         "collection times\n")
     print(x$coverage[, c("label", "period", "span_cycles", "n_phases", "largest_gap",
@@ -133,7 +133,7 @@ print.phaseweave_design <- function(x, ...) {
     invisible(x)
 }
 
-plot.phaseweave_design <- function(x, y = NULL, ...) {
+plot.phasebrew_design <- function(x, y = NULL, ...) {
     n <- nrow(x$coverage)
     layout <- grDevices::n2mfrow(n)
     old <- graphics::par(mfrow = layout, mar = c(3.3, 3.6, 3, 1))

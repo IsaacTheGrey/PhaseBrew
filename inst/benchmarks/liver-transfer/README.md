@@ -34,7 +34,7 @@ Each method scores a given sample once per analysis. The rows reuse samples and 
 
 ## Reproduce
 
-Install the compareRhythms data package and run from the PhaseWeave checkout. The recorded run used compareRhythms 1.5.1. Targets are passed to both predictors under anonymous column names, then joined back to their collection-time labels for scoring. [Data package revision](https://github.com/bharathananth/compareRhythms/tree/de420466294d6869d4c291447ddf96ef6fc4e5d3) · [Recorded versions and feature counts](results/versions.txt)
+Install the compareRhythms data package and run from the PhaseBrew checkout. The recorded run used compareRhythms 1.5.1. Targets are passed to both predictors under anonymous column names, then joined back to their collection-time labels for scoring. [Data package revision](https://github.com/bharathananth/compareRhythms/tree/de420466294d6869d4c291447ddf96ef6fc4e5d3) · [Recorded versions and feature counts](results/versions.txt)
 
 ```sh
 Rscript --vanilla inst/benchmarks/liver-transfer/run.R liver-transfer-output

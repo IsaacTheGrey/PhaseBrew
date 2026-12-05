@@ -1,11 +1,11 @@
-# From the PhaseWeave source root or with PhaseWeave installed.
+# From the PhaseBrew source root or with PhaseBrew installed.
 args <- commandArgs(trailingOnly = TRUE)
 outdir <- if (length(args)) args[1L] else "joint-clock-results"
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 if (file.exists("R/voom.R")) {
     for (f in c("input.R", "detect.R", "design.R", "voom.R")) source(file.path("R", f))
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 periods <- c(daily = 24, lunar = 29.53 * 24)
 classes <- rep(c("null", "daily", "lunar", "both"), c(240, 40, 40, 40))

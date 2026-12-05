@@ -1,7 +1,7 @@
 \name{check_design}
 \alias{check_design}
-\alias{print.phaseweave_design}
-\alias{plot.phaseweave_design}
+\alias{print.phasebrew_design}
+\alias{plot.phasebrew_design}
 \title{Evaluate phase coverage and aliasing of prespecified rhythms}
 \description{Examine an experimental schedule before fitting gene expression.
 The diagnostics use the actual collection times and preserve all specimens,
@@ -10,9 +10,9 @@ including replicates at the same time.}
 check_design(samples, periods = 24, time_col = "time", covariates = NULL,
              alias_threshold = 0.95)
 
-\method{print}{phaseweave_design}(x, ...)
+\method{print}{phasebrew_design}(x, ...)
 
-\method{plot}{phaseweave_design}(x, y = NULL, ...)
+\method{plot}{phasebrew_design}(x, y = NULL, ...)
 }
 \arguments{
 \item{samples}{Finite numeric elapsed times in a common unit, or a data frame with one row per biological specimen and a numeric time column. Elapsed time should retain the cycle number.}
@@ -58,7 +58,7 @@ Power also depends on the biological effect, noise and dependence among samples.
 For cell-type-specific analyses, use the specimens with observed pseudobulks in that type.
 }
 \value{
-\code{check_design} returns a \code{phaseweave_design} list.
+\code{check_design} returns a \code{phasebrew_design} list.
 \code{coverage} gives one row per period with its label, duration, elapsed span in
 cycles, distinct observed phase count, start and end of the largest unsampled
 arc, gap length and fraction, ranks, correlations and status. Arc endpoints

@@ -1,3 +1,8 @@
+# PhaseBrew 0.6.0
+
+* PhaseWeave is now PhaseBrew. Install `IsaacTheGrey/PhaseBrew` and use `library(PhaseBrew)`. The exported analysis functions keep their names and arguments.
+* PhaseBrew can extract gene profiles from saved PhaseWeave fits and plot saved designs, profiles and simulations. New objects inherit both the new and previous class names. Platycycle exports display the new package name and retain their dataset identifiers.
+
 # PhaseWeave 0.5.0
 
 * `check_repeated_phase()` compares observed expression at collection times one period apart within each group. It reports per-gene changes, replicate counts, and the fraction of comparable genes whose absolute change reaches a specified threshold.

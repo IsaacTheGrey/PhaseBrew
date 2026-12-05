@@ -195,5 +195,5 @@ simulate_design <- function(schedules, periods = 24, n_sim = 50L, n_genes = 300L
                      mean_count = mean_count, dispersion = dispersion, schedules = plans)
     structure(list(summary = summary, by_period = by_period, runs = runs,
                    period_runs = period_runs, settings = settings),
-              class = "phaseweave_simulation")
+              class = c("phasebrew_simulation", "phaseweave_simulation"))
 }

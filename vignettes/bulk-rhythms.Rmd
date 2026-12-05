@@ -19,7 +19,7 @@ Suppose two days of RNA-seq sampling produced independent specimens at irregular
 ## Assemble the count matrix and collection times
 
 ```{r specimens}
-library(PhaseWeave)
+library(PhaseBrew)
 set.seed(37)
 period <- 24
 time <- rep(c(0, 3.5, 8, 12, 17, 21, 24, 28, 33, 37, 42, 46),

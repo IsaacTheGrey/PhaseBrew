@@ -82,7 +82,7 @@ number of contributing iterations. At least two finite values are needed.
 The uncertainty describes simulation precision under the chosen assumptions.
 }
 \value{
-A \code{phaseweave_simulation} list. \code{summary} has one row per schedule
+A \code{phasebrew_simulation} list. \code{summary} has one row per schedule
 with planned and mean observed sample counts, successful fits, mean true and
 false calls, power, FDP, wrong-clock rate, phase estimability, mean phase error
 as a fraction of a cycle, and Monte Carlo standard errors (\code{*_mcse}).
@@ -93,7 +93,7 @@ and any model failure reason. \code{settings} records the simulation parameters
 and effective collection schedules with per-specimen loss probabilities.
 }
 \seealso{\code{\link{check_design}}, \code{\link{detect_rhythms_voom}},
-\code{\link{plot.phaseweave_simulation}}}
+\code{\link{plot.phasebrew_simulation}}}
 \examples{
 if (requireNamespace("limma", quietly = TRUE) &&
     requireNamespace("edgeR", quietly = TRUE)) {

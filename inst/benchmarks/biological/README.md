@@ -26,7 +26,7 @@ At the 100th rank, voom selected 100 genes (median held-out correlation 0.914) a
 
 ## Reproduce
 
-Run from a PhaseWeave checkout with compareRhythms, limma and edgeR installed. The count matrix is read from compareRhythms. The repository contains the benchmark code and derived results.
+Run from a PhaseBrew checkout with compareRhythms, limma and edgeR installed. The count matrix is read from compareRhythms. The repository contains the benchmark code and derived results.
 
 ```sh
 Rscript --vanilla inst/benchmarks/biological/run.R biological-output

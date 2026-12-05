@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 a <- permutation_resolution(20000, 999, 0.05, 200)
 stopifnot(a$first_possible_rank == 400, a$min_permutations == 1999)
 stopifnot(is.na(permutation_resolution(20, 2)$first_possible_rank))

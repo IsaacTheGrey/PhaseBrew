@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {
     times <- rep(c(0, 3.7, 6, 10, 15, 21, 28, 36, 43), each = 3)
@@ -13,7 +13,7 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     set.seed(11)
     rng <- .Random.seed
     ans <- simulate()
-    stopifnot(identical(.Random.seed, rng), inherits(ans, "phaseweave_simulation"),
+    stopifnot(identical(.Random.seed, rng), inherits(ans, "phasebrew_simulation"),
               identical(ans$summary$schedule, names(candidates)),
               identical(ans$summary$n_fit, c(3L, 3L, 0L, 0L)),
               all(ans$summary$power[3:4] == 0),

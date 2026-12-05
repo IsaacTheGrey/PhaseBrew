@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {
     set.seed(97)
     time <- rep(rep(c(0, 3, 7, 10, 14, 17, 20, 23), 3), 2)

@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 # Independent libraries at hours 2 and 26, with a different number at each visit.
 time <- c(2, 2, 26, 26, 26)

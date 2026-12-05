@@ -1,11 +1,11 @@
 # The two benchmarks use the same gene identifiers, marker selection and
-# reference calibration. Run from a checkout or with PhaseWeave installed.
+# reference calibration. Run from a checkout or with PhaseBrew installed.
 load_liver_functions <- function() {
     files <- file.path("R", c("detect.R", "input.R", "phase.R", "intervals.R"))
     if (all(file.exists(files))) {
         for (f in files) sys.source(f, .GlobalEnv)
     } else {
-        library(PhaseWeave)
+        library(PhaseBrew)
     }
 }
 
@@ -57,7 +57,7 @@ fit_liver_panel <- function(expression, time, filter_rna = FALSE) {
 
 liver_reference <- function(peaks, reference_expression, reference_time) {
     ref <- reference_expression[names(peaks), , drop = FALSE]
-    # Match the comparator's panel to the exact markers PhaseWeave can use
+    # Match the comparator's panel to the exact markers PhaseBrew can use
     # on this assay. Calibration uses only timed reference specimens.
     calibrate <- get(".phase_calibration", envir = environment(infer_phase), inherits = FALSE)
     calibration <- calibrate(ref, reference_time, 2 * pi * ((peaks %% 24) / 24), 24)

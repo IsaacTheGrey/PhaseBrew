@@ -19,7 +19,7 @@ You have budget for 48 independent specimens and want to separate daily and luna
 ## Put both clocks on one timeline
 
 ```{r schedules}
-library(PhaseWeave)
+library(PhaseBrew)
 periods <- c(daily = 24, lunar = 29.53 * 24)
 collect <- function(days) as.vector(outer(24 * days, c(0, 6, 12, 18), "+"))
 plans <- list(

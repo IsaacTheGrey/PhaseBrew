@@ -1,11 +1,11 @@
-# Run from the PhaseWeave package root, or use an installed PhaseWeave package.
+# Run from the PhaseBrew package root, or use an installed PhaseBrew package.
 args <- commandArgs(trailingOnly = TRUE)
 outdir <- if (length(args)) args[1] else "biological-output"
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 if (all(file.exists(file.path("R", c("detect.R", "input.R", "phase.R", "voom.R"))))) {
     for (name in c("detect.R", "input.R", "phase.R", "voom.R")) source(file.path("R", name))
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 if (!requireNamespace("compareRhythms", quietly = TRUE))
     stop("Install compareRhythms to access the public GSE108688 count matrix.")
@@ -41,7 +41,7 @@ predict_blind <- function(model, unlabeled_counts) {
         distance <- colSums(((model$expr - target[, j]) / scale)^2)
         model$hours[which.min(distance)]
     }, numeric(1))
-    data.frame(id = pw$sample, PhaseWeave = pw$phase, nearest = nearest)
+    data.frame(id = pw$sample, PhaseBrew = pw$phase, nearest = nearest)
 }
 
 # Every input for model selection and prediction is explicit. The scoring key
@@ -56,7 +56,7 @@ evaluate <- function(counts, metadata, train, test, experiment, seed) {
     pred <- predict_blind(model, blind)
     panel <- data.frame(experiment, model$panel, row.names = NULL)
     key <- metadata[shuffled, ]
-    errors <- do.call(rbind, lapply(c("PhaseWeave", "nearest"), function(method) {
+    errors <- do.call(rbind, lapply(c("PhaseBrew", "nearest"), function(method) {
         estimate <- pred[[method]]
         error <- abs((estimate - key$hour + 12) %% 24 - 12)
         data.frame(experiment, cohort = key$cohort, sample = key$sample,

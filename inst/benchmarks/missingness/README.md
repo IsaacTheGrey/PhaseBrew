@@ -31,7 +31,7 @@ Every timed fit must retain all genes with 22 observations and a finite harmonic
 
 ## Reproduce
 
-Run this command from the PhaseWeave source checkout.
+Run this command from the PhaseBrew source checkout.
 
 ```sh
 Rscript --vanilla inst/benchmarks/missingness/run.R missingness-output

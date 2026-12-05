@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 if (requireNamespace("jsonlite", quietly = TRUE)) {
     times <- c(0, 0, 3, 6, 9, 12, 16, 20, 24)
     x <- rbind('a,"1"' = cos(2*pi*times/24), b = sin(2*pi*times/24))

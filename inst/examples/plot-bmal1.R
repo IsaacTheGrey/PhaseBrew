@@ -1,12 +1,12 @@
 # Generate a clock-gene figure from the public GSE108688 liver RNA-seq study.
-# Run from the package root or with PhaseWeave installed. compareRhythms
+# Run from the package root or with PhaseBrew installed. compareRhythms
 # supplies the count matrix locally without downloading raw sequence files.
 args <- commandArgs(trailingOnly = TRUE)
 out <- if (length(args)) args[1L] else "Bmal1-profile.png"
 if (file.exists("R/gene_plot.R")) {
     for (f in list.files("R", pattern = "[.]R$", full.names = TRUE)) source(f)
 } else {
-    library(PhaseWeave)
+    library(PhaseBrew)
 }
 data("high_fat_diet_rnaseq", package = "compareRhythms")
 normal <- grepl("^NC_ZT", colnames(high_fat_diet_rnaseq))

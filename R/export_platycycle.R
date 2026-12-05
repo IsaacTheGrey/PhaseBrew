@@ -1,7 +1,7 @@
 export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"),
                               period = fit$periods[1L], time_unit = "hours") {
     view <- match.arg(view)
-    if (!inherits(fit, "phaseweave_profile_fit"))
+    if (!inherits(fit, c("phasebrew_profile_fit", "phaseweave_profile_fit")))
         stop("Supply a fit from fit_rhythm_profiles().")
     if (!is.character(genes) || !length(genes) || anyNA(genes) ||
         any(!nzchar(genes)) || anyDuplicated(tolower(genes)))
@@ -14,7 +14,7 @@ export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"
     if (!requireNamespace("jsonlite", quietly = TRUE))
         stop("Install jsonlite to export viewer configuration.")
     directory <- file.path(normalizePath(dirname(directory)), basename(directory))
-    stage <- tempfile(".phaseweave-", tmpdir = dirname(directory))
+    stage <- tempfile(".phasebrew-", tmpdir = dirname(directory))
     if (!dir.create(stage)) stop("Could not stage the export.")
     on.exit(unlink(stage, recursive = TRUE))
 
@@ -65,7 +65,8 @@ export_platycycle <- function(fit, genes, directory, view = c("elapsed", "phase"
     }
     close(con)
     con <- NULL
-    config <- list(kind = paste0("phaseweave_", view), name = paste("PhaseWeave", view),
+    # Existing platycycle links identify datasets by this stable kind.
+    config <- list(kind = paste0("phaseweave_", view), name = paste("PhaseBrew", view),
                    period = unname(period), time_unit = time_unit,
                    expression_file = "expression.csv", metadata_file = "metadata.csv",
                    normalization = "none", group_by = "trace",

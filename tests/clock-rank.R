@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 fails <- function(expr) inherits(try(expr, silent = TRUE), "try-error")
 period <- 29.53

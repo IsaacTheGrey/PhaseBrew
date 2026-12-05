@@ -27,7 +27,7 @@ predict_blind <- function(reference, target) {
         distances <- colSums(((reference$expression - x[, j]) / gene_sd)^2)
         reference$time[which.min(distances)]
     }, numeric(1L))
-    list(PhaseWeave = pw$phase, nearest = nearest)
+    list(PhaseBrew = pw$phase, nearest = nearest)
 }
 
 evaluate <- function(experiment, fold, reference, train, target, test, frozen = NULL) {
@@ -111,8 +111,8 @@ write.csv(predictions, file.path(outdir, "predictions.csv"), row.names = FALSE)
 write.csv(overall, file.path(outdir, "summary.csv"), row.names = FALSE)
 write.csv(by_hour, file.path(outdir, "by-time.csv"), row.names = FALSE)
 pw_version <- if (file.exists("R/phase.R") && file.exists("DESCRIPTION"))
-    read.dcf("DESCRIPTION")[1, "Version"] else as.character(packageVersion("PhaseWeave"))
-writeLines(c(R.version.string, paste("PhaseWeave", pw_version),
+    read.dcf("DESCRIPTION")[1, "Version"] else as.character(packageVersion("PhaseBrew"))
+writeLines(c(R.version.string, paste("PhaseBrew", pw_version),
              paste("compareRhythms", packageVersion("compareRhythms")),
              paste("compareRhythms source SHA", packageDescription("compareRhythms", fields = "RemoteSha")),
              paste("Shared unambiguous genes", nrow(source_expr)),

@@ -1,4 +1,4 @@
-plot.phaseweave_simulation <- function(x, y = NULL,
+plot.phasebrew_simulation <- function(x, y = NULL,
                                       metric = c("power", "wrong_clock_rate", "fdp"),
                                       ...) {
     metric <- match.arg(metric)

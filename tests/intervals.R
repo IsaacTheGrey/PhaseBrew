@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 peaks <- c(a = 0, b = 6, c = 12, d = 18)
 mu <- setNames(rep(5, 4), names(peaks))
 amp <- setNames(rep(1, 4), names(peaks))

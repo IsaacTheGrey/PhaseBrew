@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 x <- cbind(A = c(2.5, 2.5, 0), B = c(0, 3, 5))
 rownames(x) <- c("first", "second", "third")

@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {
     set.seed(91)

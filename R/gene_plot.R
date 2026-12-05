@@ -32,7 +32,7 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     structure(list(time = as.numeric(time), periods = periods, design = design,
                    method = method, genes = genes, expression = expression,
                    coefficients = coefficients, weights = weights, sample_id = samples,
-                   donor = donor), class = "phaseweave_profile_fit")
+                   donor = donor), class = c("phasebrew_profile_fit", "phaseweave_profile_fit"))
 }
 
 # Redundant nuisance columns in a gene's complete cases can be discarded;
@@ -71,7 +71,7 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
 }
 
 gene_profile <- function(fit, gene, period = fit$periods[1L]) {
-    if (!inherits(fit, "phaseweave_profile_fit")) stop("Supply a fit from fit_rhythm_profiles().")
+    if (!inherits(fit, c("phasebrew_profile_fit", "phaseweave_profile_fit"))) stop("Supply a fit from fit_rhythm_profiles().")
     if (!is.character(gene) || length(gene) != 1L || is.na(gene) || !gene %in% fit$genes)
         stop("gene must name one input gene.")
     if (length(period) != 1L || !is.numeric(period) || !period %in% fit$periods)
@@ -127,7 +127,7 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
                            baseline = baseline, n_observed = sum(is.finite(y)),
                            n_missing = sum(is.na(y)), nuisance_terms = n_nuisance - 1L)
     structure(list(samples = samples, elapsed_curve = elapsed_curve, phase_curve = phase_curve,
-                   components = components, metadata = metadata), class = "phaseweave_gene_profile")
+                   components = components, metadata = metadata), class = c("phasebrew_gene_profile", "phaseweave_gene_profile"))
 }
 
 # Dodge replicated times deterministically on the display only, preserving the
@@ -146,7 +146,7 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
     x
 }
 
-plot.phaseweave_gene_profile <- function(x, y = NULL, view = c("both", "elapsed", "phase"),
+plot.phasebrew_gene_profile <- function(x, y = NULL, view = c("both", "elapsed", "phase"),
                                          time_unit = NULL, label_samples = FALSE, ...) {
     view <- match.arg(view)
     if (!is.null(time_unit) && (!is.character(time_unit) || length(time_unit) != 1L ||

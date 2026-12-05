@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 set.seed(44)
 t <- c(0, 0, sort(runif(34, 1, 100)), 101, 101)
 batch <- data.frame(batch = rep(c(-1, 1), length.out = length(t)))
@@ -25,11 +25,18 @@ stopifnot(bad(gene_profile(fit, "not-a-gene")), bad(gene_profile(fit, "absent"))
           bad(gene_profile(fit, "g", 12)),
           bad(gene_profile(fit_rhythm_profiles(expr, rep(0, length(t))), "g")))
 # Exact replicate coordinates are preserved in the table and separated only on display.
-positions <- PhaseWeave:::.pw_plot_positions(c(0, 0, 2, 12, 12), c(0, 12))
+positions <- PhaseBrew:::.pw_plot_positions(c(0, 0, 2, 12, 12), c(0, 12))
 stopifnot(all(diff(positions) > 0), positions[1L] == 0, positions[5L] == 12)
 grDevices::pdf(NULL)
 plot(g, time_unit = "hours")
 plot(g2, view = "phase", label_samples = TRUE)
+# Saved objects from the old package carry only their PhaseWeave class.
+old_fit <- fit
+class(old_fit) <- "phaseweave_profile_fit"
+stopifnot(identical(gene_profile(old_fit, "g", 24), g))
+old_profile <- g
+class(old_profile) <- "phaseweave_gene_profile"
+stopifnot(identical(plot(old_profile, view = "phase"), old_profile))
 grDevices::dev.off()
 
 if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {

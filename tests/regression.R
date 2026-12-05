@@ -1,4 +1,4 @@
-library(PhaseWeave)
+library(PhaseBrew)
 
 # Replicates, off-grid times and gene-specific missing values share one matrix.
 t <- c(0, 0, 3.5, 7, 7, 12, 16, 20, 24, 27.5, 32, 37, 43, 48)

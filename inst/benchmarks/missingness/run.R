@@ -1,12 +1,12 @@
-# Run from the source checkout or use an installed PhaseWeave package.
+# Run from the source checkout or use an installed PhaseBrew package.
 args <- commandArgs(trailingOnly = TRUE)
 output <- if (length(args)) args[[1L]] else "missingness-output"
 if (file.exists("R/detect.R")) {
     for (path in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(path)
     version <- read.dcf("DESCRIPTION")[1L, "Version"]
 } else {
-    library(PhaseWeave)
-    version <- as.character(packageVersion("PhaseWeave"))
+    library(PhaseBrew)
+    version <- as.character(packageVersion("PhaseBrew"))
 }
 
 gene_counts <- c(1104L, 4416L)
@@ -101,6 +101,6 @@ dir.create(output, recursive = TRUE, showWarnings = FALSE)
 write.csv(times, file.path(output, "runs.csv"), row.names = FALSE)
 write.csv(summary_table, file.path(output, "summary.csv"), row.names = FALSE)
 info <- sessionInfo()
-writeLines(c(paste("PhaseWeave", version), R.version.string, R.version$platform,
+writeLines(c(paste("PhaseBrew", version), R.version.string, R.version$platform,
              info$running, paste("BLAS", extSoftVersion()[["BLAS"]])),
            file.path(output, "versions.txt"))

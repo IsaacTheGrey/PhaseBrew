@@ -1,24 +1,24 @@
-# PhaseWeave
+# PhaseBrew
 
-An R package to detect rhythmicity and phase.
+An R package to detect rhythmicity and phase. PhaseBrew was called PhaseWeave through version 0.5.0. In existing R scripts, replace `library(PhaseWeave)` with `library(PhaseBrew)` and change namespace calls to `PhaseBrew::`.
 
-PhaseWeave tests whether gene expression varies with the phase of a prespecified biological cycle. Supply the period in the same units as elapsed collection time. For example, use 24 with times in hours for a daily rhythm, or the duration of your experimental lunar cycle with times in days. A second function estimates the internal phase of an unknown specimen from a calibrated panel of rhythmic genes.
+PhaseBrew tests whether gene expression varies with the phase of a prespecified biological cycle. Supply the period in the same units as elapsed collection time. For example, use 24 with times in hours for a daily rhythm, or the duration of your experimental lunar cycle with times in days. A second function estimates the internal phase of an unknown specimen from a calibrated panel of rhythmic genes.
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.5.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseBrew` in the parent directory, then `R CMD INSTALL PhaseBrew_0.6.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseBrew", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
-Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
+Open the tutorials from R with `vignette(package = "PhaseBrew")`, or open a topic directly.
 
 | Workflow | R command |
 | --- | --- |
-| Test a daily rhythm in bulk RNA-seq and plot a gene across two cycles | `vignette("bulk-rhythms", package = "PhaseWeave")` |
-| Aggregate cells by specimen, handle an absent cell type, and test cell-type rhythms | `vignette("single-cell-pseudobulk", package = "PhaseWeave")` |
-| Predict unknown specimen phases and evaluate circular prediction intervals | `vignette("marker-phase", package = "PhaseWeave")` |
-| Compare equal-budget designs for daily and lunar clocks before collecting samples | `vignette("sampling-design", package = "PhaseWeave")` |
+| Test a daily rhythm in bulk RNA-seq and plot a gene across two cycles | `vignette("bulk-rhythms", package = "PhaseBrew")` |
+| Aggregate cells by specimen, handle an absent cell type, and test cell-type rhythms | `vignette("single-cell-pseudobulk", package = "PhaseBrew")` |
+| Predict unknown specimen phases and evaluate circular prediction intervals | `vignette("marker-phase", package = "PhaseBrew")` |
+| Compare equal-budget designs for daily and lunar clocks before collecting samples | `vignette("sampling-design", package = "PhaseBrew")` |
 
 ```r
-library(PhaseWeave)
+library(PhaseBrew)
 time <- c(0, 0, 3.5, 7, 7, 12, 16, 20, 24, 27.5, 32, 37, 43, 48)
 set.seed(14)
 expr <- rbind(
@@ -206,4 +206,4 @@ In a separate evaluation that included both diets, nominal 90% intervals contain
 - [Phase intervals under marker errors, dropout and batch shifts](inst/benchmarks/phase-validation/README.md)
 - [Blinded phase prediction in a biological time course](inst/benchmarks/biological/README.md)
 
-The benchmark directories contain reproduction scripts and measured results. Locate them after installation with `system.file("benchmarks", package = "PhaseWeave")`.
+The benchmark directories contain reproduction scripts and measured results. Locate them after installation with `system.file("benchmarks", package = "PhaseBrew")`.
