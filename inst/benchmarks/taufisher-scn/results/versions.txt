@@ -1,0 +1,10 @@
+R version 4.6.2 (2026-10-29)
+PhaseBrew checkout 0.6.0
+tauFisher 1.0.0
+MetaCycle 1.2.1
+fda 6.3.0
+nnet 7.3.21
+Shared gene symbols 19526
+Input MD5 GSE157077_mouse_scn_control.tsv 7ca717453169dad64729855640cd5e04
+Input MD5 meta2d_GSE157077_full_adj.txt b8d5629774d80c6148c27686533ea010
+Input MD5 GSE132608_scn_pseudobulk.RData fa2c354e32635b6ef0b169dcbf18a433

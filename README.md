@@ -191,6 +191,22 @@ Use three distinct sets of biological specimens. Choose markers and fit their pr
 
 ## Evidence
 
+### Collection-time prediction against tauFisher
+
+We compared PhaseBrew 0.6.0 with tauFisher 1.0.0 on anonymous mouse expression profiles. Each method learned its marker panel from the same timed bulk study and predicted the same targets without target-time calibration. Values are median absolute errors on a 24-hour circle.
+
+| Target | Profiles | PhaseBrew | tauFisher |
+|---|---:|---:|---:|
+| Liver RNA-seq, normal chow, one replicate per time held out per fold | 18 | 1.24 h | 1.00 h |
+| Liver RNA-seq, train on normal chow and predict high fat | 18 | 1.69 h | 1.00 h |
+| Independent liver microarray, normal chow | 18 | 5.34 h | 2.00 h |
+| Independent liver microarray, high fat | 18 | 5.70 h | 3.50 h |
+| Independent SCN single-cell data pooled by collection time | 12 | 5.07 h | 1.50 h |
+
+PhaseBrew uses reference marker levels and amplitudes on the training expression scale. When transferred directly from RNA-seq to arrays, it placed all 36 liver specimens between ZT3.4 and ZT5.6 despite the six collection times spanning the day. On the SCN targets, using tauFisher's marker panel reduced PhaseBrew's median error to 3.17 h. Each SCN prediction is for a whole-tissue pool, and its label is collection time. Individual-cell phase accuracy remains untested. [Liver methods and predictions](inst/benchmarks/taufisher/README.md) · [SCN methods and predictions](inst/benchmarks/taufisher-scn/README.md) · [Paired errors for every target](inst/benchmarks/taufisher/results/paired-errors.png)
+
+### Other validation studies
+
 In three 20,000-gene simulations with 200 planted rhythms each, the original ensemble at 999 permutations made zero discoveries at BH 0.05. Voom recovered 68.7% with its default expression filter and 83.0% with all nonzero genes included. Filtering accounted for a substantial difference in sensitivity among low-count genes. The permutation budget and input filtering policy are part of the analysis specification.
 
 In a retrospective mouse liver RNA-seq test, median collection-time error was 1.18 hours in six held-out normal-chow specimens and 1.80 hours in 18 high-fat-fed specimens. A nearest-reference predictor achieved 2.00 and 0.00 hours, respectively, on the same clock-time grid.

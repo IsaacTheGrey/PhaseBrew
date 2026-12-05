@@ -1,0 +1,13 @@
+"experiment","target_study","target_diet","method","panel","n","median_h","mean_h","rmse_h","within_2h_n"
+"held_out_diet_RNA","GSE108688","HFD","PhaseBrew","PhaseBrew",18,1.69114792619225,1.51313412271321,1.6649657178395,13
+"external_array","GSE52333","HFD","PhaseBrew","PhaseBrew",18,5.69936971960049,5.7832398046626,6.81945746414085,3
+"held_out_replicate_RNA","GSE108688","NC","PhaseBrew","PhaseBrew",18,1.23950463161408,1.13777513893666,1.42964835758669,14
+"external_array","GSE52333","NC","PhaseBrew","PhaseBrew",18,5.34180850876381,5.59103942048852,6.68168457671912,3
+"held_out_diet_RNA","GSE108688","HFD","PhaseBrew","tauFisher",18,1.72377126917418,1.5896081963157,1.72328720964651,13
+"external_array","GSE52333","HFD","PhaseBrew","tauFisher",18,5.70671169488296,5.8681908866002,6.86325554830502,3
+"held_out_replicate_RNA","GSE108688","NC","PhaseBrew","tauFisher",18,0.925311317446478,1.15177179815903,1.48491685319519,15
+"external_array","GSE52333","NC","PhaseBrew","tauFisher",18,5.29012222763264,5.59271599841903,6.63852301738707,3
+"held_out_diet_RNA","GSE108688","HFD","tauFisher","tauFisher",18,1,1.27777777777778,1.58113883008419,17
+"external_array","GSE52333","HFD","tauFisher","tauFisher",18,3.5,3.05555555555556,3.48807492274273,8
+"held_out_replicate_RNA","GSE108688","NC","tauFisher","tauFisher",18,1,0.777777777777778,1.05409255338946,18
+"external_array","GSE52333","NC","tauFisher","tauFisher",18,2,2.11111111111111,2.74873708374511,9

@@ -1,0 +1,37 @@
+"method","panel","profile","ct_elapsed","ct_mod24","predicted","error_h"
+"PhaseBrew","phase-balanced","CT14",14,14,21.3901907147718,7.39019071477185
+"PhaseBrew","phase-balanced","CT18",18,18,0.112303179402751,6.11230317940275
+"PhaseBrew","phase-balanced","CT22",22,22,23.5543128070176,1.55431280701762
+"PhaseBrew","phase-balanced","CT26",26,2,0.211339202409138,1.78866079759086
+"PhaseBrew","phase-balanced","CT30",30,6,0.796449281096013,5.20355071890399
+"PhaseBrew","phase-balanced","CT34",34,10,0.515202619138802,9.4847973808612
+"PhaseBrew","phase-balanced","CT38",38,14,20.9976787963111,6.99767879631112
+"PhaseBrew","phase-balanced","CT42",42,18,22.4592609146636,4.45926091466361
+"PhaseBrew","phase-balanced","CT46",46,22,23.1549346833702,1.15493468337023
+"PhaseBrew","phase-balanced","CT50",50,2,23.5902953686179,2.40970463138214
+"PhaseBrew","phase-balanced","CT54",54,6,1.0681521141179,4.93184788588211
+"PhaseBrew","phase-balanced","CT58",58,10,0.365970840602778,9.63402915939722
+"PhaseBrew","upstream JTK","CT14",14,14,14.3414084639296,0.341408463929632
+"PhaseBrew","upstream JTK","CT18",18,18,15.7096596293863,2.29034037061374
+"PhaseBrew","upstream JTK","CT22",22,22,17.6649472823182,4.33505271768176
+"PhaseBrew","upstream JTK","CT26",26,2,16.0790193173575,9.92098068264248
+"PhaseBrew","upstream JTK","CT30",30,6,13.8349245217455,7.83492452174555
+"PhaseBrew","upstream JTK","CT34",34,10,12.6839639168682,2.68396391686818
+"PhaseBrew","upstream JTK","CT38",38,14,15.4616262401697,1.46162624016968
+"PhaseBrew","upstream JTK","CT42",42,18,17.0778813285117,0.922118671488285
+"PhaseBrew","upstream JTK","CT46",46,22,19.0471079970118,2.9528920029882
+"PhaseBrew","upstream JTK","CT50",50,2,17.2922444084685,8.70775559153145
+"PhaseBrew","upstream JTK","CT54",54,6,12.5197556897769,6.5197556897769
+"PhaseBrew","upstream JTK","CT58",58,10,13.3835879162702,3.38358791627015
+"tauFisher","upstream JTK","CT14",14,14,13,1
+"tauFisher","upstream JTK","CT18",18,18,17,1
+"tauFisher","upstream JTK","CT22",22,22,0,2
+"tauFisher","upstream JTK","CT26",26,2,0,2
+"tauFisher","upstream JTK","CT30",30,6,10,4
+"tauFisher","upstream JTK","CT34",34,10,10,0
+"tauFisher","upstream JTK","CT38",38,14,13,1
+"tauFisher","upstream JTK","CT42",42,18,18,0
+"tauFisher","upstream JTK","CT46",46,22,0,2
+"tauFisher","upstream JTK","CT50",50,2,0,2
+"tauFisher","upstream JTK","CT54",54,6,9,3
+"tauFisher","upstream JTK","CT58",58,10,11,1

@@ -2,6 +2,7 @@
 
 * PhaseWeave is now PhaseBrew. Install `IsaacTheGrey/PhaseBrew` and use `library(PhaseBrew)`. The exported analysis functions keep their names and arguments.
 * PhaseBrew can extract gene profiles from saved PhaseWeave fits and plot saved designs, profiles and simulations. New objects inherit both the new and previous class names. Platycycle exports display the new package name and retain their dataset identifiers.
+* New benchmarks compare collection-time predictions against tauFisher on held-out mouse liver RNA-seq, independent liver microarrays and pooled single-cell SCN profiles. They include reproducible scripts, marker panels, per-profile predictions and circular errors.
 
 # PhaseWeave 0.5.0
 
