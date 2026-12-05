@@ -79,7 +79,9 @@ ensemble[ensemble$gene == "early_peak",
 
 The estimated peak for `early_peak` is `r round(ensemble$phase[ensemble$gene == "early_peak"], 1)` hours, close to the planted peak at hour 5 even with one measurement missing. The three scores summarize a harmonic regression, a rank-based test and a Bayesian model comparison. They share the same data. The omnibus test calibrates their combination by applying the same permutations to all three methods. Interpret `q_omnibus` across the genes tested. The rank and Bayesian components can detect a second harmonic, while the reported peak describes the fundamental.
 
-The permutation test assumes observations are exchangeable under the null within the specified strata. Use `blocks` for exchangeable groups and `covariates` for mean effects that need adjustment. Serial correlation within a donor requires separate consideration. For a transcriptome-wide study, check the permutation budget before fitting. With 20,000 genes, the following reports the minimum budget that can reach the BH threshold at rank 200.
+The permutation test assumes observations are exchangeable under the null within the specified strata. Use `blocks` for exchangeable groups and `covariates` for mean effects that need adjustment. Serial correlation within a donor requires separate consideration.
+
+Before fitting, `detect_rhythms()` reports the p-value floor and the first rank that could cross the BH threshold at 0.05 if every input gene were testable. Inspect `attr(ensemble, "permutation_resolution")` for the family of genes that actually yielded omnibus p-values. To choose a permutation budget before starting a transcriptome-wide run, supply the anticipated family size and a target rank. Among 20,000 genes, 1,999 permutations give a floor of 0.0005, exactly the BH threshold at rank 200. Repeated phases or tied scores can make the smallest observed p-value larger.
 
 ```{r resolution}
 permutation_resolution(20000, permutations = 1999, fdr = 0.05, target_rank = 200)

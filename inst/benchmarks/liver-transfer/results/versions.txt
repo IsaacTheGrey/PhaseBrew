@@ -1,0 +1,6 @@
+R version 4.6.2 (2026-10-29)
+PhaseWeave 0.3.5
+compareRhythms 1.5.1
+compareRhythms source SHA de420466294d6869d4c291447ddf96ef6fc4e5d3
+Shared unambiguous genes 21022
+RNA genes eligible for frozen panel 11020

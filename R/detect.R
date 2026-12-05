@@ -240,6 +240,11 @@
     result
 }
 
+.pw_bh_crossing <- function(resolution) {
+    rank <- resolution$first_possible_rank
+    if (is.na(rank)) "no rank can cross" else paste("the earliest possible crossing is rank", rank)
+}
+
 detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = NULL,
                            permutations = 999L, seed = 1L) {
     if (!is.matrix(expr) || !is.numeric(expr) || !all(dim(expr) > 0L))
@@ -259,6 +264,13 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
     # Keep every original contrast for exchangeability, including when a
     # gene-specific fit drops a numerically redundant column.
     design <- .pw_nuisance(covariates, ncol(expr), trim_factors = FALSE)
+    if (permutations > 0) {
+        plan <- permutation_resolution(nrow(expr), permutations)
+        denominator <- format(as.double(permutations) + 1, scientific = FALSE)
+        message("The omnibus permutation plan for BH 0.05 has a p-value floor of 1/", denominator,
+                " (", format(plan$p_floor, digits = 4), "). If every input gene is tested (n = ",
+                nrow(expr), "), ", .pw_bh_crossing(plan), ".")
+    }
     if (permutations > 0 && !is.null(seed)) {
         saved_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
         on.exit(if (is.null(saved_seed)) rm(".Random.seed", envir = .GlobalEnv) else
@@ -286,16 +298,15 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
     }
     n_tests <- sum(is.finite(result$p_omnibus))
     if (n_tests > 0L) {
-        resolution <- permutation_resolution(n_tests, permutations)
+        resolution <- if (n_tests == nrow(expr)) plan else permutation_resolution(n_tests, permutations)
         attr(result, "permutation_resolution") <- resolution
-        if (!any(result$q_omnibus <= 0.05, na.rm = TRUE) &&
-            (is.na(resolution$first_possible_rank) || resolution$first_possible_rank > 1)) {
-            rank <- resolution$first_possible_rank
-            crossing <- if (is.na(rank)) "no rank can cross" else
-                paste("the earliest possible crossing is rank", rank)
-            message("Omnibus test at BH 0.05: ", crossing, " among ", n_tests,
-                    " tested genes with ", permutations, " permutations.")
+        if (n_tests < nrow(expr)) {
+            message(n_tests, " of ", nrow(expr),
+                    " input genes yielded an omnibus p-value. At BH 0.05 in the tested family, ",
+                    .pw_bh_crossing(resolution), ".")
         }
+    } else if (permutations > 0) {
+        message("No input gene yielded an omnibus p-value.")
     }
     result
 }

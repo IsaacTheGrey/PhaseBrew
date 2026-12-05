@@ -1,3 +1,9 @@
+# PhaseWeave 0.3.5
+
+* `detect_rhythms()` reports the omnibus p-value floor and earliest possible BH crossing at 0.05 before drawing permutations. If fewer genes yield a p-value than planned, it reports the tested family size after fitting.
+* A missing-data benchmark measures runtime at fixed matrix sizes and fixed numbers of missing observations per gene as the number of distinct patterns increases.
+* Mouse liver benchmarks compare held-out collection-time predictions in two studies, including RNA-seq to microarray transfer. They report same-panel nearest-reference errors by diet and collection time, and evaluate circular interval coverage and width on separate reference, calibration and target specimens.
+
 # PhaseWeave 0.3.4
 
 * Pseudobulk aggregation requires one unambiguous specimen, time and optional cell-type value per cell. Composite column names now escape `%` and `|` within labels so that reordering cells or analyzing a subset preserves group identity. To join results across versions, use the original `sample_id` and `cell_type` fields in the specimen table.

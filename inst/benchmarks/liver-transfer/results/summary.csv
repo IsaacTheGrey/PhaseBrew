@@ -1,0 +1,25 @@
+"experiment","target_study","target_diet","method","n","median_h","mean_h","max_h","within_2h_n","min_markers","max_markers"
+"Array panel and array reference","GSE52333","HFD","nearest",18,4,4,4,0,24,24
+"Array panel and array reference","GSE52333","HFD","PhaseWeave",18,0.726084689347935,0.798957138362452,1.75686580110197,18,24,24
+"Array panel and array reference","GSE52333","NC","nearest",18,4,4,4,0,24,24
+"Array panel and array reference","GSE52333","NC","PhaseWeave",18,0.744871616466432,0.898644074844679,2.87786237322683,17,24,24
+"RNA diet transfer","GSE108688","HFD","nearest",18,0,0.666666666666667,4,15,24,24
+"RNA diet transfer","GSE108688","HFD","PhaseWeave",18,1.69114792619225,1.51313412271321,2.58212143480795,13,24,24
+"RNA diet transfer","GSE108688","NC","nearest",18,0,1.11111111111111,4,13,24,24
+"RNA diet transfer","GSE108688","NC","PhaseWeave",18,1.22679261710681,1.55916772009465,3.35583389391635,12,24,24
+"RNA panel and array reference","GSE52333","HFD","nearest",18,4,4,4,0,21,24
+"RNA panel and array reference","GSE52333","HFD","PhaseWeave",18,3.58970216262231,3.55216980088665,5.29051359676925,0,21,24
+"RNA panel and array reference","GSE52333","NC","nearest",18,4,4,4,0,24,24
+"RNA panel and array reference","GSE52333","NC","PhaseWeave",18,2.11308324118784,2.08785552028606,3.81853842537937,8,24,24
+"RNA panel and RNA reference on array","GSE52333","HFD","nearest",18,6,6,12,3,24,24
+"RNA panel and RNA reference on array","GSE52333","HFD","PhaseWeave",18,5.69936971960049,5.7832398046626,11.9966701929355,3,24,24
+"RNA panel and RNA reference on array","GSE52333","NC","nearest",18,6,6,12,3,24,24
+"RNA panel and RNA reference on array","GSE52333","NC","PhaseWeave",18,5.34180850876381,5.59103942048852,11.9553247290727,3,24,24
+"RNA replicate holdout","GSE108688","HFD","nearest",18,0,0.222222222222222,4,17,24,24
+"RNA replicate holdout","GSE108688","HFD","PhaseWeave",18,0.665302990131745,0.815084510524575,3.06288988554193,16,24,24
+"RNA replicate holdout","GSE108688","NC","nearest",18,0,1.33333333333333,4,12,24,24
+"RNA replicate holdout","GSE108688","NC","PhaseWeave",18,1.26668076584199,1.17063428449582,3.0260275710907,15,24,24
+"RNA time holdout","GSE108688","HFD","nearest",18,4,4,4,0,24,24
+"RNA time holdout","GSE108688","HFD","PhaseWeave",18,0.516483067338728,0.62191340059174,1.79294583798985,18,24,24
+"RNA time holdout","GSE108688","NC","nearest",18,4,4,4,0,24,24
+"RNA time holdout","GSE108688","NC","PhaseWeave",18,1.57049282308343,1.76508793741961,3.91923373022898,11,24,24

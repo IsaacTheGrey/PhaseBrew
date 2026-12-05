@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.3.4.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.3.5.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
 
@@ -144,6 +144,8 @@ Supply biological replicates at their actual timestamps. Conditional permutation
 
 Before a large screen, run `permutation_resolution(n_tests = 20000, permutations = 999, target_rank = 200)`. At BH 0.05, the first rank that could pass with this budget is 400. At rank 200, a budget of at least 1,999 permutations is needed just to reach the threshold. More draws can be needed to estimate tail probabilities precisely.
 
+At the start of a permutation run, `detect_rhythms()` reports the p-value floor and the earliest possible BH crossing if all input genes yield an omnibus p-value. If fewer genes are testable, the final message gives the actual family size. Genes that share a missing-data pattern can reuse calculations. The timing benchmark measures how long the same number of missing observations takes when spread across different patterns. [Missing-data timings](inst/benchmarks/missingness/README.md)
+
 ## Predict an unknown specimen's phase
 
 Marker peak times and the training times must use the same units and phase origin. For one unknown specimen, expression needs a reference level and scale for each marker. Use independent, timed expression from the same tissue or cell type on a comparable scale. Alternatively, supply calibrated named `baseline` and `amplitude` vectors. For data already expressed in baseline-subtracted, amplitude-scaled units, supply zeros and ones respectively.
@@ -178,6 +180,9 @@ In three 20,000-gene simulations with 200 planted rhythms each, the original ens
 
 In a retrospective mouse liver RNA-seq test, median collection-time error was 1.18 hours in six held-out normal-chow specimens and 1.80 hours in 18 high-fat-fed specimens. A nearest-reference predictor achieved 2.00 and 0.00 hours, respectively, on the same clock-time grid.
 
+With one collection time held out at a time in a separate microarray study, an RNA-seq marker panel gave median errors of 2.11 hours for normal chow and 3.59 hours for high fat after recalibration on other arrays from the same diet. Learning the markers on the training arrays gave 0.74 and 0.73 hours, respectively. The same-panel nearest-reference comparator had a four-hour minimum error on this grid. [Results by cohort and collection time](inst/benchmarks/liver-transfer/README.md)
+
+In a separate evaluation that included both diets, nominal 90% intervals contained the collection time for 33 of 36 arrays and spanned a median of 11.81 hours. At 95%, all intervals covered the full day with only 12 specimens available to calibrate each fold. [Interval coverage and width](inst/benchmarks/liver-transfer/intervals.md)
 
 - [Literature review and model assumptions](inst/review.md)
 - [Original bulk and single-cell simulation and external method comparison](inst/benchmarks/README.md)

@@ -8,6 +8,40 @@ set.seed(100)
 fit <- suppressMessages(detect_rhythms(matrix(rnorm(60), 10, 6), time, permutations = 9))
 stopifnot(is.na(attr(fit, "permutation_resolution")$first_possible_rank))
 
+# The input-family message arrives before any draws; the final calculation
+# uses only genes with an omnibus p-value. Capture the stream at each message.
+expr <- rbind(matrix(rnorm(12), 2, 6), constant = 1, missing = NA_real_)
+messages <- character()
+streams <- list()
+record <- function(m) {
+    messages <<- c(messages, conditionMessage(m))
+    streams[[length(streams) + 1L]] <<- .Random.seed
+    invokeRestart("muffleMessage")
+}
+set.seed(648)
+before <- .Random.seed
+fit <- withCallingHandlers(detect_rhythms(expr, time, permutations = 39L, seed = NULL),
+                           message = record)
+stopifnot(length(messages) == 2L,
+          grepl("floor of 1/40", messages[1L], fixed = TRUE),
+          grepl("n = 4), the earliest possible crossing is rank 2", messages[1L], fixed = TRUE),
+          identical(before, streams[[1L]]), !identical(before, streams[[2L]]),
+          grepl("2 of 4 input genes", messages[2L], fixed = TRUE),
+          grepl("earliest possible crossing is rank 1", messages[2L], fixed = TRUE),
+          identical(attr(fit, "permutation_resolution"), permutation_resolution(2L, 39L)))
+
+# All rows tested, no testable rows, and parametric-only calls.
+messages <- character()
+fit <- withCallingHandlers(detect_rhythms(expr[1:2, ], time, permutations = 9L), message = record)
+stopifnot(length(messages) == 1L, grepl("no rank can cross", messages, fixed = TRUE))
+messages <- character()
+fit <- withCallingHandlers(detect_rhythms(expr[3:4, ], time, permutations = 9L), message = record)
+stopifnot(length(messages) == 2L, grepl("No input gene", messages[2L], fixed = TRUE),
+          is.null(attr(fit, "permutation_resolution")))
+messages <- character()
+fit <- withCallingHandlers(detect_rhythms(expr, time, permutations = 0L), message = record)
+stopifnot(!length(messages), is.null(attr(fit, "permutation_resolution")))
+
 # At the first attainable BH crossing, exactly k genes can be at the floor.
 # Base R is the oracle for both inclusive equality and the adjacent cutoffs.
 at_floor <- function(n, k, b) {
