@@ -30,10 +30,14 @@ After removing an intercept, \code{phase_rank} is the number of estimable direct
 The same count after projecting out nuisance covariates gives \code{adjusted_rank}.
 Removing the space spanned by the other periods as well gives \code{joint_rank_gain}.
 An unrestricted amplitude and peak phase at a given period require two directions.
+The numerical rank check accounts for roundoff in the harmonic columns and
+for dependencies that the model's linear solver cannot resolve.
 The joint model also needs positive residual degrees of freedom to estimate residual variance.
-The phase positions and model use the observed time values. The distinct slot count
-and gap summaries round fractions of a cycle to ten decimal places to merge
-floating-point representations of the same phase.
+Displayed phase positions use the observed times. The distinct slot count
+and gap summaries round fractions of a cycle to ten decimal places. For
+the harmonic fits, repeated phases that differ only by estimated time
+arithmetic roundoff share a phase value. The comparison tolerance is capped
+at \eqn{10^{-10}} of a cycle.
 
 Canonical correlations are computed as singular values of the cross-product of
 orthonormal bases. The maximum correlation describes how closely at least

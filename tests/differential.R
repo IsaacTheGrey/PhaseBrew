@@ -82,4 +82,38 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
         expected <- (wrss_gls(reduced) - wrss_gls(full)) / (2 * fit$s2.post[1])
         stopifnot(rho > 0.4, abs(paired$F[1] / expected - 1) < 1e-6)
     }
+
+    # Constant genes at equal effective depths give zero interaction even
+    # when background genes vary and residual variances approach zero.
+    set.seed(31)
+    times <- runif(12, 0, 96)
+    groups <- rep(c("a", "b"), each = 6)
+    flat <- outer((1:60) * 10, rep(1, 12))
+    set.seed(100)
+    background <- outer((1:10) * 15 + 500, rep(1, 12))
+    offset <- matrix(sample(-30:30, length(background), replace = TRUE), nrow = 10)
+    for (x in list(flat, rbind(flat, background + offset, background - offset))) {
+        null <- compare_rhythms(x, times, groups)[seq_len(nrow(flat)), ]
+        stopifnot(all(null$F == 0), all(null$p_diff == 1), all(null$q_diff == 1))
+    }
+
+    # The same nonconstant waveform in both groups is also a null
+    # interaction. Its individual group amplitudes remain estimable.
+    set.seed(31)
+    prototype <- matrix(sample(10:900, 180, replace = TRUE), 60, 3)
+    phase_index <- rep(1:3, 8)
+    groups <- rep(c("a", "b"), each = 12)
+    idx <- sample(length(phase_index))
+    null <- compare_rhythms(prototype[, phase_index[idx]],
+                            c(0, 8, 16)[phase_index[idx]], groups[idx])
+    stopifnot(all(null$F == 0), all(null$q_diff == 1), all(null$amplitude_ref > 0))
+
+    # One-count differences on large counts are small but remain well above
+    # numerical precision for a deterministic waveform.
+    x <- prototype[, phase_index] * 1e6
+    changed <- phase_index == 1 & groups == "b"
+    x[1, changed] <- x[1, changed] + 1
+    x[2, changed] <- x[2, changed] - 1
+    tiny <- compare_rhythms(x, c(0, 8, 16)[phase_index], groups)
+    stopifnot(all(tiny$q_diff[1:2] < 0.05), all(abs(tiny$amplitude_diff[1:2]) < 1e-8))
 }

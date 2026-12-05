@@ -31,19 +31,18 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
         stop("reference must name one of the observed groups")
     comparison <- setdiff(labels, reference)
     other <- as.character(group) == comparison
-    angle <- 2 * pi * ((time %% period) / period)
-    harmonic <- cbind(cos(angle), sin(angle))
-    harmonic[abs(harmonic) < 10 * .Machine$double.eps] <- 0
+    harmonic <- .pw_clock_basis(time, period)
     for (in_group in list(!other, other)) {
-        if (sum(in_group) < 3L ||
-            qr(cbind(1, harmonic[in_group, , drop = FALSE]))$rank < 3L)
+        intercept <- matrix(1, sum(in_group), 1L)
+        if (nrow(intercept) < 3L ||
+            .pw_clock_rank(harmonic[in_group, , drop = FALSE], qr(intercept)) < 2L)
             stop("Each group must cover three identifiable phases of the supplied period.")
     }
-    design <- cbind(.pw_voom_covariates(covariates, n), other = as.numeric(other),
+    design <- cbind(.pw_scale_nuisance(.pw_voom_covariates(covariates, n)), other = as.numeric(other),
                     harmonic * !other, harmonic * other)
     index <- seq.int(ncol(design) - 3L, ncol(design))
     colnames(design)[index] <- c("ref_cos", "ref_sin", "comp_cos", "comp_sin")
-    model <- .pw_voom_fit(counts, design, donor, filter_low)
+    model <- .pw_voom_fit(counts, design, 4L, donor, filter_low)
     result <- data.frame(gene = model$genes, reference = reference, comparison = comparison,
                          period = period, stringsAsFactors = FALSE)
     fields <- c("F", "p_diff", "q_diff", "amplitude_ref", "amp_low_ref", "amp_high_ref",
@@ -75,11 +74,18 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
             if (decomposition$rank < ncol(design) || any(!is.finite(beta)) ||
                 !is.finite(fit$s2.post[i]) || fit$s2.post[i] <= 0) next
             positions <- match(index, decomposition$pivot)
-            covariance <- chol2inv(qr.R(decomposition))[positions, positions] * fit$s2.post[i]
+            unscaled_cov <- chol2inv(qr.R(decomposition))[positions, positions]
+            covariance <- unscaled_cov * fit$s2.post[i]
             difference <- drop(delta %*% beta)
-            difference_cov <- delta %*% covariance %*% t(delta)
+            difference_cov <- delta %*% unscaled_cov %*% t(delta)
             standardized <- backsolve(chol(difference_cov), difference, transpose = TRUE)
-            statistic <- sum(standardized^2) / 2
+            # The numerator is the extra sum of squares in the whitened fit.
+            # A numerically zero interaction can look significant when both
+            # this quantity and the residual variance are just roundoff.
+            extra_ss <- sum(standardized^2)
+            fitted_ss <- sum((weighted %*% fit$coefficients[i, ])^2)
+            roundoff_ss <- (max(16, n) * .Machine$double.eps)^2 * fitted_ss
+            statistic <- if (extra_ss <= roundoff_ss) 0 else extra_ss / (2 * fit$s2.post[i])
             a <- .pw_wave_bounds(beta[1:2], covariance[1:2, 1:2], joint_cutoff[i], period)
             b <- .pw_wave_bounds(beta[3:4], covariance[3:4, 3:4], joint_cutoff[i], period)
             shift <- ((b["phase"] - a["phase"] + period / 2) %% period) - period / 2

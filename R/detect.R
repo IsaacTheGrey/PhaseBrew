@@ -1,4 +1,4 @@
-# Numerical columns of an orthogonal basis for the nuisance model.
+# Unmodified model rows retain the exact restrictions on permutations.
 .pw_nuisance <- function(covariates, n) {
     design <- matrix(1, n, 1L)
     if (!is.null(covariates)) {
@@ -11,6 +11,25 @@
     }
     if (any(!is.finite(design))) stop("covariates must produce a finite model matrix")
     unname(design)
+}
+
+# An affine transformation of a nuisance column preserves its span with the
+# intercept. Bound each column before QR so its origin or units cannot hide it.
+.pw_scale_nuisance <- function(design, observed = seq_len(nrow(design))) {
+    for (j in seq_len(ncol(design))[-1L]) {
+        x <- design[, j]
+        limits <- range(x[observed])
+        if (!is.finite(diff(limits))) {
+            # Opposite-sign finite extremes can have an unrepresentable range.
+            x <- x / 2
+            limits <- limits / 2
+        }
+        span <- diff(limits)
+        # A covariate constant on observed specimens can differ on held-out
+        # specimens. Preserve that distinction for profile estimability.
+        design[, j] <- if (span == 0) as.numeric(x != limits[1L]) else (x - limits[1L]) / span
+    }
+    design
 }
 
 # Successive splits avoid collisions from concatenated categorical labels or rounded times.
@@ -41,6 +60,38 @@
 # Compute all permutation scores for one small batch of genes in a matrix multiply.
 .pw_scores <- function(basis, response) {
     crossprod(response, basis)^2
+}
+
+# Each harmonic has unit amplitude before nuisance adjustment. An absolute
+# cutoff at that scale prevents round-off in a vanishing column from being
+# counted as another independent sine or cosine. The largest possible column
+# norm is sqrt(n), and the underlying lm.fit/limma QR tolerance is 1e-7.
+.pw_clock_cutoff <- function(n) sqrt(n) * 1e-7
+
+.pw_clock_rank <- function(harmonic, nuisance_qr) {
+    residual <- qr.resid(nuisance_qr, harmonic)
+    sum(svd(residual, nu = 0L, nv = 0L)$d > .pw_clock_cutoff(nrow(harmonic)))
+}
+
+.pw_phase_fraction <- function(time, period) {
+    fraction <- (time %% period) / period
+    if (!length(time)) return(fraction)
+    # A time constructed as period * elapsed_cycles carries rounding error
+    # proportional to elapsed_cycles. Cap merging at the 10-decimal precision
+    # used by the schedule's phase-slot summary.
+    tolerance <- pmin(1e-10, 8 * .Machine$double.eps * pmax(1, abs(time) / period))
+    fraction[pmin(fraction, 1 - fraction) <= tolerance] <- 0
+    idx <- order(fraction)
+    gaps <- diff(fraction[idx])
+    distinct <- gaps > pmax(tolerance[idx][-1L], tolerance[idx][-length(idx)])
+    if (all(distinct | gaps == 0)) return(fraction)
+
+    slots <- integer(length(idx))
+    slots[idx] <- cumsum(c(TRUE, distinct))
+    # Use the most precisely measured representative for each repeated phase.
+    earliest <- order(abs(time), time)
+    representatives <- earliest[!duplicated(slots[earliest])]
+    fraction[representatives[match(slots, slots[representatives])]]
 }
 
 .pw_permutation_pvalues <- function(harmonic, ranked, bayes) {
@@ -101,16 +152,22 @@
     result$n <- n
     result$status <- "insufficient_design"
     if (n < 4L) return(result)
-    angle <- 2 * pi * ((time %% period) / period)
+    fraction <- .pw_phase_fraction(time, period)
+    angle <- 2 * pi * fraction
     harmonic <- cbind(cos(angle), sin(angle))
+    nuisance_rows <- design
+    design <- .pw_scale_nuisance(design)
     null <- qr(design)
     design <- design[, null$pivot[seq_len(null$rank)], drop = FALSE]
     null <- qr(design)
     d <- n - null$rank
     fit <- qr(cbind(design, harmonic))
-    if (d <= 2L || fit$rank != null$rank + 2L) return(result)
-    extended <- qr(cbind(design, harmonic, cos(2 * angle), sin(2 * angle)))
-    k <- if (d > 4L && extended$rank == null$rank + 4L) 4L else 2L
+    if (d <= 2L || fit$rank != null$rank + 2L || .pw_clock_rank(harmonic, null) < 2L)
+        return(result)
+    both <- cbind(harmonic, cos(2 * angle), sin(2 * angle))
+    extended <- qr(cbind(design, both))
+    k <- if (d > 4L && extended$rank == null$rank + 4L && .pw_clock_rank(both, null) == 4L)
+        4L else 2L
     basis <- qr.Q(if (k == 4L) extended else fit)[, null$rank + seq_len(k), drop = FALSE]
     y <- t(values)
     # Exact power-of-two rescaling keeps squared norms in range. Restore
@@ -141,10 +198,17 @@
     result$p_harmonic[keep] <- stats::pf(f, 2, d - 2, lower.tail = FALSE)
     result$log_bf[keep] <- .pw_mixbf(r2, colSums(scores), d, k, n)
     if (!permutations) return(result)
-    groups <- .pw_strata(design, blocks)
-    if (!any(vapply(groups, function(i) length(unique(time[i] %% period)) > 1L, logical(1)))) {
+    groups <- .pw_strata(nuisance_rows, blocks)
+    groups <- groups[vapply(groups, function(i) any(fraction[i] != fraction[i[1L]]), logical(1))]
+    if (!length(groups)) {
         result$status[keep] <- "no_exchangeable_times"
         return(result)
+    }
+    # QR can leave last-bit differences in basis rows for identical clocks
+    # and nuisances. Give equivalent assignments exactly the same score.
+    for (i in groups) {
+        first <- match(fraction[i], fraction[i])
+        basis[i, ] <- basis[i[first], , drop = FALSE]
     }
     ranks <- vapply(seq_len(ncol(y)), function(j) rank(values[keep[j], ]), numeric(n))
     rank_resid <- qr.resid(null, ranks)

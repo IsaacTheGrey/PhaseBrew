@@ -5,13 +5,15 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     method <- match.arg(method)
     if (length(dim(expression)) != 2L || any(dim(expression) == 0L))
         stop("expression must be a nonempty genes-by-specimens matrix.")
-    design <- .pw_clock_design(time, ncol(expression), periods, covariates)
+    design <- .pw_clock_design(time, ncol(expression), periods, covariates,
+                               scale_nuisance = method == "voom")
     samples <- colnames(expression)
     if (is.null(samples)) samples <- paste0("sample", seq_along(time))
     samples <- .pw_ids(samples, "Specimen names", TRUE)
     coefficients <- weights <- NULL
     if (method == "voom") {
-        model <- .pw_voom_fit(expression, design, donor, filter_low, keep_expression = TRUE)
+        model <- .pw_voom_fit(expression, design, 2L * length(periods), donor, filter_low,
+                              keep_expression = TRUE)
         if (is.null(model$fit)) stop("All genes were filtered by the voom model.")
         expression <- model$expression
         coefficients <- model$fit$coefficients
@@ -37,13 +39,16 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     ok <- is.finite(y)
     nuisance <- seq_len(n_nuisance)
     if (!any(ok)) stop("Gene has no observed values.")
+    design[, nuisance] <- .pw_scale_nuisance(design[, nuisance, drop = FALSE], ok)
     qr0 <- qr(design[ok, nuisance, drop = FALSE])
     kept <- qr0$pivot[seq_len(qr0$rank)]
     columns <- c(kept, seq.int(n_nuisance + 1L, ncol(design)))
     subdesign <- design[ok, columns, drop = FALSE]
     center <- mean(y[ok])
     fitted <- stats::lm.fit(subdesign, y[ok] - center)
-    if (fitted$rank < ncol(subdesign) || fitted$df.residual < 1L)
+    harmonic <- design[ok, -nuisance, drop = FALSE]
+    if (fitted$rank < ncol(subdesign) || fitted$df.residual < 1L ||
+        .pw_clock_rank(harmonic, qr0) < ncol(harmonic))
         stop("Observed specimens cannot estimate these clocks with residual degrees of freedom.")
     beta <- numeric(ncol(design))
     beta[columns] <- fitted$coefficients
@@ -60,7 +65,7 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
         tolerance <- sqrt(.Machine$double.eps) * apply(abs(aliased), 2L, max)
         estimable[!ok] <- rowSums(sweep(abs(difference), 2L, tolerance, ">")) == 0L
     }
-    list(beta = beta, estimable = estimable)
+    list(beta = beta, estimable = estimable, design = design)
 }
 
 gene_profile <- function(fit, gene, period = fit$periods[1L]) {
@@ -81,6 +86,7 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
         estimable <- rep(TRUE, nrow(d))
     } else {
         model <- .pw_profile_lm(y, d, n_nuisance)
+        d <- model$design
         beta <- model$beta
         estimable <- model$estimable
     }

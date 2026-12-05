@@ -45,9 +45,9 @@ check_design <- function(samples, periods = 24, time_col = "time",
     periods <- as.numeric(periods)
     if (is.null(labels)) labels <- as.character(periods)
     n <- length(time)
-    cutoff <- sqrt(n * .Machine$double.eps)
+    cutoff <- .pw_clock_cutoff(n)
     intercept <- matrix(1 / sqrt(n), n, 1L)
-    design <- .pw_nuisance(covariates, n)
+    design <- .pw_scale_nuisance(.pw_nuisance(covariates, n))
     # Center and scale the nuisance columns, excluding the intercept. This
     # makes diagnostics invariant to the units used for a continuous covariate.
     nuisance <- design[, -1L, drop = FALSE]
@@ -65,14 +65,14 @@ check_design <- function(samples, periods = 24, time_col = "time",
     for (i in seq_along(periods)) {
         p <- periods[i]
         fraction <- (time %% p) / p
-        # Only the count of distinct phase slots and gap summaries are rounded.
-        # The harmonic design and displayed specimen positions use actual times.
+        # Gap summaries use rounded slots; displayed positions retain the
+        # original times. Harmonic rows merge floating representations of repeats.
         distinct <- sort(unique(round(fraction, 10L) %% 1))
         gaps <- diff(c(distinct, distinct[1L] + 1))
         largest <- which.max(gaps)
         phases[[i]] <- data.frame(sample_index = seq_len(n), time = time,
                                   label = labels[i], period = p, phase = fraction * p)
-        angle <- 2 * pi * fraction
+        angle <- 2 * pi * .pw_phase_fraction(time, p)
         harmonic <- cbind(cos(angle), sin(angle))
         raw <- .pw_design_basis(.pw_design_resid(harmonic, intercept), cutoff)
         adjusted[[i]] <- .pw_design_resid(harmonic, base)
@@ -96,7 +96,8 @@ check_design <- function(samples, periods = 24, time_col = "time",
         other <- if (k > 1L) .pw_design_basis(do.call(cbind, adjusted[-i]), cutoff) else
             matrix(numeric(), n, 0L)
         conditional <- .pw_design_resid(adjusted[[i]], other)
-        gain <- ncol(.pw_design_basis(conditional, cutoff))
+        joint_gain <- max(0L, ncol(full_basis) - ncol(other))
+        gain <- min(ncol(.pw_design_basis(conditional, cutoff)), joint_gain)
         cross <- .pw_design_overlap(adjusted_basis[[i]], other)
         nuisance_cor <- coverage$nuisance_correlation[i]
         coverage$joint_rank_gain[i] <- gain

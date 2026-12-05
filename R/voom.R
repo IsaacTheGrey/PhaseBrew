@@ -6,7 +6,7 @@
     design
 }
 
-.pw_voom_fit <- function(counts, design, donor = NULL, filter_low = TRUE,
+.pw_voom_fit <- function(counts, design, n_harmonic, donor = NULL, filter_low = TRUE,
                          keep_expression = FALSE) {
     if (!requireNamespace("limma", quietly = TRUE) ||
         !requireNamespace("edgeR", quietly = TRUE)) {
@@ -22,7 +22,10 @@
         stop("filter_low must be TRUE or FALSE.")
     if (nrow(design) != ncol(counts) || any(!is.finite(design)))
         stop("design must have a finite numeric row for every specimen.")
-    if (qr(design)$rank < ncol(design))
+    nuisance <- seq_len(ncol(design) - n_harmonic)
+    if (qr(design)$rank < ncol(design) ||
+        .pw_clock_rank(design[, -nuisance, drop = FALSE],
+                       qr(design[, nuisance, drop = FALSE])) < n_harmonic)
         stop("The design is rank deficient. Check phase coverage and confounded predictors.")
     residual_df <- nrow(design) - ncol(design)
     if (residual_df < 2L)
@@ -69,7 +72,7 @@
 
 .pw_clock_basis <- function(time, periods) {
     pairs <- lapply(periods, function(period) {
-        angle <- 2 * pi * ((time %% period) / period)
+        angle <- 2 * pi * .pw_phase_fraction(time, period)
         basis <- cbind(cos(angle), sin(angle))
         basis[abs(basis) < 10 * .Machine$double.eps] <- 0
         basis
@@ -80,13 +83,15 @@
     basis
 }
 
-.pw_clock_design <- function(time, n, periods, covariates) {
+.pw_clock_design <- function(time, n, periods, covariates, scale_nuisance = TRUE) {
     if (!is.numeric(time) || !is.null(dim(time)) || length(time) != n ||
         any(!is.finite(time))) stop("Supply one finite numeric time per specimen.")
     if (!is.numeric(periods) || !is.null(dim(periods)) || !length(periods) ||
         any(!is.finite(periods) | periods <= 0) || anyDuplicated(periods))
         stop("periods must be distinct positive finite numbers in the units of time.")
-    cbind(.pw_voom_covariates(covariates, n), .pw_clock_basis(time, periods))
+    nuisance <- .pw_voom_covariates(covariates, n)
+    if (scale_nuisance) nuisance <- .pw_scale_nuisance(nuisance)
+    cbind(nuisance, .pw_clock_basis(time, periods))
 }
 
 detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
@@ -95,7 +100,8 @@ detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
         stop("Supply a genes-by-specimens count matrix.")
     design <- .pw_clock_design(time, ncol(counts), periods, covariates)
     n_nuisance <- ncol(design) - 2L * length(periods)
-    model <- .pw_voom_fit(counts, design, donor, filter_low, keep_expression = TRUE)
+    model <- .pw_voom_fit(counts, design, 2L * length(periods), donor, filter_low,
+                          keep_expression = TRUE)
     tables <- lapply(seq_along(periods), function(i) {
         period <- unname(periods[i])
         ans <- data.frame(gene = model$genes, period = period, amplitude = NA_real_,

@@ -1,3 +1,9 @@
+# PhaseWeave 0.3.3
+
+* `compare_rhythms()` assigns F = 0 and p = 1 when the estimated difference between group rhythms is zero to numerical precision. Earlier versions could report significant differences for identical profiles when the residual variance was also near zero.
+* Rhythm tests and gene profiles check whether the sampled phases support both harmonic coefficients. This corrects spurious amplitude and phase estimates on schedules such as two opposite phases repeated over a 29.53-day cycle. The ensemble reports `no_exchangeable_times` when every permitted permutation stays within a single phase.
+* Numeric nuisance covariates are centered and scaled for fitting. The ensemble uses the supplied nuisance values and blocks to restrict permutations. Rerun analyses involving large-offset covariates, underidentified schedules, or nearly identical group profiles to obtain corrected results.
+
 # PhaseWeave 0.3.2
 
 * Four executable vignettes walk through bulk RNA-seq rhythm detection and gene plots, cell-type pseudobulk analysis, marker-based phase prediction, and sampling-design simulation.

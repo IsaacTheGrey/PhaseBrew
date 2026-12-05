@@ -36,6 +36,8 @@ effect bounds, between zero and one.}
 The model allows a separate mean for each group and a group-specific cosine
 and sine coefficient pair. The two-degree-of-freedom moderated F statistic
 tests equality of the coefficient pairs conditional on nuisance covariates.
+An interaction contrast that is zero to numerical precision receives F = 0
+and p = 1, including when both groups follow the same nonconstant rhythm.
 A shift in mean expression alone is absorbed by the group main effect.
 The calculation uses gene-specific voom precision weights and the fitted
 donor correlation for coefficient covariance, and limma's moderated
