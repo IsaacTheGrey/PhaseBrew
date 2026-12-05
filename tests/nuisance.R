@@ -48,4 +48,30 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     differential <- function(covs) compare_rhythms(counts, time, group, covariates = covs)
     stopifnot(close_enough(voom(offset), voom(centered)),
               close_enough(differential(offset), differential(centered)))
+
+    # Subsetting can remove the original reference level as well as an
+    # interior level. Each contrast system spans the same three groups.
+    batches <- factor(rep(c("B", "C", "D"), 8), levels = c("A", "B", "absent", "C", "D"))
+    control <- data.frame(batch = droplevels(batches))
+    helmert <- batches
+    contrasts(helmert) <- contr.helmert(levels(batches))
+    count_profile <- function(covs) {
+        model <- fit_rhythm_profiles(counts, time, covariates = covs, method = "voom")
+        gene_profile(model, "1")$samples$fitted
+    }
+    for (x in list(batches, ordered(batches, levels = levels(batches)), helmert)) {
+        subset <- data.frame(batch = x)
+        stopifnot(close_enough(voom(subset), voom(control)),
+                  close_enough(differential(subset), differential(control)),
+                  close_enough(count_profile(subset), count_profile(control)))
+    }
+
+    # A user-specified one-dimensional contrast among three observed levels
+    # still fits just one slope. Other covariates can remain truly confounded.
+    coding <- c(A = -7, B = 0, absent = 6, C = 2, D = 5)
+    trend <- batches
+    attr(trend, "contrasts") <- matrix(coding, dimnames = list(names(coding), "trend"))
+    dose <- unname(coding[as.character(batches)])
+    stopifnot(close_enough(voom(data.frame(trend)), voom(data.frame(dose))),
+              inherits(try(voom(data.frame(trend, dose)), silent = TRUE), "try-error"))
 }

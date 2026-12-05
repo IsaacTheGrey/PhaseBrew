@@ -138,14 +138,18 @@ plot.phaseweave_design <- function(x, y = NULL, ...) {
     layout <- grDevices::n2mfrow(n)
     old <- graphics::par(mfrow = layout, mar = c(3.3, 3.6, 3, 1))
     on.exit(graphics::par(old))
+    plot_panel <- function(time, phase, period, label, reps, ...,
+                           xlab = "Collection time", ylab = "Phase", ylim = c(0, period),
+                           pch = 19, cex = sqrt(reps), main = paste("Period", label)) {
+        graphics::plot(time, phase, xlab = xlab, ylab = ylab, ylim = ylim,
+                       pch = pch, cex = cex, main = main, ...)
+    }
     for (i in seq_len(n)) {
         period <- x$coverage$period[i]
         obs <- x$phases[x$phases$period == period, , drop = FALSE]
         ix <- !duplicated(obs$time)
         reps <- tabulate(match(obs$time, obs$time[ix]))
-        graphics::plot(obs$time[ix], obs$phase[ix], xlab = "Collection time",
-                       ylab = "Phase", ylim = c(0, period), pch = 19,
-                       cex = sqrt(reps), main = paste("Period", x$coverage$label[i]), ...)
+        plot_panel(obs$time[ix], obs$phase[ix], period, x$coverage$label[i], reps, ...)
     }
     invisible(x)
 }

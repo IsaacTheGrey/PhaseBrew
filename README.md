@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.3.3.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.3.4.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
 

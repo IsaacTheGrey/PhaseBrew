@@ -22,7 +22,9 @@ check_design(samples, periods = 24, time_col = "time", covariates = NULL,
 \item{alias_threshold}{A canonical correlation at or above this value flags near-aliasing or near-confounding. The default 0.95 is a descriptive threshold.}
 \item{x}{A result from \code{check_design}.}
 \item{y}{Unused.}
-\item{...}{Additional arguments to the data frame printer or plotting function.}
+\item{...}{Additional arguments to the data frame printer or plotting function.
+Named graphics arguments such as \code{main}, \code{xlab}, \code{ylim}, \code{pch}
+and \code{cex} override the defaults in each panel.}
 }
 \details{
 Each candidate period contributes a cosine and sine at its fundamental frequency.

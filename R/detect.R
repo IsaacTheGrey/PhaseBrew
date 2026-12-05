@@ -1,5 +1,4 @@
-# Unmodified model rows retain the exact restrictions on permutations.
-.pw_nuisance <- function(covariates, n) {
+.pw_nuisance <- function(covariates, n, trim_factors = TRUE) {
     design <- matrix(1, n, 1L)
     if (!is.null(covariates)) {
         if (!(is.data.frame(covariates) || is.matrix(covariates)) || nrow(covariates) != n)
@@ -7,7 +6,25 @@
         covariates <- as.data.frame(covariates)
         if (anyNA(covariates)) stop("covariates contain missing values")
         varying <- vapply(covariates, function(x) length(unique(x)) > 1L, logical(1))
-        if (any(varying)) design <- stats::model.matrix(~ ., covariates[, varying, drop = FALSE])
+        if (any(varying)) {
+            covariates <- covariates[, varying, drop = FALSE]
+            design <- stats::model.matrix(~ ., covariates)
+            if (trim_factors) {
+                # Subsetting keeps the old factor contrasts, including any
+                # custom coding. Retain their span on the observed levels.
+                unused <- vapply(covariates, function(x)
+                    is.factor(x) && any(tabulate(x, nlevels(x)) == 0L), logical(1))
+                keep <- rep(TRUE, ncol(design))
+                for (j in which(unused)) {
+                    cols <- which(attr(design, "assign") == j)
+                    block <- cbind(1, design[, cols, drop = FALSE])
+                    decomposition <- qr(.pw_scale_nuisance(block))
+                    kept <- decomposition$pivot[seq_len(decomposition$rank)]
+                    keep[cols] <- (seq_along(cols) + 1L) %in% kept
+                }
+                design <- design[, keep, drop = FALSE]
+            }
+        }
     }
     if (any(!is.finite(design))) stop("covariates must produce a finite model matrix")
     unname(design)
@@ -239,7 +256,9 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
         length(blocks) != ncol(expr) || anyNA(blocks))) stop("blocks must identify a block for each sample")
     if (!is.null(seed) && (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) ||
         abs(seed) > .Machine$integer.max || seed != floor(seed))) stop("seed must be an integer or NULL")
-    design <- .pw_nuisance(covariates, ncol(expr))
+    # Keep every original contrast for exchangeability, including when a
+    # gene-specific fit drops a numerically redundant column.
+    design <- .pw_nuisance(covariates, ncol(expr), trim_factors = FALSE)
     if (permutations > 0 && !is.null(seed)) {
         saved_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
         on.exit(if (is.null(saved_seed)) rm(".Random.seed", envir = .GlobalEnv) else
@@ -295,11 +314,27 @@ permutation_resolution <- function(n_tests, permutations = 999L, fdr = 0.05,
         stop("target_rank must be an integer from 1 to n_tests.")
     if (!is.numeric(fdr) || length(fdr) != 1L || !is.finite(fdr) || fdr <= 0 || fdr >= 1)
         stop("fdr must be a single number strictly between 0 and 1.")
+    # Search whole numbers using the same operation order as p.adjust("BH").
+    # Inverting the inequality with ceiling() can miss an inclusive cutoff.
+    first_passing <- function(upper, passes) {
+        if (!passes(upper)) return(Inf)
+        lower <- 0
+        while (upper - lower > 1) {
+            mid <- floor(lower + (upper - lower) / 2)
+            # Above 2^53, consecutive representable doubles can be >1 apart.
+            if (mid <= lower || mid >= upper) break
+            if (passes(mid)) upper <- mid else lower <- mid
+        }
+        upper
+    }
     p_floor <- 1 / (as.double(permutations) + 1)
     threshold <- fdr * target_rank / n_tests
-    first_rank <- ceiling(n_tests / ((as.double(permutations) + 1) * fdr))
+    first_rank <- first_passing(as.double(n_tests), function(k) (n_tests / k) * p_floor <= fdr)
+    adjustment <- n_tests / target_rank
+    upper_budget <- min(.Machine$double.xmax, ceiling(2 * adjustment / fdr))
+    min_budget <- first_passing(upper_budget, function(b) adjustment * (1 / (b + 1)) <= fdr)
     data.frame(n_tests, permutations, fdr, p_floor,
-               first_possible_rank = if (first_rank <= n_tests) first_rank else NA_real_,
+               first_possible_rank = if (is.finite(first_rank)) first_rank else NA_real_,
                target_rank, bh_threshold = threshold,
-               min_permutations = ceiling(n_tests / (fdr * target_rank)) - 1)
+               min_permutations = min_budget)
 }

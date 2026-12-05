@@ -1,3 +1,9 @@
+# PhaseWeave 0.3.4
+
+* Pseudobulk aggregation requires one unambiguous specimen, time and optional cell-type value per cell. Composite column names now escape `%` and `|` within labels so that reordering cells or analyzing a subset preserves group identity. To join results across versions, use the original `sample_id` and `cell_type` fields in the specimen table.
+* Count models now accept batch factors with unused levels after subsetting specimens. The permutation planner handles inclusive Benjamini–Hochberg cutoffs at numerical boundaries. Design plots accept overrides such as `main`, `xlab` and `ylim`.
+* The seed documentation describes R's Box–Muller normal-generator cache. GitHub Actions checks the package on Linux, macOS and Windows and verifies installation of each pushed revision with its vignettes.
+
 # PhaseWeave 0.3.3
 
 * `compare_rhythms()` assigns F = 0 and p = 1 when the estimated difference between group rhythms is zero to numerical precision. Earlier versions could report significant differences for identical profiles when the residual variance was also near zero.

@@ -1,0 +1,45 @@
+name: R package checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: R release on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          extra-packages: any::rcmdcheck, any::remotes
+          install-pandoc: true
+      - name: Check package, examples, tests and vignettes
+        shell: Rscript {0}
+        run: rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning")
+      - name: Install the pushed commit from GitHub
+        if: github.event_name == 'push'
+        shell: Rscript {0}
+        env:
+          GITHUB_PAT: ${{ github.token }}
+        run: |
+          remotes::install_github(
+            Sys.getenv("GITHUB_REPOSITORY"), ref = Sys.getenv("GITHUB_SHA"),
+            dependencies = FALSE, upgrade = "never", build_vignettes = TRUE
+          )
+          desc <- packageDescription("PhaseWeave")
+          stopifnot(identical(desc$RemoteSha, Sys.getenv("GITHUB_SHA")))
+          library(PhaseWeave)
+          topics <- vignette(package = "PhaseWeave")$results[, "Item"]
+          stopifnot(all(c("bulk-rhythms", "marker-phase", "sampling-design",
+                          "single-cell-pseudobulk") %in% topics))
+          stopifnot(check_design(0:23)$coverage$status == "estimable")

@@ -13,7 +13,7 @@ detect_rhythms(expr, time, period = 24, covariates = NULL, blocks = NULL,
 \item{covariates}{Optional data frame or matrix of additive nuisance covariates with rows in sample order. Factors model categorical effects. The fit conditions numeric predictors for numerical stability. Permutations require matching nuisance values within each block.}
 \item{blocks}{Optional vector of exchangeability strata in sample order. This restricts shuffling. Include the block factor in \code{covariates} as well if its mean effect should be fitted.}
 \item{permutations}{Number of random permutations, with possible repeated draws. The smallest attainable permutation p-value is one divided by this number plus one. Set this sufficiently high for the intended multiple-testing threshold. Zero requests only the parametric test, Bayes factor and harmonic effect estimates.}
-\item{seed}{Integer seed that preserves the caller's random state, or NULL to use and advance the current random stream.}
+\item{seed}{Integer seed for reproducible permutations, or NULL to use and advance the current random stream. A seeded call restores \code{.Random.seed} and preserves subsequent draws with R's default normal generator. R's Box-Muller generator keeps a second normal deviate outside \code{.Random.seed}. Reseeding discards that cached draw and can change the next normal variate. See \code{\link[base]{Random}}.}
 }
 \details{
 The parametric test compares nuisance terms plus a sine and cosine at the specified period to nuisance terms alone using a partial F test. It assumes independent Gaussian errors with common variance within a gene. The fitted fundamental peak time is measured from time zero. The amplitude is half the fundamental peak-to-trough difference on the input scale.

@@ -29,8 +29,8 @@
         stop(label, " must be a vector of nonmissing identifiers.")
     }
     x <- as.character(x)
-    if (any(!nzchar(trimws(x))) || (unique_required && anyDuplicated(x))) {
-        stop(label, " contains empty or duplicated identifiers.")
+    if (anyNA(x) || any(!nzchar(trimws(x))) || (unique_required && anyDuplicated(x))) {
+        stop(label, " contains missing, empty, or duplicated identifiers.")
     }
     x
 }
@@ -50,20 +50,22 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     cols <- list(sample_col, time_col)
     if (!is.null(cell_type_col)) cols <- c(cols, list(cell_type_col))
     valid <- vapply(cols, function(x) {
-        is.character(x) && length(x) == 1L && !is.na(x) && x %in% names(cell_data)
+        is.character(x) && is.null(dim(x)) && length(x) == 1L && !is.na(x) &&
+            nzchar(x) && sum(names(cell_data) == x, na.rm = TRUE) == 1L
     }, logical(1))
     if (!all(valid) || anyDuplicated(unlist(cols))) {
-        stop("Supply distinct metadata column names present in cell_data.")
+        stop("Supply distinct metadata column names that each occur exactly once in cell_data.")
     }
     idx <- match(cells, rownames(cell_data))
     if (length(cells) != nrow(cell_data) || anyNA(idx)) {
         stop("cell_data row names must match the set of counts column names.")
     }
-    sample_id <- .pw_ids(cell_data[[sample_col]][idx], "Sample IDs")
-    time <- cell_data[[time_col]][idx]
+    sample_id <- .pw_ids(cell_data[[sample_col]], "Sample IDs")[idx]
+    time <- cell_data[[time_col]]
     if (!is.numeric(time) || !is.null(dim(time)) || any(!is.finite(time))) {
         stop("Each cell must have a finite numeric collection time.")
     }
+    time <- time[idx]
     if (any(time != time[match(sample_id, sample_id)])) {
         stop("A sample ID has multiple times. Use a unique ID per collection.")
     }
@@ -71,7 +73,7 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     group_key <- sample_id
     cell_type <- NULL
     if (!is.null(cell_type_col)) {
-        cell_type <- .pw_ids(cell_data[[cell_type_col]][idx], "Cell types")
+        cell_type <- .pw_ids(cell_data[[cell_type_col]], "Cell types")[idx]
         group_key <- paste(match(sample_id, unique(sample_id)),
                            match(cell_type, unique(cell_type)), sep = "/")
     }
@@ -82,7 +84,11 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     ids <- samples$sample_id
     if (!is.null(cell_type)) {
         samples$cell_type <- cell_type[first]
-        ids <- make.unique(paste(ids, samples$cell_type, sep = "|"))
+        escape_label <- function(x) {
+            x <- gsub("%", "%25", x, fixed = TRUE)
+            gsub("|", "%7C", x, fixed = TRUE)
+        }
+        ids <- paste(escape_label(ids), escape_label(samples$cell_type), sep = "|")
     }
     samples$n_cells <- tabulate(group, nrow(samples))
     keep <- samples$n_cells >= min_cells

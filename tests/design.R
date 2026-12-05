@@ -37,4 +37,10 @@ stopifnot(distinct$alias$max_correlation < 1e-12,
 stopifnot(inherits(try(check_design(c(1, NA)), silent = TRUE), "try-error"))
 grDevices::pdf(NULL)
 plot(distinct)
+stopifnot(identical(plot(distinct, main = "Collection schedule", xlab = "Hours",
+                         ylab = "Folded hours", pch = 4, cex = 2, col = "navy"), distinct))
+# Base graphics evaluates panel.last after setting the current panel's limits.
+limits <- NULL
+plot(d, ylim = c(-1, 25), yaxs = "i", panel.last = limits <- graphics::par("usr"))
+stopifnot(identical(limits[3:4], c(-1, 25)))
 grDevices::dev.off()

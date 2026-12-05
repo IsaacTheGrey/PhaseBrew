@@ -10,7 +10,8 @@ pseudobulk_counts(counts, cell_data, sample_col = "sample_id",
   matrices from the optional Matrix package are supported. Column names
   are unique cell identifiers.}
   \item{cell_data}{A data frame whose row names are the same set of cell
-  identifiers as the count column names, in any order.}
+  identifiers as the count column names, in any order. Each selected column
+  name must occur exactly once and identify a vector with one value per cell.}
   \item{sample_col}{Name of the column identifying a biological sample
   collected at one time. Use a separate sample identifier for each collection
   from a repeatedly measured donor.}
@@ -36,7 +37,11 @@ planning an analysis of repeated collections.
 for sparse inputs), and \code{samples}, a data frame with \code{sample_id},
 \code{time}, optional \code{cell_type}, and \code{n_cells}. The row names of
 \code{samples} match the column names of \code{counts}. Groups follow their
-first appearance among count columns.}
+first appearance among count columns. When grouping by cell type, the name
+joins the sample ID and the cell type with a vertical bar. Within each label,
+a percent sign becomes \code{\%25} and a vertical bar becomes \code{\%7C}.
+Names are stable across cell reordering and subsetting. The \code{sample_id}
+and \code{cell_type} fields retain their original labels.}
 \references{Amezquita et al. (2020). Orchestrating single-cell analysis
 with Bioconductor. Nature Methods, 17, 137--145.
 \doi{10.1038/s41592-019-0654-x}.}

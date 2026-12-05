@@ -39,7 +39,7 @@ Zero gives a Poisson count distribution.}
 analysis. A schedule's \code{dropout} column overrides this scalar for its
 rows. Loss is an independent Bernoulli event for each specimen.}
 \item{fdr}{Benjamini-Hochberg cutoff strictly between zero and one.}
-\item{seed}{Nonnegative integer seed. The caller's random state is restored.}
+\item{seed}{Nonnegative integer seed. The function restores \code{.Random.seed} and preserves subsequent draws with R's default normal generator. R's Box-Muller generator keeps a second normal deviate outside \code{.Random.seed}. Reseeding discards that cached draw and can change the next normal variate. See \code{\link[base]{Random}}.}
 \item{time_col}{Time column to read in schedule data frames.}
 }
 \details{

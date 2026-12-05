@@ -7,3 +7,31 @@ time <- c(0, 5, 7, 12, 18, 23)
 set.seed(100)
 fit <- suppressMessages(detect_rhythms(matrix(rnorm(60), 10, 6), time, permutations = 9))
 stopifnot(is.na(attr(fit, "permutation_resolution")$first_possible_rank))
+
+# At the first attainable BH crossing, exactly k genes can be at the floor.
+# Base R is the oracle for both inclusive equality and the adjacent cutoffs.
+at_floor <- function(n, k, b) {
+    p <- c(rep(1 / (b + 1), k), rep(1, n - k))
+    stats::p.adjust(p, "BH")[1L]
+}
+boundary <- permutation_resolution(9, 59, fdr = 0.03, target_rank = 5)
+stopifnot(boundary$first_possible_rank == 5, boundary$min_permutations == 59)
+for (n in c(1L, 9L, 17L)) {
+    for (k in unique(c(1L, ceiling(n / 2), n))) {
+        for (b in c(19L, 59L, 99L)) {
+            equal <- at_floor(n, k, b)
+            for (alpha in equal * c(1 - .Machine$double.eps, 1, 1 + .Machine$double.eps)) {
+                if (alpha >= 1) next
+                plan <- permutation_resolution(n, b, alpha, k)
+                possible <- vapply(seq_len(n), function(j) at_floor(n, j, b) <= alpha, logical(1))
+                stopifnot(identical(as.numeric(which(possible)[1L]), plan$first_possible_rank),
+                          at_floor(n, k, plan$min_permutations) <= alpha,
+                          at_floor(n, k, plan$min_permutations - 1) > alpha)
+            }
+        }
+    }
+}
+# The budget may exceed the integer range, or every finite R number.
+large <- permutation_resolution(1e8, 999, 0.01)
+stopifnot(large$min_permutations == 1e10 - 1,
+          is.infinite(permutation_resolution(1, 9, fdr = 1e-310)$min_permutations))
