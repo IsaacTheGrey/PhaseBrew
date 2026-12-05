@@ -74,6 +74,7 @@ The print and plot methods return \code{x} invisibly.
 In the plot, each point is one collection time, with symbol area proportional
 to the number of specimens collected there.
 }
+\seealso{\code{\link{check_repeated_phase}} for observed expression at repeated phases.}
 \examples{
 # Both periods and elapsed time are in hours.
 samples <- data.frame(time = c(0, 0, 4, 15, 27, 69, 188, 355, 530, 711, 965, 1400),

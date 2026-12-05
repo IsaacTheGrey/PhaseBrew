@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.4.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.5.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
 
@@ -68,6 +68,17 @@ plot(design)
 ```
 
 The coverage table reports the largest unsampled arc per cycle, the number of cycles spanned, and whether each sine/cosine pair adds two estimable coefficients after accounting for batch and the other periods. Near-alias warnings summarize overlap among the sampled waves. If daily and lunar phase track each other on the observed dates, their separate effects can have large uncertainty even with many replicates.
+
+If a later collection revisits an earlier phase, check how closely the observed expression agrees. Pass elapsed times so that, for example, hours 2 and 26 remain distinguishable. Use the same normalized expression and gene filter as in your rhythm analysis.
+
+```r
+agreement <- check_repeated_phase(norm$expression, meta$time, period = 24,
+                                  group = meta$genotype, threshold = 1,
+                                  min_replicates = 2)
+agreement$summary
+```
+
+Each summary row compares two collections one period apart within a genotype. For log2 expression, `fraction_at_threshold` is the fraction of eligible genes whose mean changed by at least one log2 unit when `threshold = 1`. The per-gene means, observation counts and signed changes are in `agreement$features`. With only one collection at each phase, both tables are empty.
 
 For raw bulk or cell-type pseudobulk counts, install limma and edgeR with Bioconductor. The count model uses TMM library normalization, voom precision weights and empirical Bayes variance moderation. Its gene-by-period table tests each period conditional on the other periods and covariates. It compares full and reduced models using the same gene-specific weights and, when supplied, within-donor correlation. BH adjustment covers the tested gene–period pairs in that call.
 

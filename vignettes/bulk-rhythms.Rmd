@@ -93,3 +93,16 @@ Before fitting, `detect_rhythms()` reports the p-value floor and the first rank 
 ```{r resolution}
 permutation_resolution(20000, permutations = 1999, fdr = 0.05, target_rank = 200)
 ```
+
+## Did expression return to its earlier level?
+
+The schedule includes specimens collected at hours 0 and 24. These are separate collections at the same modeled phase. A periodic fitted curve returns to its starting value by construction. The observed library means let us check how closely these two collections actually agree.
+
+```{r repeated-phase}
+agreement <- check_repeated_phase(expression, samples$time, period = period,
+                                  threshold = 1, min_replicates = 2)
+agreement$summary
+subset(agreement$features, gene == "early_peak")
+```
+
+Each difference is the mean at hour 24 minus the mean at hour 0 on the log2 scale. The simulation has two specimens at each collection, but we marked one of the hour-0 measurements for `early_peak` as missing. Its row shows both observed means and a missing difference. The summary denominator counts only genes with two measurements at each time. For a study with multiple conditions, pass `group` to make the comparisons within each condition.

@@ -53,4 +53,4 @@ p <- gene_profile(fit, "clock")
 plot(p, time_unit = "hours")
 head(p$samples)
 }
-\seealso{\code{\link{detect_rhythms}}, \code{\link{detect_rhythms_voom}}, \code{\link{check_design}}}
+\seealso{\code{\link{detect_rhythms}}, \code{\link{detect_rhythms_voom}}, \code{\link{check_design}}, \code{\link{check_repeated_phase}}}

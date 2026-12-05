@@ -1,3 +1,7 @@
+# PhaseWeave 0.5.0
+
+* `check_repeated_phase()` compares observed expression at collection times one period apart within each group. It reports per-gene changes, replicate counts, and the fraction of comparable genes whose absolute change reaches a specified threshold.
+
 # PhaseWeave 0.4.0
 
 * `normalize_counts()` gains `method = "TMM"` for composition-adjusted log-CPM using edgeR. The default still uses total library size. With either method, `return_details = TRUE` returns the expression matrix and a per-library table with normalization factors, effective library sizes, and the most abundant feature and its share of assigned counts.
