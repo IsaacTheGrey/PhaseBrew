@@ -3,15 +3,16 @@
 \title{Test fixed periods jointly in raw RNA-seq count data}
 \usage{
 detect_rhythms_voom(counts, time, periods = 24, covariates = NULL,
-                    donor = NULL, filter_low = TRUE)
+                    donor = NULL, filter_low = TRUE, allow_fractional = FALSE)
 }
 \arguments{
-\item{counts}{Nonempty matrix of nonnegative whole-number raw counts with genes in rows and biological specimens in columns. A numeric sparse Matrix is supported and converted to a dense matrix for voom. Supply full library count profiles. Each library must have positive depth. Unique gene names are retained, or sequential row IDs are generated.}
+\item{counts}{Nonempty matrix of finite nonnegative raw counts with genes in rows and biological specimens in columns. The default requires whole numbers. A numeric sparse Matrix is supported and converted to a dense matrix for voom. Supply full library count profiles. Each library must have positive depth. Unique gene names are retained, or sequential row IDs are generated.}
 \item{time}{Numeric elapsed collection time in count-column order. Missing specimens are omitted from all inputs. Observed specimens can share a timestamp, and collections may be irregular.}
 \item{periods}{One or more distinct prespecified positive cycle durations in the same units as time. All periods are fitted together. If time is in hours, a 29.53-day cycle has period 29.53 times 24.}
 \item{covariates}{Optional data frame or matrix of complete additive nuisance variables with rows in specimen order. Factor predictors model categorical groups. For factors with unused levels, the fit retains the independent contrasts supported by the observed groups.}
 \item{donor}{Optional vector of biological subject IDs in specimen order, for repeated measurements. With repeats, limma estimates a consensus within-subject correlation and uses it in voom weighting and generalized least squares. Multiple subjects, at least two repeat observations beyond the distinct subject count, and three residual degrees of freedom are required. Unique IDs are treated as independent observations.}
 \item{filter_low}{Logical. By default edgeR's \code{filterByExpr} uses the full design to filter low-count genes. FALSE includes all genes with positive total counts. Filtered genes remain in the output with missing statistics.}
+\item{allow_fractional}{Set to TRUE for fractional read assignments on the original count scale, such as featureCounts output with \code{--fraction}. The model uses the supplied fractions throughout filtering, TMM normalization and voom fitting. Supply counts before library-size normalization or log transformation.}
 }
 \description{
 Fit one sine and cosine per period, and test each coefficient pair conditional on the remaining periods and nuisance effects. TMM effective library sizes, observation-level voom weights and limma empirical Bayes variance moderation are used. This test produces a separate count-model result alongside the permutation-based \code{detect_rhythms} workflow.

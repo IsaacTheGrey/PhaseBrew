@@ -6,7 +6,7 @@ PhaseWeave tests whether gene expression varies with the phase of a prespecified
 
 ## Install and try it
 
-From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.3.5.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
+From a local checkout, run `R CMD build PhaseWeave` in the parent directory, then `R CMD INSTALL PhaseWeave_0.4.0.tar.gz`. The built archive includes the rendered vignettes. To install the default branch from GitHub, use `remotes::install_github("IsaacTheGrey/PhaseWeave", build_vignettes = TRUE)` with knitr, rmarkdown, and Pandoc available. Supply a branch or commit in `ref` to install a specific revision. For a code-only installation, run `R CMD INSTALL .` inside the package directory. Install the Bioconductor packages edgeR and limma before building to run the count-model and simulator examples. Base R handles dense matrices. Install Matrix to work with sparse single-cell counts.
 
 Open the tutorials from R with `vignette(package = "PhaseWeave")`, or open a topic directly.
 
@@ -32,14 +32,16 @@ result[, c("gene", "amplitude", "phase", "q_omnibus", "status")]
 
 ## From RNA-seq counts
 
-For bulk counts, give each biological specimen its own column. Start from the full expression matrix when estimating library sizes. Read-depth normalization with `normalize_counts()` returns log2(CPM + 0.5). A variance-stabilized or composition-normalized expression matrix can also be supplied directly. Use the interaction model below to test for a difference in rhythmic response between two groups.
+For bulk counts, give each biological specimen its own column. Use the full count matrix to estimate library sizes before filtering genes for the ensemble. By default, `normalize_counts()` computes log2(CPM + 0.5) from library totals. With edgeR installed, `method = "TMM"` adjusts effective library sizes for differences in composition.
 
 ```r
 # counts: genes x specimens. samples: one row per biological specimen.
 stopifnot(!anyDuplicated(samples$sample_id),
           all(colnames(counts) %in% samples$sample_id))
 meta <- samples[match(colnames(counts), samples$sample_id), , drop = FALSE]
-bulk <- detect_rhythms(normalize_counts(counts), meta$time, period = 24)
+norm <- normalize_counts(counts, method = "TMM", return_details = TRUE)
+head(norm$samples[, c("sample", "norm_factor", "top_gene", "top_fraction")])
+bulk <- detect_rhythms(norm$expression, meta$time, period = 24)
 
 # cell_counts: raw genes x cells. Cell barcodes are rownames(cell_metadata).
 pb <- pseudobulk_counts(cell_counts, cell_metadata, sample_col = "sample_id",
@@ -68,6 +70,8 @@ plot(design)
 The coverage table reports the largest unsampled arc per cycle, the number of cycles spanned, and whether each sine/cosine pair adds two estimable coefficients after accounting for batch and the other periods. Near-alias warnings summarize overlap among the sampled waves. If daily and lunar phase track each other on the observed dates, their separate effects can have large uncertainty even with many replicates.
 
 For raw bulk or cell-type pseudobulk counts, install limma and edgeR with Bioconductor. The count model uses TMM library normalization, voom precision weights and empirical Bayes variance moderation. Its gene-by-period table tests each period conditional on the other periods and covariates. It compares full and reduced models using the same gene-specific weights and, when supplied, within-donor correlation. BH adjustment covers the tested gene–period pairs in that call.
+
+If your quantifier apportions reads across features (for example, featureCounts with `--fraction`), pass the original fractional counts with `allow_fractional = TRUE` to `detect_rhythms_voom()`, `compare_rhythms()`, or `fit_rhythm_profiles(method = "voom")`. These functions estimate their own effective library sizes and precision weights. For log-CPM or other normalized expression supplied directly, use `detect_rhythms()`.
 
 ```r
 joint <- detect_rhythms_voom(counts, meta$time, periods = periods,

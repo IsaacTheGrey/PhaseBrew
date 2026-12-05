@@ -7,7 +7,7 @@
 \usage{
 fit_rhythm_profiles(expression, time, periods = 24,
                     method = c("harmonic", "voom"), covariates = NULL,
-                    donor = NULL, filter_low = TRUE)
+                    donor = NULL, filter_low = TRUE, allow_fractional = FALSE)
 
 gene_profile(fit, gene, period = fit$periods[1L])
 
@@ -22,6 +22,7 @@ gene_profile(fit, gene, period = fit$periods[1L])
 \item{covariates}{Optional data frame or matrix of nuisance covariates, one row per specimen in column order.}
 \item{donor}{Optional specimen-level donor ID for the voom consensus correlation model.}
 \item{filter_low}{Apply the expression filter in the voom model.}
+\item{allow_fractional}{For \code{method = "voom"}, set to TRUE to fit fractional read assignments on the original count scale. The default voom fit requires whole-number counts. For \code{method = "harmonic"}, leave this FALSE and supply normalized expression, which may contain fractional values.}
 \item{fit}{Result of \code{fit_rhythm_profiles}. Reuse the same object when viewing several genes.}
 \item{gene}{One input gene ID (character). A filtered count gene or a gene with insufficient observations for its harmonic fit raises an error.}
 \item{period}{One numeric member of \code{periods} for the phase-folded view.}

@@ -44,7 +44,7 @@ Each column is a collected specimen. Keep replicates at the same time as separat
 
 ## Test raw counts and inspect a gene
 
-The next two chunks use edgeR and limma, which can be installed with `BiocManager::install(c("edgeR", "limma"))`. Give the count model the full raw matrix so it can estimate library normalization factors and precision weights across genes.
+The next two chunks use edgeR and limma, which can be installed with `BiocManager::install(c("edgeR", "limma"))`. Give the count model the full raw matrix so it can estimate library normalization factors and precision weights across genes. For fractional read assignments from a quantifier such as featureCounts, use `allow_fractional = TRUE` in both the test and the voom profile fit to retain the assigned values.
 
 ```{r voom, eval=have_voom}
 result <- detect_rhythms_voom(counts, samples$time, periods = period)
@@ -64,6 +64,13 @@ profile$components
 Compare the two cycles in the elapsed-time panel before interpreting the folded peak. Replicates at the same time are spread horizontally for visibility. Their exact times and residuals are in `profile$samples`. If you fit batch effects or several periods during detection, pass those same predictors when fitting the profiles.
 
 ## Combine three tests on normalized expression
+
+When a few features account for very different shares of the libraries, total-count scaling can shift apparent expression for many other genes. The optional TMM method estimates a composition factor for each library. Inspect the most abundant feature and its fraction of each library's assigned counts. For a TMM-normalized ensemble, supply `norm$expression` to `detect_rhythms()`.
+
+```{r composition, eval=requireNamespace("edgeR", quietly=TRUE)}
+norm <- normalize_counts(counts, method = "TMM", return_details = TRUE)
+head(norm$samples[, c("sample", "norm_factor", "top_gene", "top_fraction")])
+```
 
 The ensemble accepts approximately constant-variance normalized expression. Here we use log-CPM on the simulated libraries and mark one gene measurement as missing. In the output, `n` counts the observed specimens for each gene.
 

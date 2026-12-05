@@ -7,13 +7,17 @@
 }
 
 .pw_voom_fit <- function(counts, design, n_harmonic, donor = NULL, filter_low = TRUE,
-                         keep_expression = FALSE) {
+                         keep_expression = FALSE, allow_fractional = FALSE) {
     if (!requireNamespace("limma", quietly = TRUE) ||
         !requireNamespace("edgeR", quietly = TRUE)) {
         stop("Install the Bioconductor packages limma and edgeR for count models.")
     }
     counts <- as.matrix(.pw_count_matrix(counts))
-    if (any(counts != floor(counts))) stop("Supply raw whole-number RNA-seq counts.")
+    if (!is.logical(allow_fractional) || length(allow_fractional) != 1L ||
+        !is.null(dim(allow_fractional)) || is.na(allow_fractional))
+        stop("allow_fractional must be TRUE or FALSE.")
+    if (!allow_fractional && any(counts != floor(counts)))
+        stop("Supply raw whole-number RNA-seq counts or set allow_fractional = TRUE for fractional read assignments.")
     if (any(colSums(counts) == 0)) stop("Every specimen must have a positive library size.")
     genes <- rownames(counts)
     if (is.null(genes)) genes <- as.character(seq_len(nrow(counts)))
@@ -95,13 +99,13 @@
 }
 
 detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
-                                donor = NULL, filter_low = TRUE) {
+                                donor = NULL, filter_low = TRUE, allow_fractional = FALSE) {
     if (!(is.matrix(counts) || inherits(counts, "Matrix")))
         stop("Supply a genes-by-specimens count matrix.")
     design <- .pw_clock_design(time, ncol(counts), periods, covariates)
     n_nuisance <- ncol(design) - 2L * length(periods)
     model <- .pw_voom_fit(counts, design, 2L * length(periods), donor, filter_low,
-                          keep_expression = TRUE)
+                          keep_expression = TRUE, allow_fractional = allow_fractional)
     tables <- lapply(seq_along(periods), function(i) {
         period <- unname(periods[i])
         ans <- data.frame(gene = model$genes, period = period, amplitude = NA_real_,

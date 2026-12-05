@@ -9,11 +9,11 @@ peak phase for each group and the changes between them.
 \usage{
 compare_rhythms(counts, time, group, period = 24, reference = NULL,
                 covariates = NULL, donor = NULL, filter_low = TRUE,
-                level = 0.95)
+                level = 0.95, allow_fractional = FALSE)
 }
 \arguments{
-\item{counts}{Matrix of nonnegative raw whole-number counts, with genes in
-rows and bulk specimens or cell-type pseudobulks in columns. Supply the full
+\item{counts}{Matrix of finite nonnegative raw counts, with genes in
+rows and bulk specimens or cell-type pseudobulks in columns. The default requires whole numbers. Supply the full
 matrix for library normalization and variance estimation.}
 \item{time}{Numeric vector of actual collection times in column order. Times
 may be irregular or replicated.}
@@ -31,6 +31,7 @@ specimens. Consensus correlation and weights are estimated as described for
 drop only genes with zero total counts.}
 \item{level}{Confidence level for approximate, within-gene simultaneous
 effect bounds, between zero and one.}
+\item{allow_fractional}{Set to TRUE for fractional read assignments on the original count scale, such as featureCounts output with \code{--fraction}. The interaction model uses the supplied fractions throughout filtering, TMM normalization and voom fitting. Supply counts before library-size normalization or log transformation.}
 }
 \details{
 The model allows a separate mean for each group and a group-specific cosine

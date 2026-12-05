@@ -1,3 +1,8 @@
+# PhaseWeave 0.4.0
+
+* `normalize_counts()` gains `method = "TMM"` for composition-adjusted log-CPM using edgeR. The default still uses total library size. With either method, `return_details = TRUE` returns the expression matrix and a per-library table with normalization factors, effective library sizes, and the most abundant feature and its share of assigned counts.
+* `detect_rhythms_voom()`, `compare_rhythms()`, and voom fits in `fit_rhythm_profiles()` accept raw fractional read assignments with `allow_fractional = TRUE`. The models use fractional values directly. Whole-number validation remains the default.
+
 # PhaseWeave 0.3.5
 
 * `detect_rhythms()` reports the omnibus p-value floor and earliest possible BH crossing at 0.05 before drawing permutations. If fewer genes yield a p-value than planned, it reports the tested family size after fitting.

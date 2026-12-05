@@ -107,14 +107,41 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     list(counts = totals[, keep, drop = FALSE], samples = samples[keep, , drop = FALSE])
 }
 
-normalize_counts <- function(counts, prior_count = 0.5) {
+normalize_counts <- function(counts, prior_count = 0.5,
+                             method = c("library_size", "TMM"), return_details = FALSE) {
     counts <- .pw_count_matrix(counts)
+    method <- match.arg(method)
+    if (!is.logical(return_details) || length(return_details) != 1L ||
+        !is.null(dim(return_details)) || is.na(return_details))
+        stop("return_details must be TRUE or FALSE.")
     if (!is.numeric(prior_count) || length(prior_count) != 1L ||
         !is.finite(prior_count) || prior_count <= 0) {
         stop("prior_count must be one finite positive number, in CPM units.")
     }
     sizes <- if (inherits(counts, "sparseMatrix")) Matrix::colSums(counts) else colSums(counts)
     if (any(!is.finite(sizes) | sizes <= 0)) stop("Every library must have a positive finite total.")
-    cpm <- sweep(as.matrix(counts), 2L, sizes, "/") * 1e6
-    log2(cpm + prior_count)
+    counts <- as.matrix(counts)
+    factors <- rep(1, ncol(counts))
+    if (method == "TMM") {
+        if (!requireNamespace("edgeR", quietly = TRUE))
+            stop("Install the Bioconductor package edgeR for TMM normalization.")
+        factors <- edgeR::normLibSizes(counts, lib.size = sizes, method = "TMM")
+    }
+    effective <- sizes * factors
+    if (any(!is.finite(effective) | effective <= 0))
+        stop("Normalization produced an invalid effective library size. Check library totals and shared expressed genes.")
+    cpm <- sweep(counts, 2L, effective, "/") * 1e6
+    expression <- log2(cpm + prior_count)
+    if (!return_details) return(expression)
+
+    top <- apply(counts, 2L, which.max)
+    sample <- colnames(counts)
+    genes <- rownames(counts)
+    if (is.null(sample)) sample <- as.character(seq_len(ncol(counts)))
+    if (is.null(genes)) genes <- as.character(seq_len(nrow(counts)))
+    samples <- data.frame(sample, library_size = sizes, norm_factor = factors,
+                          effective_library_size = effective, top_gene = genes[top],
+                          top_fraction = counts[cbind(top, seq_along(top))] / sizes,
+                          row.names = NULL, stringsAsFactors = FALSE)
+    list(expression = expression, samples = samples)
 }

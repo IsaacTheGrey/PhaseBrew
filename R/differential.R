@@ -12,7 +12,8 @@
 }
 
 compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
-                            covariates = NULL, donor = NULL, filter_low = TRUE, level = 0.95) {
+                            covariates = NULL, donor = NULL, filter_low = TRUE, level = 0.95,
+                            allow_fractional = FALSE) {
     n <- ncol(counts)
     if (length(n) != 1L || !is.numeric(time) || !is.null(dim(time)) ||
         length(time) != n || any(!is.finite(time))) {
@@ -42,7 +43,8 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
                     harmonic * !other, harmonic * other)
     index <- seq.int(ncol(design) - 3L, ncol(design))
     colnames(design)[index] <- c("ref_cos", "ref_sin", "comp_cos", "comp_sin")
-    model <- .pw_voom_fit(counts, design, 4L, donor, filter_low)
+    model <- .pw_voom_fit(counts, design, 4L, donor, filter_low,
+                          allow_fractional = allow_fractional)
     result <- data.frame(gene = model$genes, reference = reference, comparison = comparison,
                          period = period, stringsAsFactors = FALSE)
     fields <- c("F", "p_diff", "q_diff", "amplitude_ref", "amp_low_ref", "amp_high_ref",

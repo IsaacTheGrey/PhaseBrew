@@ -1,6 +1,6 @@
 Package: PhaseWeave
 Title: Detect Fixed-Period Expression Rhythms and Infer Sample Phase
-Version: 0.3.5
+Version: 0.4.0
 Authors@R: person("Federico", "Scaramuzza", role = c("aut", "cre"),
     email = "108881168+IsaacTheGrey@users.noreply.github.com")
 Description: Test a prespecified biological period in bulk expression and

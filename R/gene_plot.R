@@ -1,7 +1,7 @@
 fit_rhythm_profiles <- function(expression, time, periods = 24,
                                 method = c("harmonic", "voom"),
                                 covariates = NULL, donor = NULL,
-                                filter_low = TRUE) {
+                                filter_low = TRUE, allow_fractional = FALSE) {
     method <- match.arg(method)
     if (length(dim(expression)) != 2L || any(dim(expression) == 0L))
         stop("expression must be a nonempty genes-by-specimens matrix.")
@@ -13,13 +13,15 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     coefficients <- weights <- NULL
     if (method == "voom") {
         model <- .pw_voom_fit(expression, design, 2L * length(periods), donor, filter_low,
-                              keep_expression = TRUE)
+                              keep_expression = TRUE, allow_fractional = allow_fractional)
         if (is.null(model$fit)) stop("All genes were filtered by the voom model.")
         expression <- model$expression
         coefficients <- model$fit$coefficients
         weights <- model$weights
         genes <- model$genes
     } else {
+        if (!isFALSE(allow_fractional) || !is.null(dim(allow_fractional)))
+            stop("Use allow_fractional = FALSE for harmonic fits on normalized expression.")
         if (!is.null(donor)) stop("The donor correlation option requires method = 'voom'.")
         if (!is.matrix(expression) || !is.numeric(expression) || any(is.infinite(expression)))
             stop("Supply a numeric matrix of normalized expression with finite or missing values.")
