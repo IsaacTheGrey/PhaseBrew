@@ -1,4 +1,4 @@
-.pw_nuisance <- function(covariates, n, trim_factors = TRUE) {
+.pb_nuisance <- function(covariates, n, trim_factors = TRUE) {
     design <- matrix(1, n, 1L)
     if (!is.null(covariates)) {
         if (!(is.data.frame(covariates) || is.matrix(covariates)) || nrow(covariates) != n)
@@ -18,7 +18,7 @@
                 for (j in which(unused)) {
                     cols <- which(attr(design, "assign") == j)
                     block <- cbind(1, design[, cols, drop = FALSE])
-                    decomposition <- qr(.pw_scale_nuisance(block))
+                    decomposition <- qr(.pb_scale_nuisance(block))
                     kept <- decomposition$pivot[seq_len(decomposition$rank)]
                     keep[cols] <- (seq_along(cols) + 1L) %in% kept
                 }
@@ -32,7 +32,7 @@
 
 # An affine transformation of a nuisance column preserves its span with the
 # intercept. Bound each column before QR so its origin or units cannot hide it.
-.pw_scale_nuisance <- function(design, observed = seq_len(nrow(design))) {
+.pb_scale_nuisance <- function(design, observed = seq_len(nrow(design))) {
     for (j in seq_len(ncol(design))[-1L]) {
         x <- design[, j]
         limits <- range(x[observed])
@@ -50,7 +50,7 @@
 }
 
 # Successive splits avoid collisions from concatenated categorical labels or rounded times.
-.pw_strata <- function(design, blocks) {
+.pb_strata <- function(design, blocks) {
     groups <- list(seq_len(nrow(design)))
     fields <- as.list(as.data.frame(design))
     if (!is.null(blocks)) fields <- c(fields, list(blocks))
@@ -62,20 +62,20 @@
     groups
 }
 
-.pw_logbf <- function(r2, d, k, g) {
+.pb_logbf <- function(r2, d, k, g) {
     -0.5 * k * log1p(g) - 0.5 * d * log1p(-g / (1 + g) * pmin(r2, 1))
 }
 
-.pw_mixbf <- function(r2, r2_full, d, k, g) {
-    first <- .pw_logbf(r2, d, 2L, g)
+.pb_mixbf <- function(r2, r2_full, d, k, g) {
+    first <- .pb_logbf(r2, d, 2L, g)
     if (k == 2L) return(first)
-    second <- .pw_logbf(r2_full, d, k, g)
+    second <- .pb_logbf(r2_full, d, k, g)
     hi <- pmax(first, second)
     hi + log1p(exp(-abs(first - second))) - log(2)
 }
 
 # Compute all permutation scores for one small batch of genes in a matrix multiply.
-.pw_scores <- function(basis, response) {
+.pb_scores <- function(basis, response) {
     crossprod(response, basis)^2
 }
 
@@ -83,14 +83,14 @@
 # cutoff at that scale prevents round-off in a vanishing column from being
 # counted as another independent sine or cosine. The largest possible column
 # norm is sqrt(n), and the underlying lm.fit/limma QR tolerance is 1e-7.
-.pw_clock_cutoff <- function(n) sqrt(n) * 1e-7
+.pb_clock_cutoff <- function(n) sqrt(n) * 1e-7
 
-.pw_clock_rank <- function(harmonic, nuisance_qr) {
+.pb_clock_rank <- function(harmonic, nuisance_qr) {
     residual <- qr.resid(nuisance_qr, harmonic)
-    sum(svd(residual, nu = 0L, nv = 0L)$d > .pw_clock_cutoff(nrow(harmonic)))
+    sum(svd(residual, nu = 0L, nv = 0L)$d > .pb_clock_cutoff(nrow(harmonic)))
 }
 
-.pw_phase_fraction <- function(time, period) {
+.pb_phase_fraction <- function(time, period) {
     fraction <- (time %% period) / period
     if (!length(time)) return(fraction)
     # A time constructed as period * elapsed_cycles carries rounding error
@@ -111,7 +111,7 @@
     fraction[representatives[match(slots, slots[representatives])]]
 }
 
-.pw_permutation_pvalues <- function(harmonic, ranked, bayes) {
+.pb_permutation_pvalues <- function(harmonic, ranked, bayes) {
     harmonic <- round(harmonic, 12L)
     ranked <- round(ranked, 12L)
     bayes <- round(bayes, 12L)
@@ -129,7 +129,7 @@
     c(rank_count / n, omnibus)
 }
 
-.pw_permutation_tests <- function(y, ranked, basis, groups, b, d) {
+.pb_permutation_tests <- function(y, ranked, basis, groups, b, d) {
     n <- nrow(y)
     k <- ncol(basis)
     # Within-stratum permutations commute with the nuisance projection. We can
@@ -147,43 +147,43 @@
     chunk_size <- max(1L, min(128L, floor(500000 / ncol(shuffled))))
     for (start in seq.int(1L, ncol(y), by = chunk_size)) {
         cols <- seq.int(start, min(ncol(y), start + chunk_size - 1L))
-        components <- .pw_scores(shuffled, y[, cols, drop = FALSE])
+        components <- .pb_scores(shuffled, y[, cols, drop = FALSE])
         harm <- components[, first, drop = FALSE] + components[, first + 1L, drop = FALSE]
         full <- harm
         if (k == 4L) full <- full + components[, first + 2L, drop = FALSE] +
             components[, first + 3L, drop = FALSE]
-        bayes <- .pw_mixbf(harm, full, d, k, n)
-        components <- .pw_scores(shuffled, ranked[, cols, drop = FALSE])
+        bayes <- .pb_mixbf(harm, full, d, k, n)
+        components <- .pb_scores(shuffled, ranked[, cols, drop = FALSE])
         rank_score <- components[, first, drop = FALSE]
         for (j in seq_len(k - 1L)) rank_score <- rank_score + components[, first + j, drop = FALSE]
         for (i in seq_along(cols)) {
-            result[cols[i], ] <- .pw_permutation_pvalues(harm[i, ], rank_score[i, ], bayes[i, ])
+            result[cols[i], ] <- .pb_permutation_pvalues(harm[i, ], rank_score[i, ], bayes[i, ])
         }
     }
     result
 }
 
 # Fit genes sharing a missingness pattern against exactly the same design.
-.pw_fit_group <- function(values, time, period, design, blocks, permutations, result) {
+.pb_fit_group <- function(values, time, period, design, blocks, permutations, result) {
     n <- length(time)
     result$n <- n
     result$status <- "insufficient_design"
     if (n < 4L) return(result)
-    fraction <- .pw_phase_fraction(time, period)
+    fraction <- .pb_phase_fraction(time, period)
     angle <- 2 * pi * fraction
     harmonic <- cbind(cos(angle), sin(angle))
     nuisance_rows <- design
-    design <- .pw_scale_nuisance(design)
+    design <- .pb_scale_nuisance(design)
     null <- qr(design)
     design <- design[, null$pivot[seq_len(null$rank)], drop = FALSE]
     null <- qr(design)
     d <- n - null$rank
     fit <- qr(cbind(design, harmonic))
-    if (d <= 2L || fit$rank != null$rank + 2L || .pw_clock_rank(harmonic, null) < 2L)
+    if (d <= 2L || fit$rank != null$rank + 2L || .pb_clock_rank(harmonic, null) < 2L)
         return(result)
     both <- cbind(harmonic, cos(2 * angle), sin(2 * angle))
     extended <- qr(cbind(design, both))
-    k <- if (d > 4L && extended$rank == null$rank + 4L && .pw_clock_rank(both, null) == 4L)
+    k <- if (d > 4L && extended$rank == null$rank + 4L && .pb_clock_rank(both, null) == 4L)
         4L else 2L
     basis <- qr.Q(if (k == 4L) extended else fit)[, null$rank + seq_len(k), drop = FALSE]
     y <- t(values)
@@ -213,9 +213,9 @@
     rss_full <- colSums(qr.resid(fit, y)^2)
     f <- ((d - 2) / 2) * (ss[keep] * r2) / rss_full
     result$p_harmonic[keep] <- stats::pf(f, 2, d - 2, lower.tail = FALSE)
-    result$log_bf[keep] <- .pw_mixbf(r2, colSums(scores), d, k, n)
+    result$log_bf[keep] <- .pb_mixbf(r2, colSums(scores), d, k, n)
     if (!permutations) return(result)
-    groups <- .pw_strata(nuisance_rows, blocks)
+    groups <- .pb_strata(nuisance_rows, blocks)
     groups <- groups[vapply(groups, function(i) any(fraction[i] != fraction[i[1L]]), logical(1))]
     if (!length(groups)) {
         result$status[keep] <- "no_exchangeable_times"
@@ -233,14 +233,14 @@
     degenerate <- norm <= n * .Machine$double.eps * sqrt(colSums(ranks^2))
     rank_resid[, degenerate] <- 0
     norm[degenerate] <- 1
-    perm <- .pw_permutation_tests(residual_unit, sweep(rank_resid, 2L, norm, "/"),
+    perm <- .pb_permutation_tests(residual_unit, sweep(rank_resid, 2L, norm, "/"),
                                   basis, groups, permutations, d)
     result$p_rank[keep] <- perm[, 1L]
     result$p_omnibus[keep] <- perm[, 2L]
     result
 }
 
-.pw_bh_crossing <- function(resolution) {
+.pb_bh_crossing <- function(resolution) {
     rank <- resolution$first_possible_rank
     if (is.na(rank)) "no rank can cross" else paste("the earliest possible crossing is rank", rank)
 }
@@ -263,13 +263,13 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
         abs(seed) > .Machine$integer.max || seed != floor(seed))) stop("seed must be an integer or NULL")
     # Keep every original contrast for exchangeability, including when a
     # gene-specific fit drops a numerically redundant column.
-    design <- .pw_nuisance(covariates, ncol(expr), trim_factors = FALSE)
+    design <- .pb_nuisance(covariates, ncol(expr), trim_factors = FALSE)
     if (permutations > 0) {
         plan <- permutation_resolution(nrow(expr), permutations)
         denominator <- format(as.double(permutations) + 1, scientific = FALSE)
         message("The omnibus permutation plan for BH 0.05 has a p-value floor of 1/", denominator,
                 " (", format(plan$p_floor, digits = 4), "). If every input gene is tested (n = ",
-                nrow(expr), "), ", .pw_bh_crossing(plan), ".")
+                nrow(expr), "), ", .pb_bh_crossing(plan), ".")
     }
     if (permutations > 0 && !is.null(seed)) {
         saved_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
@@ -288,7 +288,7 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
         split(seq_len(nrow(expr)), apply(available, 1L, function(x) paste(which(x), collapse = ",")))
     for (ii in patterns) {
         ok <- available[ii[1L], ]
-        result[ii, ] <- .pw_fit_group(expr[ii, ok, drop = FALSE], time[ok], period,
+        result[ii, ] <- .pb_fit_group(expr[ii, ok, drop = FALSE], time[ok], period,
                                       design[ok, , drop = FALSE], blocks[ok], permutations,
                                       result[ii, , drop = FALSE])
     }
@@ -303,7 +303,7 @@ detect_rhythms <- function(expr, time, period = 24, covariates = NULL, blocks = 
         if (n_tests < nrow(expr)) {
             message(n_tests, " of ", nrow(expr),
                     " input genes yielded an omnibus p-value. At BH 0.05 in the tested family, ",
-                    .pw_bh_crossing(resolution), ".")
+                    .pb_bh_crossing(resolution), ".")
         }
     } else if (permutations > 0) {
         message("No input gene yielded an omnibus p-value.")

@@ -8,25 +8,25 @@ Each value is an unweighted mean over six simulated datasets. Sensitivity is the
 
 | Method | Bulk sensitivity | Bulk FDP | Bulk average precision | Pseudobulk sensitivity | Pseudobulk FDP | Pseudobulk average precision |
 |---|---:|---:|---:|---:|---:|---:|
-| PhaseWeave omnibus | 85.1% | 3.0% | 0.973 | 83.0% | 4.8% | 0.965 |
-| PhaseWeave harmonic | 86.8% | 5.3% | 0.976 | 83.3% | 4.7% | 0.969 |
-| PhaseWeave rank | 83.7% | 2.1% | 0.964 | 80.9% | 3.6% | 0.954 |
-| PhaseWeave log Bayes factor | — | — | 0.975 | — | — | 0.968 |
+| Omnibus permutation test | 85.1% | 3.0% | 0.973 | 83.0% | 4.8% | 0.965 |
+| Harmonic F test | 86.8% | 5.3% | 0.976 | 83.3% | 4.7% | 0.969 |
+| Rank permutation test | 83.7% | 2.1% | 0.964 | 80.9% | 3.6% | 0.954 |
+| Log Bayes factor | — | — | 0.975 | — | — | 0.968 |
 | limma-voom | 88.5% | 3.8% | 0.983 | 92.4% | 3.2% | 0.985 |
 | MetaCycle LS | 26.0% | 0.0% | 0.976 | 23.6% | 0.0% | 0.969 |
 
 The ensemble's nominal 0.05 test called 4.6% of bulk null genes and 5.5% of pseudobulk null genes before BH adjustment. Per-run pseudobulk FDP ranged from 2.3% to 12.2%. Six datasets give a preliminary picture of variability. The values do not establish an FDR guarantee.
 
-MetaCycle LS ranked genes well and returned conservative p-values in this fixed-period setting. MetaCycle 1.2.1 uses its peak-search false-alarm calculation even when the lower and upper period bounds coincide. The benchmark uses its reported p-values without recalibration. limma-voom uses the raw counts with TMM normalization, precision weights and empirical Bayes variance moderation. PhaseWeave and MetaCycle LS receive the same log-CPM matrix. Each pipeline receives the same genes, samples, collection times and prespecified period. [MetaCycle](https://doi.org/10.1093/bioinformatics/btw405) · [voom](https://doi.org/10.1186/gb-2014-15-2-r29)
+MetaCycle LS ranked genes well and returned conservative p-values in this fixed-period setting. MetaCycle 1.2.1 uses its peak-search false-alarm calculation even when the lower and upper period bounds coincide. The benchmark uses its reported p-values without recalibration. limma-voom uses the raw counts with TMM normalization, precision weights and empirical Bayes variance moderation. The ensemble and MetaCycle LS receive the same log-CPM matrix. Each pipeline receives the same genes, samples, collection times and prespecified period. [MetaCycle](https://doi.org/10.1093/bioinformatics/btw405) · [voom](https://doi.org/10.1186/gb-2014-15-2-r29)
 
 ## Held-out specimen phase
 
-| Period | Independent test specimens | PhaseWeave median absolute circular error | Nearest timed training specimen |
+| Period | Independent test specimens | Calibrated predictor median absolute circular error | Nearest timed training specimen |
 |---|---:|---:|---:|
 | 24 hours | 72 | 0.76 hours | 1.38 hours |
 | 29.5306 days | 72 | 1.02 days | 1.58 days |
 
-For each dataset, the 36 timed bulk specimens supplied training expression for 24 known sinusoidal markers. A further 24 specimens were drawn independently at phases stratified across the full cycle. Each specimen used its own total-count normalization. PhaseWeave received the markers' true peak phases and learned their levels and amplitudes exclusively from the training specimens. The baseline assigned the collection phase of the closest training specimen, using Euclidean distances on the same markers after training-only gene standardization. The reported error is the shortest distance around the cycle. The two periods use the same generator scaled to different time units. Practical phase accuracy also depends on how well the marker panel and reference cohort transfer.
+For each dataset, the 36 timed bulk specimens supplied training expression for 24 known sinusoidal markers. A further 24 specimens were drawn independently at phases stratified across the full cycle. Each specimen used its own total-count normalization. The calibrated predictor received the markers' true peak phases and learned their levels and amplitudes exclusively from the training specimens. The baseline assigned the collection phase of the closest training specimen, using Euclidean distances on the same markers after training-only gene standardization. The reported error is the shortest distance around the cycle. The two periods use the same generator scaled to different time units. Practical phase accuracy also depends on how well the marker panel and reference cohort transfer.
 
 ## Simulation design
 
@@ -43,4 +43,4 @@ From the package source directory, run the following command with R, Matrix, edg
 Rscript --vanilla inst/benchmarks/run.R benchmark-output
 ```
 
-The output directory contains the sampling schedule, per-run detection metrics, circular errors for individual test specimens and dependency versions. The recorded run is under [results](results). The script regenerates all count matrices from the seeds.
+The output directory contains the sampling schedule, per-run detection metrics, circular errors for individual test specimens and dependency versions. The [recorded results](results) were committed with package version 0.1.0. The script regenerates all count matrices from the seeds.

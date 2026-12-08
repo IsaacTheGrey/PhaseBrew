@@ -1,4 +1,4 @@
-.pw_sim_parameter <- function(x, name, lengths, lower = 0, upper = Inf,
+.pb_sim_parameter <- function(x, name, lengths, lower = 0, upper = Inf,
                               positive = FALSE, integer = FALSE) {
     if (!is.numeric(x) || !is.null(dim(x)) || !length(x) %in% lengths ||
         any(!is.finite(x)) || any(x < lower | x > upper) ||
@@ -7,7 +7,7 @@
     }
 }
 
-.pw_sim_schedule <- function(x, time_col, dropout) {
+.pb_sim_schedule <- function(x, time_col, dropout) {
     if (is.data.frame(x)) {
         if (!time_col %in% names(x)) stop("Missing schedule column: ", time_col)
         if ("dropout" %in% names(x)) dropout <- x[["dropout"]]
@@ -15,7 +15,7 @@
     }
     if (!is.numeric(x) || !is.null(dim(x)) || !length(x) || any(!is.finite(x)))
         stop("Each schedule needs one finite numeric collection time per planned specimen.")
-    .pw_sim_parameter(dropout, "dropout", c(1L, length(x)), upper = 1)
+    .pb_sim_parameter(dropout, "dropout", c(1L, length(x)), upper = 1)
     # Assign the shared random draws to the same (time, loss probability)
     # pairs even if equivalent plans were imported in different row orders.
     loss <- rep_len(dropout, length(x))
@@ -25,7 +25,7 @@
 
 # Generate one profile per specimen. The identities, phases and amplitudes
 # of rhythmic genes are fixed across all schedules for the current iteration.
-.pw_sim_counts <- function(time, periods, truth, peaks, amplitude, mean_count, dispersion) {
+.pb_sim_counts <- function(time, periods, truth, peaks, amplitude, mean_count, dispersion) {
     signal <- matrix(0, nrow(truth), length(time))
     for (i in seq_along(periods)) {
         if (!any(truth[, i])) next
@@ -42,7 +42,7 @@
            nrow(truth), dimnames = list(rownames(truth), NULL))
 }
 
-.pw_sim_metrics <- function(truth, wrong, called, error, tested) {
+.pb_sim_metrics <- function(truth, wrong, called, error, tested) {
     positives <- sum(truth)
     tp <- sum(called & truth)
     fp <- sum(called & !truth)
@@ -56,7 +56,7 @@
                phase_error_fraction = if (length(e)) mean(e) else NA_real_)
 }
 
-.pw_sim_trial <- function(plan, periods, truth, peaks, amplitude, mean_count,
+.pb_sim_trial <- function(plan, periods, truth, peaks, amplitude, mean_count,
                           dispersion, fdr, noise_seed) {
     set.seed(noise_seed)
     time <- plan$time[stats::runif(nrow(plan)) >= plan$dropout]
@@ -74,7 +74,7 @@
         if (any(design$coverage$joint_rank_gain < 2L)) status <- "unidentifiable"
     }
     if (status == "ok") {
-        counts <- .pw_sim_counts(time, periods, truth, peaks, amplitude, mean_count, dispersion)
+        counts <- .pb_sim_counts(time, periods, truth, peaks, amplitude, mean_count, dispersion)
         fit <- tryCatch(detect_rhythms_voom(counts, time, periods, filter_low = FALSE),
                         error = identity)
         if (inherits(fit, "error")) {
@@ -93,9 +93,9 @@
         }
     }
     wrong <- !truth & (rowSums(truth) > 0L)
-    all <- .pw_sim_metrics(truth, wrong, called, error, tested)
+    all <- .pb_sim_metrics(truth, wrong, called, error, tested)
     specific <- lapply(seq_len(k), function(i) {
-        row <- .pw_sim_metrics(truth[, i], wrong[, i], called[, i], error[, i],
+        row <- .pb_sim_metrics(truth[, i], wrong[, i], called[, i], error[, i],
                                tested[, i])
         row$phase_error <- row$phase_error_fraction * periods[i]
         row
@@ -104,7 +104,7 @@
          specific = do.call(rbind, specific))
 }
 
-.pw_sim_summary <- function(runs) {
+.pb_sim_summary <- function(runs) {
     row <- data.frame(schedule = runs$schedule[1L], n_planned = runs$n_planned[1L],
                       n_sim = nrow(runs), n_fit = sum(runs$status == "ok"),
                       fit_rate = mean(runs$status == "ok"),
@@ -132,14 +132,14 @@ simulate_design <- function(schedules, periods = 24, n_sim = 50L, n_genes = 300L
                             time_col = "time") {
     if (!is.list(schedules) || is.data.frame(schedules) || !length(schedules))
         stop("schedules must be a named list of collection schedules.")
-    ids <- .pw_ids(names(schedules), "Schedule names", unique_required = TRUE)
+    ids <- .pb_ids(names(schedules), "Schedule names", unique_required = TRUE)
     if (!is.character(time_col) || length(time_col) != 1L || is.na(time_col) || !nzchar(time_col))
         stop("time_col must be one nonempty column name.")
     scalar_max <- .Machine$integer.max
-    .pw_sim_parameter(n_genes, "n_genes", 1L, 2, scalar_max, integer = TRUE)
-    .pw_sim_parameter(n_sim, "n_sim", 1L, 1, scalar_max, integer = TRUE)
-    .pw_sim_parameter(seed, "seed", 1L, 0, scalar_max, integer = TRUE)
-    .pw_sim_parameter(fdr, "fdr", 1L, upper = 1, positive = TRUE)
+    .pb_sim_parameter(n_genes, "n_genes", 1L, 2, scalar_max, integer = TRUE)
+    .pb_sim_parameter(n_sim, "n_sim", 1L, 1, scalar_max, integer = TRUE)
+    .pb_sim_parameter(seed, "seed", 1L, 0, scalar_max, integer = TRUE)
+    .pb_sim_parameter(fdr, "fdr", 1L, upper = 1, positive = TRUE)
     if (fdr >= 1) stop("fdr must be strictly below 1.")
     if (!length(periods) || !is.numeric(periods) || !is.null(dim(periods)) ||
         any(!is.finite(periods) | periods <= 0) || anyDuplicated(periods))
@@ -147,13 +147,13 @@ simulate_design <- function(schedules, periods = 24, n_sim = 50L, n_genes = 300L
     k <- length(periods)
     labels <- names(periods)
     if (is.null(labels)) labels <- as.character(periods)
-    .pw_ids(labels, "Period labels", unique_required = TRUE)
-    .pw_sim_parameter(rhythmic_fraction, "rhythmic_fraction", c(1L, k), upper = 1)
-    .pw_sim_parameter(amplitude, "amplitude", c(1L, k), positive = TRUE)
-    .pw_sim_parameter(mean_count, "mean_count", c(1L, n_genes), positive = TRUE)
-    .pw_sim_parameter(dispersion, "dispersion", c(1L, n_genes))
-    .pw_sim_parameter(dropout, "dropout", 1L, upper = 1)
-    plans <- lapply(schedules, .pw_sim_schedule, time_col = time_col, dropout = dropout)
+    .pb_ids(labels, "Period labels", unique_required = TRUE)
+    .pb_sim_parameter(rhythmic_fraction, "rhythmic_fraction", c(1L, k), upper = 1)
+    .pb_sim_parameter(amplitude, "amplitude", c(1L, k), positive = TRUE)
+    .pb_sim_parameter(mean_count, "mean_count", c(1L, n_genes), positive = TRUE)
+    .pb_sim_parameter(dispersion, "dispersion", c(1L, n_genes))
+    .pb_sim_parameter(dropout, "dropout", 1L, upper = 1)
+    plans <- lapply(schedules, .pb_sim_schedule, time_col = time_col, dropout = dropout)
     if (!requireNamespace("limma", quietly = TRUE) || !requireNamespace("edgeR", quietly = TRUE))
         stop("Install limma and edgeR to simulate and fit count time courses.")
     amplitude <- rep_len(amplitude, k)
@@ -173,7 +173,7 @@ simulate_design <- function(schedules, periods = 24, n_sim = 50L, n_genes = 300L
         peaks <- matrix(stats::runif(n_genes * as.double(k)), n_genes, k)
         for (id in ids) {
             index <- index + 1L
-            z <- .pw_sim_trial(plans[[id]], periods, truth, peaks, amplitude, mean_count,
+            z <- .pb_sim_trial(plans[[id]], periods, truth, peaks, amplitude, mean_count,
                                dispersion, fdr, seeds[2L, b])
             key <- data.frame(schedule = id, iteration = b, n_planned = nrow(plans[[id]]),
                               n_observed = z$n_observed, status = z$status, reason = z$reason)
@@ -187,13 +187,13 @@ simulate_design <- function(schedules, periods = 24, n_sim = 50L, n_genes = 300L
     schedule_groups <- factor(runs$schedule, levels = ids)
     period_groups <- (match(period_runs$schedule, ids) - 1L) * as.double(k) +
         match(period_runs$period, periods)
-    summary <- do.call(rbind, lapply(split(runs, schedule_groups), .pw_sim_summary))
-    by_period <- do.call(rbind, lapply(split(period_runs, period_groups), .pw_sim_summary))
+    summary <- do.call(rbind, lapply(split(runs, schedule_groups), .pb_sim_summary))
+    by_period <- do.call(rbind, lapply(split(period_runs, period_groups), .pb_sim_summary))
     rownames(summary) <- rownames(by_period) <- rownames(period_runs) <- NULL
     settings <- list(periods = periods, n_sim = n_sim, n_genes = n_genes, fdr = fdr,
                      seed = seed, rhythmic_fraction = rhythmic_fraction, amplitude = amplitude,
                      mean_count = mean_count, dispersion = dispersion, schedules = plans)
     structure(list(summary = summary, by_period = by_period, runs = runs,
                    period_runs = period_runs, settings = settings),
-              class = c("phasebrew_simulation", "phaseweave_simulation"))
+              class = "phasebrew_simulation")
 }

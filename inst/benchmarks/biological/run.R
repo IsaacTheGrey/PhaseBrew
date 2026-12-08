@@ -31,9 +31,9 @@ train_panel <- function(counts, hours) {
 predict_blind <- function(model, unlabeled_counts) {
     # Each specimen uses only its own library total for normalization.
     target <- normalize_counts(unlabeled_counts)[names(model$peaks), , drop = FALSE]
-    pw <- infer_phase(target, model$peaks, reference_expression = model$expr,
-                      reference_time = model$hours)
-    stopifnot(identical(pw$sample, colnames(target)), all(pw$status == "ok"))
+    prediction <- infer_phase(target, model$peaks, reference_expression = model$expr,
+                              reference_time = model$hours)
+    stopifnot(identical(prediction$sample, colnames(target)), all(prediction$status == "ok"))
     # Nearest timed training specimen after gene-wise standardization learned
     # on training specimens alone. Both predictors receive the identical panel.
     scale <- apply(model$expr, 1, stats::sd)
@@ -41,7 +41,7 @@ predict_blind <- function(model, unlabeled_counts) {
         distance <- colSums(((model$expr - target[, j]) / scale)^2)
         model$hours[which.min(distance)]
     }, numeric(1))
-    data.frame(id = pw$sample, PhaseBrew = pw$phase, nearest = nearest)
+    data.frame(id = prediction$sample, calibrated = prediction$phase, nearest = nearest)
 }
 
 # Every input for model selection and prediction is explicit. The scoring key
@@ -56,7 +56,7 @@ evaluate <- function(counts, metadata, train, test, experiment, seed) {
     pred <- predict_blind(model, blind)
     panel <- data.frame(experiment, model$panel, row.names = NULL)
     key <- metadata[shuffled, ]
-    errors <- do.call(rbind, lapply(c("PhaseBrew", "nearest"), function(method) {
+    errors <- do.call(rbind, lapply(c("calibrated", "nearest"), function(method) {
         estimate <- pred[[method]]
         error <- abs((estimate - key$hour + 12) %% 24 - 12)
         data.frame(experiment, cohort = key$cohort, sample = key$sample,

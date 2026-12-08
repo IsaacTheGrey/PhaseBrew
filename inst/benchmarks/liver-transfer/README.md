@@ -24,7 +24,7 @@ The per-time table gives three observations per diet, method and collection time
 
 The within-study fits use the full 37,310-feature RNA matrix and select a fresh 24-marker panel exclusively on the training samples. Each RNA library has its own normalization factor. The table gives median errors in hours for each target diet, with 18 distinct samples per analysis. In the replicate holdout, each fold omits the same replicate index at all six collection times. The time holdout instead omits every sample at one time. The diet-transfer fit trains on all 18 samples of the other diet.
 
-| Holdout in GSE108688 | PhaseWeave, chow / high fat | Same-panel nearest, chow / high fat |
+| Holdout in GSE108688 | Calibrated predictor, chow / high fat | Same-panel nearest, chow / high fat |
 |---|---:|---:|
 | One replicate index, training times available | 1.27 / 0.67 h | 0.00 / 0.00 h |
 | One collection time, training times four hours away | 1.57 / 0.52 h | 4.00 / 4.00 h |
@@ -34,7 +34,7 @@ Each method scores a given sample once per analysis. The rows reuse samples and 
 
 ## Reproduce
 
-Install the compareRhythms data package and run from the PhaseBrew checkout. The recorded run used compareRhythms 1.5.1. Targets are passed to both predictors under anonymous column names, then joined back to their collection-time labels for scoring. [Data package revision](https://github.com/bharathananth/compareRhythms/tree/de420466294d6869d4c291447ddf96ef6fc4e5d3) · [Recorded versions and feature counts](results/versions.txt)
+Install the compareRhythms data package and run from the PhaseBrew checkout. The recorded run used analysis package version 0.3.5 and compareRhythms 1.5.1. Targets are passed to both predictors under anonymous column names, then joined back to their collection-time labels for scoring. [Data package revision](https://github.com/bharathananth/compareRhythms/tree/de420466294d6869d4c291447ddf96ef6fc4e5d3) · [Recorded versions and feature counts](results/versions.txt)
 
 ```sh
 Rscript --vanilla inst/benchmarks/liver-transfer/run.R liver-transfer-output

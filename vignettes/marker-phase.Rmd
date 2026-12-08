@@ -68,7 +68,7 @@ stopifnot(original$status == "ok", shifted$status == "ok",
 original[, c("sample", "phase", "n_genes", "status")]
 ```
 
-Different assay biases for individual genes can still alter their relative expression. Check collection-time error on an independent experiment when transferring between platforms. For cell-type pseudobulks, use biological specimens as columns and validate the cell type of interest.
+Different assay biases for individual genes can still alter their relative expression. Check collection-time error on an independent experiment when transferring between platforms. For individual-cell scoring, the `single-cell-pseudobulk` vignette demonstrates a raw marker-detection filter and held-out evaluation by animal.
 
 ## Attach a circular prediction interval
 

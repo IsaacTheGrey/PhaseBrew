@@ -111,3 +111,24 @@ stopifnot(identical(old_arcs, infer_phase_interval(target, peaks, cal, cal_time,
 overlap <- target
 colnames(overlap)[1L] <- colnames(cal)[3L]
 stopifnot(invalid(interval(overlap, cal)))
+
+if (requireNamespace("Matrix", quietly = TRUE)) {
+    # Sparse assays preserve true zeros, explicit NA and barcode order.
+    # One nonzero marker can give a computable phase without a detection gate.
+    sparse <- function(x) Matrix::Matrix(x, sparse = TRUE)
+    cells <- cbind(one_detected = c(1, rep(0, 7)), absent = rep(0, 8),
+                   observed = target[, 1L], incomplete = target[, 2L])
+    rownames(cells) <- markers
+    cells["b", "incomplete"] <- NA_real_
+    sparse_fit <- predict_within(sparse(cells), ref = sparse(reference))
+    stopifnot(identical(sparse_fit, predict_within(cells)),
+              identical(sparse_fit$status[1:2], c("ok", "no_phase_signal")),
+              identical(sparse_fit$n_genes, c(8L, 8L, 8L, 7L)),
+              identical(interval(sparse(cells), sparse(cal)), interval(cells, cal)),
+              identical(infer_phase(sparse(cells), peaks, period, sparse(reference),
+                                    reference_time),
+                        infer_phase(cells, peaks, period, reference, reference_time)))
+    broken <- sparse(cells)
+    broken[1L, 1L] <- Inf
+    stopifnot(invalid(predict_within(broken)))
+}

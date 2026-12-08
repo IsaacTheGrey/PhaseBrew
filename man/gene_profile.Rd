@@ -43,7 +43,7 @@ The elapsed curve spans the supplied collection schedule, including gaps, on a g
 \value{\code{fit_rhythm_profiles} returns a reusable fit. \code{gene_profile} returns an object with five data frames.
 \code{samples} contains \code{sample_id}, \code{time}, \code{phase}, \code{observed}, \code{fitted}, \code{residual}, \code{elapsed_value} and \code{phase_value}, plus \code{donor} or \code{weight} when supplied or fitted.
 \code{elapsed_curve} contains \code{time} and \code{value}. \code{phase_curve} contains \code{phase} and \code{value}.
-\code{components} contains the period, cosine and sine coefficients, amplitude and peak time for each harmonic.
+\code{components} contains the period, cosine and sine coefficients, amplitude and peak time for each harmonic. A numerically negligible harmonic has a missing peak. In voom fits, the peak is also missing when the model without that harmonic reproduces the observed expression to numerical precision.
 \code{metadata} contains the gene ID, method, selected period, baseline, observed and missing counts, and number of nuisance terms beyond the intercept. Plotting returns the profile invisibly.}
 \examples{
 time <- c(0, 0, 3.5, 7, 7, 11, 16, 20, 24, 29, 34, 40)

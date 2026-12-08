@@ -19,12 +19,26 @@
         x <- matrix(x, ncol = 1L, dimnames = list(names(x), NULL))
     }
     if (is.data.frame(x)) x <- as.matrix(x)
-    if (!is.matrix(x) || !is.numeric(x) || !nrow(x) || !ncol(x)) {
+    numeric_matrix <- inherits(x, "dMatrix")
+    sparse <- numeric_matrix && inherits(x, "sparseMatrix")
+    if (numeric_matrix) {
+        if (!requireNamespace("Matrix", quietly = TRUE))
+            stop("Install Matrix to use a Matrix expression assay.", call. = FALSE)
+        if (!sparse) x <- as.matrix(x)
+    }
+    if (!(sparse || (is.matrix(x) && is.numeric(x))) || !nrow(x) || !ncol(x)) {
         stop(what, " must be a numeric genes-by-samples matrix.", call. = FALSE)
     }
     .phase_ids(rownames(x), nrow(x), what)
-    if (any(is.infinite(x))) stop(what, " contains infinite values.", call. = FALSE)
+    values <- if (sparse) x@x else x
+    if (any(is.infinite(values))) stop(what, " contains infinite values.", call. = FALSE)
     x
+}
+
+.phase_check_period <- function(period) {
+    if (!is.numeric(period) || length(period) != 1L ||
+        !is.finite(period) || period <= 0)
+        stop("period must be one positive finite number.", call. = FALSE)
 }
 
 .phase_reference_angles <- function(reference, time, period) {
@@ -48,6 +62,8 @@
 .phase_calibration <- function(reference, time, phase_angles, period) {
     reference <- .phase_assay(reference, "reference_expression")
     reference_angles <- .phase_reference_angles(reference, time, period)
+    genes <- intersect(names(phase_angles), rownames(reference))
+    reference <- as.matrix(reference[genes, , drop = FALSE])
     baseline <- amplitude <- rep(NA_real_, length(phase_angles))
     for (i in seq_along(phase_angles)) {
         gene <- names(phase_angles)[i]
@@ -115,7 +131,7 @@
     clock <- cbind(1, cos(angle), sin(angle))
     genes <- intersect(rownames(expression)[is.finite(weights) & weights > 0],
                        rownames(reference))
-    reference <- reference[genes, , drop = FALSE]
+    reference <- as.matrix(reference[genes, , drop = FALSE])
     genes <- genes[rowSums(!is.finite(reference)) == 0L]
     weights <- weights[match(genes, rownames(expression))]
     expression <- expression[genes, , drop = FALSE]
@@ -170,10 +186,7 @@ infer_phase <- function(expression, gene_phases, period = 24,
         gene_phases <- .phase_vector(gene_phases, "gene_phases")
         markers <- names(gene_phases)
     }
-    if (!is.numeric(period) || length(period) != 1L ||
-        !is.finite(period) || period <= 0) {
-        stop("period must be one positive finite number.", call. = FALSE)
-    }
+    .phase_check_period(period)
     if (method == "calibrated" && any(!is.finite(gene_phases))) {
         stop("gene_phases must be finite.", call. = FALSE)
     }
@@ -183,7 +196,8 @@ infer_phase <- function(expression, gene_phases, period = 24,
         stop("min_genes must be an integer of at least ", minimum, ".", call. = FALSE)
     }
     genes <- intersect(markers, rownames(expression))
-    expression <- expression[genes, , drop = FALSE]
+    # Materialize only the selected marker panel from a single-cell assay.
+    expression <- as.matrix(expression[genes, , drop = FALSE])
     if (is.null(weights)) {
         weights <- rep(1, length(genes))
     } else {
@@ -267,6 +281,50 @@ infer_phase <- function(expression, gene_phases, period = 24,
         }
         result$phase[i] <- ((atan2(beta[2L], beta[1L]) / (2 * pi)) %% 1 * period) %% period
         result$status[i] <- "ok"
+    }
+    result
+}
+
+infer_cell_phase <- function(counts, markers, reference_expression, reference_time,
+                             period = 24, min_detected = 3L) {
+    counts <- .pb_count_matrix(counts)
+    .phase_ids(rownames(counts), nrow(counts), "counts")
+    barcodes <- .pb_ids(colnames(counts), "Cell barcodes", unique_required = TRUE)
+    sparse <- inherits(counts, "sparseMatrix")
+    values <- if (sparse) counts@x else counts
+    if (any(values != floor(values)))
+        stop("Supply raw whole UMI counts.", call. = FALSE)
+    if (!is.character(markers) || !is.null(dim(markers)) || !length(markers))
+        stop("markers must be a character vector of gene IDs.", call. = FALSE)
+    .phase_ids(markers, length(markers), "markers")
+    if (!is.numeric(min_detected) || length(min_detected) != 1L ||
+        !is.finite(min_detected) || min_detected < 3L || min_detected != floor(min_detected))
+        stop("min_detected must be an integer of at least three.", call. = FALSE)
+    .phase_check_period(period)
+    reference <- .phase_assay(reference_expression, "reference_expression")
+    .phase_reference_angles(reference, reference_time, period)
+    genes <- Reduce(intersect, list(markers, rownames(counts), rownames(reference)))
+    reference <- as.matrix(reference[genes, , drop = FALSE])
+    if (any(reference < 0, na.rm = TRUE))
+        stop("Supply reference markers on the nonnegative log1p(CP10k) scale.", call. = FALSE)
+    usable <- rowSums(is.finite(reference)) == ncol(reference) &
+              rowSums(reference > 0, na.rm = TRUE) > 0L
+    genes <- genes[usable]
+    panel <- counts[genes, , drop = FALSE]
+    totals <- if (sparse) Matrix::colSums else base::colSums
+    detected <- as.integer(totals(panel > 0))
+    result <- data.frame(cell = barcodes, n_detected = detected, phase = NA_real_,
+                         status = "too_few_detected", stringsAsFactors = FALSE)
+    eligible <- detected >= min_detected
+    if (any(eligible)) {
+        depth <- totals(counts)[eligible]
+        if (any(!is.finite(depth))) stop("Nonfinite cell library size.", call. = FALSE)
+        expression <- as.matrix(panel[, eligible, drop = FALSE])
+        expression <- log1p(1e4 * sweep(expression, 2L, depth, "/"))
+        fit <- infer_phase(expression, genes, period, reference[usable, , drop = FALSE],
+                           reference_time, method = "within_specimen")
+        result$phase[eligible] <- fit$phase
+        result$status[eligible] <- fit$status
     }
     result
 }

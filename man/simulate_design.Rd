@@ -54,6 +54,12 @@ matching rows in \code{runs} on \code{iteration}. Simulations assume independent
 biological specimens and stable sinusoidal rhythms. These inputs do not model
 repeated-donor correlation, drifting phases, batch effects or individual cells.
 A schedule's time and optional dropout probability determine its simulation.
+For a genotype experiment, each schedule should contain the specimens planned
+for one genotype. The reported power measures within-genotype rhythm detection.
+Use \code{\link{check_design}} with \code{group} to check whether the planned
+genotype contrasts can be fitted. Power for a genotype difference requires
+simulating its amplitude and phase effects and testing the interaction.
+The \code{sampling-design} vignette includes an editable example for phase shifts.
 
 Each realized schedule is checked for estimability, then nonzero genes enter
 \code{detect_rhythms_voom} with low-expression filtering disabled. Untestable

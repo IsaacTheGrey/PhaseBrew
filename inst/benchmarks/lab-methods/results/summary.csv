@@ -1,0 +1,7 @@
+"family","method","positives","true_calls","false_calls","sensitivity","false_discovery_proportion"
+"wild rhythm","voom_q",300,280,7,0.933333333333333,0.024390243902439
+"wild rhythm","ensemble_q",300,257,8,0.856666666666667,0.030188679245283
+"wild rhythm","rain_q",300,275,25,0.916666666666667,0.0833333333333333
+"wild rhythm","jtk_q",300,248,4,0.826666666666667,0.0158730158730159
+"gene by genotype","interaction_q",180,142,7,0.788888888888889,0.0469798657718121
+"gene by genotype","dryR differential model weight >= 0.9",180,120,3,0.666666666666667,0.024390243902439

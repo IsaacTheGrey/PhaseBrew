@@ -39,3 +39,20 @@ Run from the PhaseBrew checkout.
 ```sh
 Rscript --vanilla inst/benchmarks/taufisher-scn/run.R taufisher-scn-output
 ```
+
+## Marker detection in the original CT14 cells
+
+We checked how often the frozen mouse SCN panels had measurable expression in individual cells from one collection. The 6,563 barcodes are from the same raw CT14 matrix used to verify the pseudobulk totals above. We counted a marker as detected with at least one UMI. We also ran the within-specimen predictor with the original bulk reference and log2(CPM + 0.5) preprocessing on every barcode. We then scored the same cells with `infer_cell_phase()`, using its log1p(CP10k) transform in the targets and matching per-10,000 log-transformed bulk reference. Its default three-marker threshold illustrates the effect of screening cells before scoring. [Raw CT14 sample](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM3290582)
+
+| Frozen panel | Median markers detected | Cells scored at ≥3 detected | Computable phases before screening | Computable phases with fewer than 3 detected |
+| --- | ---: | ---: | ---: | ---: |
+| Phase-balanced (24) | 2 | 1,826 / 6,563 (27.8%) | 5,194 | 3,368 |
+| Upstream JTK (20) | 1 | 552 / 6,563 (8.4%) | 3,576 | 3,024 |
+
+A single detected marker and 19 observed zeros often sufficed to produce a numerical phase for the JTK panel. The raw detection count quantifies how much of the panel the assay captured in each cell. This single collection supplies neither individual-cell clock labels nor an estimate of accuracy across collection times. The package's single-cell vignette shows how to retain low-detection barcodes in the results with missing phases.
+
+To reproduce, download the original CT14 CSV from the sample record. Run from the repository root with the pinned tauFisher installed. Alternatively pass the path to its `GSE157077_mouse_scn_control.tsv` file as the second argument.
+
+```sh
+Rscript --vanilla inst/benchmarks/taufisher-scn/check-single-cells.R /path/to/CT14.csv.gz
+```

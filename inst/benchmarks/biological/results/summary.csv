@@ -2,6 +2,6 @@
 "specimen holdout","HFD","nearest",18,0,1.33333333333333,0.666666666666667
 "specimen holdout","NC","nearest",6,2,2,0.5
 "timepoint holdout","NC","nearest",6,4,4,0
-"specimen holdout","HFD","PhaseWeave",18,1.7951193516206,1.64395181351796,0.555555555555556
-"specimen holdout","NC","PhaseWeave",6,1.18311714125863,1.15661311594574,1
-"timepoint holdout","NC","PhaseWeave",6,0.902139462164848,0.895224175431423,1
+"specimen holdout","HFD","calibrated",18,1.7951193516206,1.64395181351796,0.555555555555556
+"specimen holdout","NC","calibrated",6,1.18311714125863,1.15661311594574,1
+"timepoint holdout","NC","calibrated",6,0.902139462164848,0.895224175431423,1

@@ -1,8 +1,8 @@
 ---
-title: "Test a rhythm within a cell type"
+title: "Cell-type rhythms and individual-cell phase"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Test a rhythm within a cell type}
+  %\VignetteIndexEntry{Cell-type rhythms and individual-cell phase}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -13,7 +13,7 @@ have_voom <- requireNamespace("edgeR", quietly = TRUE) &&
   requireNamespace("limma", quietly = TRUE)
 ```
 
-In this example, a transcript cycles in retinal progenitors. Each fish provides several cells at a single collection time. We sum raw counts within each fish and cell type, then test the progenitor rhythm across fish. This preserves the biological replication when some fish contribute more cells than others.
+This synthetic example follows worms sampled across a daily cycle. To test expression rhythms within a cell type, we sum raw counts by worm and test across worms. To estimate the phase of an individual cell, we keep its barcode and score its expression against timed reference animals of the same cell type.
 
 ## Prepare raw counts and cell annotations
 
@@ -23,24 +23,29 @@ The small example uses a dense matrix so it runs in base R. For a real single-ce
 library(PhaseBrew)
 set.seed(62)
 time <- rep(c(0, 3.5, 7, 11, 16, 20, 25, 30, 35, 40, 44), each = 2)
-specimens <- data.frame(id = sprintf("fish%02d", seq_along(time)), time = time)
+specimens <- data.frame(id = sprintf("worm%02d", seq_along(time)), time = time)
 types <- c("progenitor", "neuron")
-groups <- expand.grid(fish = seq_along(time), cell_type = types,
+groups <- expand.grid(worm = seq_along(time), cell_type = types,
                       stringsAsFactors = FALSE)
 groups$n_cells <- sample(10:22, nrow(groups), replace = TRUE)
-groups$n_cells[groups$fish == 2 & groups$cell_type == "progenitor"] <- 0L
-groups$n_cells[groups$fish == 5 & groups$cell_type == "neuron"] <- 3L
+groups$n_cells[groups$worm == 2 & groups$cell_type == "progenitor"] <- 0L
+groups$n_cells[groups$worm == 5 & groups$cell_type == "neuron"] <- 3L
 observed <- groups[rep(seq_len(nrow(groups)), groups$n_cells), ]
-cells <- data.frame(sample_id = specimens$id[observed$fish],
-                    time = time[observed$fish], cell_type = observed$cell_type,
+cells <- data.frame(sample_id = specimens$id[observed$worm],
+                    time = time[observed$worm], cell_type = observed$cell_type,
                     row.names = sprintf("cell%04d", seq_len(nrow(observed))))
 
-genes <- c("marker", paste0("background_", seq_len(59)))
-# All cells from one fish share its gene-specific expression offsets.
+marker_peaks <- c(marker = 4, B = 8, C = 12, D = 16, E = 20, F = 0)
+genes <- c(names(marker_peaks), paste0("background_", seq_len(54)))
+# All cells from one worm share its gene-specific expression offsets.
 offset <- matrix(rnorm(length(genes) * length(time), sd = 0.18), nrow = length(genes))
-mu <- 2^(runif(length(genes), -0.5, 2) + offset[, observed$fish])
+mu <- 2^(runif(length(genes), -0.5, 2) + offset[, observed$worm])
 cycling <- cells$cell_type == "progenitor"
-mu[1, cycling] <- mu[1, cycling] * 2^cos(2 * pi * (cells$time[cycling] - 4) / 24)
+panel_rows <- seq_along(marker_peaks)
+wave <- cos(2 * pi * outer(marker_peaks, cells$time[cycling], "-") / 24)
+mu[panel_rows, cycling] <- mu[panel_rows, cycling] * 2^wave
+# Cell libraries vary in depth. Some barcodes capture very few markers.
+mu <- sweep(mu, 2, rep(c(0.15, 0.6, 1, 1.4), length.out = ncol(mu)), "*")
 umi <- matrix(rpois(length(mu), lambda = mu), nrow = length(genes),
               dimnames = list(genes, rownames(cells)))
 ```
@@ -54,10 +59,10 @@ table(pb$samples$cell_type)
 
 # Entries count retained cells. An empty specimen-type group has no assay column.
 cell_totals <- xtabs(n_cells ~ sample_id + cell_type, data = pb$samples)
-cell_totals[c("fish01", "fish02", "fish05"), ]
+cell_totals[c("worm01", "worm02", "worm05"), ]
 ```
 
-Fish 02 contributed no progenitors. Fish 05 contributed three neurons, below the example threshold of eight. Each fish can still contribute its other cell type. Choose a minimum cell count appropriate for the assay before testing. Review the resulting phase coverage separately for each type, especially if recovery depends on collection time.
+Worm 02 contributed no progenitors. Worm 05 contributed three neurons, below the example threshold of eight. Each worm can still contribute its other cell type. Choose a minimum cell count appropriate for the assay before testing. Review the resulting phase coverage separately for each type, especially if recovery depends on collection time.
 
 ```{r coverage}
 by_type <- split(seq_len(ncol(pb$counts)), pb$samples$cell_type)
@@ -90,3 +95,44 @@ results[results$gene == "marker",
 ```
 
 Use `q_voom` for the testing family within a cell type or `q_study` for the pooled family, according to the claim you planned. Read the marker's peak alongside its amplitude and evidence for a rhythm. A difference in significance between two types does not test whether their rhythmic effects differ. For longitudinal specimens, join donor IDs to `pb$samples$sample_id` and supply the matching donor vector for each fit.
+
+## Score individual cells from held-out worms
+
+Select markers in independent timed *Platynereis* data from the cell type, stage and entrainment condition of interest. Here the six markers were fixed by the simulation. We reserve the second worm at every collection time for evaluation. Each training worm contributes one mean log-expression profile, which gives each animal equal weight. For real data, reserve whole animals and, when testing transfer to a new experiment, whole collection batches.
+
+```{r cell-phase}
+markers <- names(marker_peaks)
+annotation <- cells[cells$cell_type == "progenitor", , drop = FALSE]
+training_worms <- specimens$id[seq(1, nrow(specimens), by = 2)]
+is_training <- annotation$sample_id %in% training_worms
+train_counts <- umi[, rownames(annotation)[is_training], drop = FALSE]
+depth <- colSums(train_counts)   # Matrix::colSums() for sparse reference counts
+ref_cells <- colnames(train_counts)[depth > 0]
+train_panel <- as.matrix(train_counts[markers, ref_cells, drop = FALSE])
+log_expr <- log1p(1e4 * sweep(train_panel, 2, depth[ref_cells], "/"))
+worm_id <- annotation[ref_cells, "sample_id"]
+reference <- t(rowsum(t(log_expr), worm_id))
+reference <- sweep(reference, 2, as.numeric(table(worm_id)[colnames(reference)]), "/")
+ref_time <- setNames(specimens$time, specimens$id)[colnames(reference)]
+
+# Pass all genes, so the function can normalize by each cell's full library.
+target <- umi[, rownames(annotation)[!is_training], drop = FALSE]
+cell_phase <- infer_cell_phase(target, markers, reference, ref_time, min_detected = 3L)
+cell_phase$worm <- annotation[cell_phase$cell, "sample_id"]
+table(cell_phase$status)
+```
+
+`n_detected` counts panel genes with at least one UMI in the cell and usable expression in the reference. Cells below `min_detected` retain their barcodes with `phase = NA`. Three is an illustrative minimum. Choose the cutoff on training animals and evaluate it on independent animals. For a 24-hour cycle the shortest circular distance to collection time ranges from 0 to 12 hours. Summarize both cell retention and error for each animal so deeper libraries or animals with more cells cannot dominate the assessment.
+
+```{r cell-phase-error}
+truth <- setNames(specimens$time, specimens$id)[cell_phase$worm]
+cell_phase$error_h <- abs((cell_phase$phase - truth + 12) %% 24 - 12)
+by_worm <- lapply(split(cell_phase, cell_phase$worm), function(d) {
+  ok <- is.finite(d$error_h)
+  data.frame(cells = nrow(d), scored = sum(ok),
+             median_error_h = if (any(ok)) median(d$error_h[ok]) else NA_real_)
+})
+do.call(rbind, by_worm)
+```
+
+A held-out worm's collection time lets you test alignment to the experimental schedule. Intrinsic phase can differ between cells of the same animal. Validating that quantity requires an independent phase readout. A bulk reference or a reference from another genotype may have different marker rhythms. Check transfer in each intended genotype and cell type. Use independent biological units to calibrate prediction intervals. Treating every barcode from a worm as an independent calibration specimen can give misleading coverage.

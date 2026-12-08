@@ -1,9 +1,9 @@
 # Collect replicates at each elapsed time, then find visits one period apart.
-.pw_repeat_schedule <- function(time, period) {
+.pb_repeat_schedule <- function(time, period) {
     ord <- order(time)
     at <- as.double(time[ord])
     # Allow roundoff from arithmetic on elapsed times, with the same cap on
-    # cycle-relative error as .pw_phase_fraction(). Use observed time differences
+    # cycle-relative error as .pb_phase_fraction(). Use observed time differences
     # for matching so large absolute time origins cannot round a subcycle to one.
     tol <- pmin(1e-10 * period, 8 * .Machine$double.eps * pmax(period, abs(at)))
     start <- logical(length(at))
@@ -55,11 +55,11 @@ check_repeated_phase <- function(expression, time, period = 24, group = NULL,
         !is.finite(min_replicates) || min_replicates < 1 || min_replicates != floor(min_replicates))
         stop("min_replicates must be one positive integer.")
     if (is.null(group)) group <- rep("all", ncol(expression))
-    group <- .pw_ids(group, "Group labels")
+    group <- .pb_ids(group, "Group labels")
     if (length(group) != ncol(expression)) stop("Supply one group label per specimen.")
     genes <- rownames(expression)
     if (is.null(genes)) genes <- as.character(seq_len(nrow(expression)))
-    genes <- .pw_ids(genes, "Gene IDs", TRUE)
+    genes <- .pb_ids(genes, "Gene IDs", TRUE)
 
     # Typed empty tables also describe a schedule with no comparable visits.
     key <- data.frame(group = character(), time_early = numeric(), time_late = numeric())
@@ -72,7 +72,7 @@ check_repeated_phase <- function(expression, time, period = 24, group = NULL,
     sample_groups <- split(seq_along(group), factor(group, levels = unique(group)))
     for (cols in sample_groups) {
         label <- group[cols[1L]]
-        schedule <- .pw_repeat_schedule(time[cols], period)
+        schedule <- .pb_repeat_schedule(time[cols], period)
         for (pair in seq_along(schedule$early)) {
             visits <- c(schedule$early[pair], schedule$late[pair])
             samples <- schedule$members[visits]

@@ -1,18 +1,18 @@
 # Common count-model fit for rhythmicity and differential rhythmicity.
-.pw_voom_covariates <- function(covariates, n) {
-    design <- .pw_nuisance(covariates, n)
+.pb_voom_covariates <- function(covariates, n) {
+    design <- .pb_nuisance(covariates, n)
     colnames(design) <- paste0("cov", seq_len(ncol(design)) - 1L)
     colnames(design)[1L] <- "intercept"
     design
 }
 
-.pw_voom_fit <- function(counts, design, n_harmonic, donor = NULL, filter_low = TRUE,
+.pb_voom_fit <- function(counts, design, n_harmonic, donor = NULL, filter_low = TRUE,
                          keep_expression = FALSE, allow_fractional = FALSE) {
     if (!requireNamespace("limma", quietly = TRUE) ||
         !requireNamespace("edgeR", quietly = TRUE)) {
         stop("Install the Bioconductor packages limma and edgeR for count models.")
     }
-    counts <- as.matrix(.pw_count_matrix(counts))
+    counts <- as.matrix(.pb_count_matrix(counts))
     if (!is.logical(allow_fractional) || length(allow_fractional) != 1L ||
         !is.null(dim(allow_fractional)) || is.na(allow_fractional))
         stop("allow_fractional must be TRUE or FALSE.")
@@ -21,14 +21,14 @@
     if (any(colSums(counts) == 0)) stop("Every specimen must have a positive library size.")
     genes <- rownames(counts)
     if (is.null(genes)) genes <- as.character(seq_len(nrow(counts)))
-    rownames(counts) <- .pw_ids(genes, "Gene IDs", TRUE)
+    rownames(counts) <- .pb_ids(genes, "Gene IDs", TRUE)
     if (!is.logical(filter_low) || length(filter_low) != 1L || is.na(filter_low))
         stop("filter_low must be TRUE or FALSE.")
     if (nrow(design) != ncol(counts) || any(!is.finite(design)))
         stop("design must have a finite numeric row for every specimen.")
     nuisance <- seq_len(ncol(design) - n_harmonic)
     if (qr(design)$rank < ncol(design) ||
-        .pw_clock_rank(design[, -nuisance, drop = FALSE],
+        .pb_clock_rank(design[, -nuisance, drop = FALSE],
                        qr(design[, nuisance, drop = FALSE])) < n_harmonic)
         stop("The design is rank deficient. Check phase coverage and confounded predictors.")
     residual_df <- nrow(design) - ncol(design)
@@ -37,7 +37,7 @@
 
     correlation <- 0
     if (!is.null(donor)) {
-        donor <- factor(.pw_ids(donor, "Donor IDs"))
+        donor <- factor(.pb_ids(donor, "Donor IDs"))
         if (length(donor) != ncol(counts)) stop("Supply one donor ID per specimen.")
         if (nlevels(donor) == length(donor)) donor <- NULL
     }
@@ -74,9 +74,21 @@
     out
 }
 
-.pw_clock_basis <- function(time, periods) {
+# Upper bound on squared floating-point residuals from fitting a response of
+# this weighted energy. Use the same scale for detection, contrasts and plots.
+.pb_roundoff_ss <- function(energy, n) (max(16, n) * .Machine$double.eps)^2 * energy
+
+.pb_donor_chol <- function(model) {
+    if (is.null(model$donor) || is.null(model$correlation) || model$correlation == 0) return(NULL)
+    donors <- as.character(model$donor)
+    correlation <- outer(donors, donors, "==") * model$correlation
+    diag(correlation) <- 1
+    chol(correlation)
+}
+
+.pb_clock_basis <- function(time, periods) {
     pairs <- lapply(periods, function(period) {
-        angle <- 2 * pi * .pw_phase_fraction(time, period)
+        angle <- 2 * pi * .pb_phase_fraction(time, period)
         basis <- cbind(cos(angle), sin(angle))
         basis[abs(basis) < 10 * .Machine$double.eps] <- 0
         basis
@@ -87,25 +99,34 @@
     basis
 }
 
-.pw_clock_design <- function(time, n, periods, covariates, scale_nuisance = TRUE) {
+.pb_clock_design <- function(time, n, periods, covariates, scale_nuisance = TRUE) {
     if (!is.numeric(time) || !is.null(dim(time)) || length(time) != n ||
         any(!is.finite(time))) stop("Supply one finite numeric time per specimen.")
     if (!is.numeric(periods) || !is.null(dim(periods)) || !length(periods) ||
         any(!is.finite(periods) | periods <= 0) || anyDuplicated(periods))
         stop("periods must be distinct positive finite numbers in the units of time.")
-    nuisance <- .pw_voom_covariates(covariates, n)
-    if (scale_nuisance) nuisance <- .pw_scale_nuisance(nuisance)
-    cbind(nuisance, .pw_clock_basis(time, periods))
+    nuisance <- .pb_voom_covariates(covariates, n)
+    if (scale_nuisance) nuisance <- .pb_scale_nuisance(nuisance)
+    cbind(nuisance, .pb_clock_basis(time, periods))
 }
 
 detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
                                 donor = NULL, filter_low = TRUE, allow_fractional = FALSE) {
     if (!(is.matrix(counts) || inherits(counts, "Matrix")))
         stop("Supply a genes-by-specimens count matrix.")
-    design <- .pw_clock_design(time, ncol(counts), periods, covariates)
+    design <- .pb_clock_design(time, ncol(counts), periods, covariates)
     n_nuisance <- ncol(design) - 2L * length(periods)
-    model <- .pw_voom_fit(counts, design, 2L * length(periods), donor, filter_low,
+    model <- .pb_voom_fit(counts, design, 2L * length(periods), donor, filter_low,
                           keep_expression = TRUE, allow_fractional = allow_fractional)
+    if (!is.null(model$fit)) {
+        # Measure the numerical RSS floor on the same scale as the fitted GLS.
+        # Conditioning can amplify a roundoff residual into a sizable coefficient.
+        weighted <- model$expression * sqrt(model$weights)
+        chol_cor <- .pb_donor_chol(model)
+        energy <- if (is.null(chol_cor)) rowSums(weighted^2) else
+            colSums(backsolve(chol_cor, t(weighted), transpose = TRUE)^2)
+        roundoff_ss <- .pb_roundoff_ss(energy, ncol(counts))
+    }
     tables <- lapply(seq_along(periods), function(i) {
         period <- unname(periods[i])
         ans <- data.frame(gene = model$genes, period = period, amplitude = NA_real_,
@@ -125,7 +146,7 @@ detect_rhythms_voom <- function(counts, time, periods = 24, covariates = NULL,
         beta <- full$coefficients[, cols, drop = FALSE]
         keep <- model$keep
         amplitude <- sqrt(rowSums(beta^2))
-        negligible <- amplitude <= 16 * .Machine$double.eps *
+        negligible <- rss_reduced <= roundoff_ss | amplitude <= 16 * .Machine$double.eps *
             pmax(1, abs(full$coefficients[, 1L]))
         # Perfectly flat profiles can have tiny nonzero RSS and posterior
         # variance from floating-point arithmetic alone.

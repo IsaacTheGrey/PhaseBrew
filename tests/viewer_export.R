@@ -10,7 +10,9 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
         values <- utils::read.csv(file.path(p, "expression.csv"), check.names = FALSE)
         meta <- utils::read.csv(file.path(p, "metadata.csv"))
         cfg <- jsonlite::read_json(file.path(p, "config.json"))
-        stopifnot(identical(names(values)[-1], meta$sample_id),
+        stopifnot(identical(cfg$kind, paste0("phasebrew_", view)),
+                  identical(cfg$name, paste("PhaseBrew", view)),
+                  identical(names(values)[-1], meta$sample_id),
                   identical(values$gene_id, rownames(x)), identical(cfg$group_by, "trace"),
                   sum(meta$trace == "Specimens") == length(times),
                   is.na(values[2L, "specimen_1"]))

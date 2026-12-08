@@ -10,8 +10,9 @@ infer_phase(expression, gene_phases, period = 24,
 \arguments{
   \item{expression}{Numeric matrix or numeric data frame with unique gene
   names as row names and unknown samples in columns, or a named numeric
-  vector for one sample. Supply normalized expression, for example log-normalized
-  bulk or pseudobulk expression. The calibrated method needs compatible
+  vector for one sample. Numeric sparse matrices from \pkg{Matrix} are
+  supported. Supply normalized expression, for example log-normalized
+  bulk, pseudobulk or single-cell expression. The calibrated method needs compatible
   expression levels in the reference and target.}
   \item{gene_phases}{Named numeric vector of marker peak times, with gene
   identifiers as names. Peaks and sampling times share a time origin.
@@ -35,7 +36,8 @@ infer_phase(expression, gene_phases, period = 24,
   \item{weights}{Optional named nonnegative marker weights. Defaults to equal
   weights. Zero or absent weights omit a marker. In within-specimen mode the
   weights apply to both within-column standardization and phase estimation.}
-  \item{min_genes}{Minimum usable marker count for a sample. Defaults to 3.
+  \item{min_genes}{Minimum usable marker count for a sample. Finite values
+  include observed zeros. Defaults to 3.
   The calibrated method permits 2 and the within-specimen method requires at least 3.}
   \item{method}{\code{"calibrated"} uses supplied peak phases and calibrated
   marker levels and amplitudes. \code{"within_specimen"} learns a clock from
@@ -83,6 +85,13 @@ its markers by the same positive factor, leaves the standardized profile
 unchanged. This applies on the supplied expression scale. Gene-specific
 assay effects and changes in marker rhythms can affect predictions.
 Use independent specimens to validate the predictor on the intended assay.
+
+For single cells with raw UMI counts, use \code{\link{infer_cell_phase}} to
+normalize by the whole library and withhold estimates from cells with too few
+detected markers. The \code{single-cell-pseudobulk} vignette demonstrates a matched
+cell-type reference and evaluation on cells from held-out animals. Collection
+time measures agreement with the external schedule. Establishing intrinsic
+cell phase also requires independent biological evidence.
 }
 \value{
 A data frame with one row per input sample and columns

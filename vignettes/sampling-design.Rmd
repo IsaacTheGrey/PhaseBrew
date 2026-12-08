@@ -50,6 +50,19 @@ one_hour$coverage[, c("label", "n_phases", "joint_rank_gain", "status")]
 
 All observations then have the same daily phase. Even a strong daily rhythm can appear constant on this schedule.
 
+## Plan a genotype comparison
+
+For a wild type and two mutants, divide the specimen budget across genotypes and check the contrasts you intend to run. This 48-specimen example schedules two independent specimens per genotype at eight daily phases.
+
+```{r genotype-schedule}
+genotype_plan <- expand.grid(time = seq(0, 21, by = 3),
+                             genotype = c("WT", "mutant_A", "mutant_B"),
+                             replicate = 1:2)
+check_design(genotype_plan, periods = 24, group = "genotype", reference = "WT")$comparison
+```
+
+Both contrasts use only their own specimens and the wild type. Inspect `largest_gap_ref` and `largest_gap_comp` for hours left unsampled in each genotype. A mutant collected only during daytime can have a large gap even when its contrast is estimable. Include planned batch or chamber assignments with `covariates` to identify confounding before collection. For example, an experiment that assigns every wild type to one chamber and every mutant to another cannot separate genotype from chamber. If a batch experiences a disturbance during collection, record which specimens were exposed.
+
 ## Compare expected performance
 
 The simulator fits each generated experiment with the joint voom model and requires the Bioconductor packages edgeR and limma. These example assumptions give a daily peak 0.6 log2 units above baseline and a lunar peak 0.8 units above baseline. Each planned specimen has a 10% chance of being lost. The small number of runs keeps the tutorial quick.
@@ -73,15 +86,18 @@ plot(plan, metric = "power")
 * **Wrong-clock rate** is the fraction of inactive gene-clock pairs called rhythmic among genes that cycle at another modeled period. **FDP** is the fraction of all calls assigned to inactive pairs.
 * **Phase error** in the per-period table measures mean absolute circular error in hours among estimable planted effects, including undetected ones. Read it alongside `phase_estimable_rate`.
 
-The simulator uses the same planted rhythms across plans within each iteration. For a direct comparison, pair the power values by iteration and calculate the Monte Carlo standard error of their difference.
+In this example the 12 runs yield similar overall power, even though the 12-date plan leaves a smaller gap in lunar phase. For a collection decision, increase `n_sim` until Monte Carlo uncertainty is small relative to the difference that would change your choice. Repeat under plausible weaker rhythms, higher dispersion and specimen loss.
 
-```{r paired, eval=have_voom}
-runs <- plan$runs
-paired <- merge(subset(runs, schedule == "more_dates", c(iteration, power)),
-                subset(runs, schedule == "more_replicates", c(iteration, power)),
-                by = "iteration", suffixes = c("_dates", "_replicates"))
-gain <- paired$power_dates - paired$power_replicates
-c(power_difference = mean(gain), paired_mcse = sd(gain) / sqrt(length(gain)))
+For within-genotype detection power, give the simulator the schedule for that genotype alone. Its assumptions are independent specimens and stable rhythms within one population.
+
+## Power for a mutant phase shift
+
+The following example budgets 36 specimens for two genotypes. Each plan uses six collection times with three independent specimens per time and genotype. One plan collects from ZT2 to ZT12 and the other spans ZT2 to ZT22. In each simulation, 30 genes shift their peak by four hours in the mutant, 30 have identical rhythms and 90 are flat. The mean count at baseline is 100, rhythmic amplitude is 0.9 log2 units, and negative-binomial dispersion is 0.15.
+
+```{r genotype-power, eval=have_voom}
+example_file <- system.file("examples", "design-planning", "compare-genotypes.R",
+                            package = "PhaseBrew")
+source(example_file, local = TRUE)
 ```
 
-A positive difference favors more dates under the supplied assumptions. In this example the 12 runs yield similar overall power, even though the 12-date plan leaves a smaller gap in lunar phase. For a collection decision, increase `n_sim` until simulation uncertainty is small relative to the difference that would change your choice. Repeat under plausible weaker rhythms, higher dispersion and specimen loss. The simulated specimens are independent and their phases are stable across cycles. Repeated-donor correlations, batch shifts or drifting rhythms would require a model for those processes.
+Power is the number of the 30 shifted genes called by `compare_rhythms()` at BH 0.05 divided by 30. Each of the 40 simulated experiments shares its true gene phases across plans. `power_gain` is the mean within-experiment power difference for the full-cycle schedule and `paired_mcse` measures its Monte Carlo uncertainty. Open `example_file` to change the shifts, dispersion, replication and times to values plausible for your worms.

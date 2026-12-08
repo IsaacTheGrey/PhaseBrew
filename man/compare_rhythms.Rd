@@ -1,10 +1,10 @@
 \name{compare_rhythms}
 \alias{compare_rhythms}
-\title{Compare a two-group expression rhythm at a prespecified period}
+\title{Compare expression rhythms against a reference genotype or condition}
 \description{
-Tests whether the fundamental harmonic coefficients differ between two groups
-in a single TMM-normalized, voom-weighted model. Reports the amplitude and
-peak phase for each group and the changes between them.
+Tests whether each comparison group differs from the reference in its
+fundamental harmonic coefficients. Reports the amplitude, peak phase and
+changes for each comparison.
 }
 \usage{
 compare_rhythms(counts, time, group, period = 24, reference = NULL,
@@ -17,11 +17,12 @@ rows and bulk specimens or cell-type pseudobulks in columns. The default require
 matrix for library normalization and variance estimation.}
 \item{time}{Numeric vector of actual collection times in column order. Times
 may be irregular or replicated.}
-\item{group}{Factor or vector with two observed group labels in column order.}
+\item{group}{Factor or vector with at least two observed group labels in column order.}
 \item{period}{Prespecified positive period in the units of \code{time}.}
-\item{reference}{Reference group name. Defaults to the first observed factor
-level, or the first group encountered for other vector types. All differences
-are comparison minus reference.}
+\item{reference}{Reference group name. Required with three or more groups.
+For two groups it defaults to the first observed factor level, or the first
+group encountered for other vector types. All differences are comparison
+minus reference.}
 \item{covariates}{Optional additive nuisance covariates with rows in count
 column order.}
 \item{donor}{Optional donor IDs in count column order, for paired or repeated
@@ -34,6 +35,12 @@ effect bounds, between zero and one.}
 \item{allow_fractional}{Set to TRUE for fractional read assignments on the original count scale, such as featureCounts output with \code{--fraction}. The interaction model uses the supplied fractions throughout filtering, TMM normalization and voom fitting. Supply counts before library-size normalization or log transformation.}
 }
 \details{
+Each comparison uses specimens from that group and the reference. Filtering,
+TMM factors, voom weights and variance moderation are estimated within each
+pair, so the reference estimates can vary between pairs. A single BH adjustment
+covers all finite interaction p-values in the call. For a single pair, the
+adjustment covers just the genes tested in that pair.
+
 The model allows a separate mean for each group and a group-specific cosine
 and sine coefficient pair. The two-degree-of-freedom moderated F statistic
 tests equality of the coefficient pairs conditional on nuisance covariates.
@@ -59,9 +66,9 @@ within-gene bounds can be wide and are conditional on the estimated
 weights, correlation and variance moderation.
 }
 \value{
-One row per input gene. \code{F}, \code{p_diff} and \code{q_diff} give the
+One row per input gene and comparison group. \code{F}, \code{p_diff} and \code{q_diff} give the
 interaction statistic, raw p-value and Benjamini-Hochberg adjusted p-value
-among genes tested in the call. \code{reference}, \code{comparison} and
+among tested gene-comparison pairs in the call. \code{reference}, \code{comparison} and
 \code{period} state the contrast and cycle.
 \code{amplitude_ref} and \code{amplitude_comp} are log2 peak-to-mean
 amplitudes, with bounds in \code{amp_low_ref}, \code{amp_high_ref},
@@ -73,8 +80,8 @@ arcs extend plus or minus \code{phase_halfwidth_ref} or
 \code{amplitude_diff_high}. \code{phase_shift} is the shortest signed shift
 in [-period/2, period/2), with positive values indicating a later peak.
 Its arc extends plus or minus \code{phase_shift_halfwidth}, wrapping across
-cycle boundaries. A half-width of period/2 denotes the full cycle. Exact
-zero amplitude yields a missing point phase. \code{status} is \code{ok},
+cycle boundaries. A half-width of period/2 denotes the full cycle. A group amplitude equal to zero within the numerical precision of the fit
+yields a missing group phase and phase shift. \code{status} is \code{ok},
 \code{phase_unresolved} for a full-cycle shift interval, \code{filtered},
 or \code{nonestimable}. A test can be estimable with unresolved phase.
 }

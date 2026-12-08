@@ -8,7 +8,7 @@ The diagnostics use the actual collection times and preserve all specimens,
 including replicates at the same time.}
 \usage{
 check_design(samples, periods = 24, time_col = "time", covariates = NULL,
-             alias_threshold = 0.95)
+             alias_threshold = 0.95, group = NULL, reference = NULL)
 
 \method{print}{phasebrew_design}(x, ...)
 
@@ -20,6 +20,10 @@ check_design(samples, periods = 24, time_col = "time", covariates = NULL,
 \item{time_col}{Name of the numeric elapsed-time column if supplying a data frame.}
 \item{covariates}{Optional nuisance variables. Supply a data frame or matrix in sample order, or names of columns of \code{samples}. Categorical variables can be factors. Constant columns have no effect.}
 \item{alias_threshold}{A canonical correlation at or above this value flags near-aliasing or near-confounding. The default 0.95 is a descriptive threshold.}
+\item{group}{Optional group labels in specimen order or the name of a column of
+\code{samples}. Supply genotypes here to check each comparison with the reference.}
+\item{reference}{Reference group for comparisons. Required for more than two
+observed groups. For two groups the default follows \code{\link{compare_rhythms}}.}
 \item{x}{A result from \code{check_design}.}
 \item{y}{Unused.}
 \item{...}{Additional arguments to the data frame printer or plotting function.
@@ -34,7 +38,7 @@ Removing the space spanned by the other periods as well gives \code{joint_rank_g
 An unrestricted amplitude and peak phase at a given period require two directions.
 The numerical rank check accounts for roundoff in the harmonic columns and
 for dependencies that the model's linear solver cannot resolve.
-The joint model also needs positive residual degrees of freedom to estimate residual variance.
+The voom count model requires at least two residual degrees of freedom.
 Displayed phase positions use the observed times. The distinct slot count
 and gap summaries round fractions of a cycle to ten decimal places. For
 the harmonic fits, repeated phases that differ only by estimated time
@@ -49,13 +53,22 @@ one linear combination of the sine and cosine terms can be reproduced.
 after nuisance adjustment. A comparison involving a rank-zero space gives
 \code{NA}. Period-wise status reports the first issue, in order of insufficient
 phase coverage, confounding with covariates, aliasing with other periods,
-zero residual degrees of freedom, near-confounding, or near-aliasing.
+redundant covariates, inadequate residual degrees of freedom, near-confounding,
+or near-aliasing.
 Inspect the individual columns to see simultaneous issues.
 
 A large unsampled arc or short observation span can produce imprecise
 estimates even with full rank. The diagnostic concerns the collection schedule.
 Power also depends on the biological effect, noise and dependence among samples.
 For cell-type-specific analyses, use the specimens with observed pseudobulks in that type.
+
+With \code{group}, the comparison check uses the specimens from each reference
+and comparison pair. For each supplied period separately it checks phase
+coverage in both groups, whether the group and its rhythms are distinguishable
+from the supplied covariates, and residual degrees of freedom for the count fit.
+It assumes independent specimens. Estimability describes the fixed model's
+rank and residual degrees of freedom. Phase precision, power, and the causes
+of a difference between groups also depend on the experimental conditions.
 }
 \value{
 \code{check_design} returns a \code{phasebrew_design} list.
@@ -70,11 +83,18 @@ per specimen and period with specimen index, collection time and phase.
 \code{model} gives sample and unique time counts, nuisance rank including
 the intercept, joint design rank and residual degrees of freedom.
 \code{alias_threshold} records the requested threshold.
+When groups are supplied, \code{comparison} contains one row per contrast and
+period, with specimen and phase-slot counts per group, each group's largest
+unsampled arc in the period's units (\code{largest_gap_ref} and
+\code{largest_gap_comp}), residual degrees of freedom, and status.
+\code{coverage}, \code{alias}, \code{phases} and
+\code{model} continue to describe the pooled schedule.
 The print and plot methods return \code{x} invisibly.
 In the plot, each point is one collection time, with symbol area proportional
 to the number of specimens collected there.
 }
-\seealso{\code{\link{check_repeated_phase}} for observed expression at repeated phases.}
+\seealso{\code{\link{compare_rhythms}}, \code{\link{simulate_design}},
+\code{\link{check_repeated_phase}} for observed expression at repeated phases.}
 \examples{
 # Both periods and elapsed time are in hours.
 samples <- data.frame(time = c(0, 0, 4, 15, 27, 69, 188, 355, 530, 711, 965, 1400),
@@ -84,4 +104,8 @@ design <- check_design(samples, c(daily = 24, lunar = 29.53 * 24),
 design$coverage
 design$alias
 plot(design)
+
+plan <- expand.grid(time = seq(0, 20, by = 4), genotype = c("WT", "mut"),
+                    replicate = 1:2)
+check_design(plan, group = "genotype", reference = "WT")$comparison
 }

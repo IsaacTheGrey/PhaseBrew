@@ -1,6 +1,6 @@
 # Cost of gene-specific missing samples
 
-PhaseWeave groups genes that share the same observed samples. Each group can reuse its harmonic design and, when permutations are requested, its shuffled bases. This benchmark measures how fitting time changes as the number of groups grows while each gene keeps exactly 22 of 24 measurements.
+The detector groups genes that share the same observed samples. Each group can reuse its harmonic design and, when permutations are requested, its shuffled bases. This benchmark measures how fitting time changes as the number of groups grows while each gene keeps exactly 22 of 24 measurements.
 
 | Genes | Permutations | 1 mask | 12 masks | 276 masks | 276 vs 1, paired time ratio |
 |---:|---:|---:|---:|---:|---:|

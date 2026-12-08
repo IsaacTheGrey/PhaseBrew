@@ -1,0 +1,9 @@
+R version 4.6.2 (2026-10-29)
+PhaseBrew 0.7.1
+edgeR 4.10.5
+limma 3.68.5
+rain 1.46.0
+MetaCycle 1.2.1
+dryR 1.0.0
+BiocParallel 1.46.0
+DESeq2 1.52.0

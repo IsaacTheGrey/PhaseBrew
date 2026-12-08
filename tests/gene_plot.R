@@ -11,7 +11,8 @@ colnames(expr) <- paste0("s", seq_along(t))
 fit <- fit_rhythm_profiles(expr, t, c(24, 67), covariates = batch)
 g <- gene_profile(fit, "g", 24)
 g2 <- gene_profile(fit, "missing", 67)
-stopifnot(nrow(g$samples) == ncol(expr), identical(g$samples$sample_id, colnames(expr)),
+stopifnot(identical(class(fit), "phasebrew_profile_fit"), identical(class(g), "phasebrew_gene_profile"),
+          nrow(g$samples) == ncol(expr), identical(g$samples$sample_id, colnames(expr)),
           isTRUE(all.equal(g$samples$observed, unname(y))),
           max(abs(g$samples$elapsed_value - (5 + wave1 + wave2))) < 1e-9,
           max(abs(g$samples$phase_value - (5 + wave1))) < 1e-9,
@@ -25,18 +26,11 @@ stopifnot(bad(gene_profile(fit, "not-a-gene")), bad(gene_profile(fit, "absent"))
           bad(gene_profile(fit, "g", 12)),
           bad(gene_profile(fit_rhythm_profiles(expr, rep(0, length(t))), "g")))
 # Exact replicate coordinates are preserved in the table and separated only on display.
-positions <- PhaseBrew:::.pw_plot_positions(c(0, 0, 2, 12, 12), c(0, 12))
+positions <- PhaseBrew:::.pb_plot_positions(c(0, 0, 2, 12, 12), c(0, 12))
 stopifnot(all(diff(positions) > 0), positions[1L] == 0, positions[5L] == 12)
 grDevices::pdf(NULL)
 plot(g, time_unit = "hours")
-plot(g2, view = "phase", label_samples = TRUE)
-# Saved objects from the old package carry only their PhaseWeave class.
-old_fit <- fit
-class(old_fit) <- "phaseweave_profile_fit"
-stopifnot(identical(gene_profile(old_fit, "g", 24), g))
-old_profile <- g
-class(old_profile) <- "phaseweave_gene_profile"
-stopifnot(identical(plot(old_profile, view = "phase"), old_profile))
+stopifnot(identical(plot(g2, view = "phase", label_samples = TRUE), g2))
 grDevices::dev.off()
 
 if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quietly = TRUE)) {
@@ -55,6 +49,13 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
                   max(abs(det$phase - target$components$peak)) < 1e-10,
                   all(target$samples$weight > 0), bad(gene_profile(cached, "g100")))
     }
+    # The plotted voom component uses the same numerical null as detection
+    # when all collection times fall on a narrow arc of the clock.
+    set.seed(145)
+    t_flat <- 4 * sort(runif(18))
+    constants <- outer((1:120) * 5, rep(1, length(t_flat)))
+    flat_fit <- fit_rhythm_profiles(constants, t_flat, method = "voom", filter_low = FALSE)
+    stopifnot(is.na(gene_profile(flat_fit, "120")$components$peak))
     if (requireNamespace("Matrix", quietly = TRUE)) {
         sparse <- fit_rhythm_profiles(Matrix::Matrix(counts, sparse=TRUE), t, c(24, 67),
                                       "voom", batch, filter_low = FALSE)

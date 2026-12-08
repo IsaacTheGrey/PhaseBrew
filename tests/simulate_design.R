@@ -13,7 +13,7 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     set.seed(11)
     rng <- .Random.seed
     ans <- simulate()
-    stopifnot(identical(.Random.seed, rng), inherits(ans, "phasebrew_simulation"),
+    stopifnot(identical(.Random.seed, rng), identical(class(ans), "phasebrew_simulation"),
               identical(ans$summary$schedule, names(candidates)),
               identical(ans$summary$n_fit, c(3L, 3L, 0L, 0L)),
               all(ans$summary$power[3:4] == 0),

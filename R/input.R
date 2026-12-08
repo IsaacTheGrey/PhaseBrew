@@ -1,4 +1,4 @@
-.pw_count_matrix <- function(counts) {
+.pb_count_matrix <- function(counts) {
     if (inherits(counts, "Matrix")) {
         if (!requireNamespace("Matrix", quietly = TRUE)) {
             stop("Install Matrix to use a Matrix count object.")
@@ -24,7 +24,7 @@
     counts
 }
 
-.pw_ids <- function(x, label, unique_required = FALSE) {
+.pb_ids <- function(x, label, unique_required = FALSE) {
     if (is.null(x) || !is.atomic(x) || !is.null(dim(x)) || anyNA(x)) {
         stop(label, " must be a vector of nonmissing identifiers.")
     }
@@ -38,8 +38,8 @@
 pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
                              time_col = "time", cell_type_col = NULL,
                              min_cells = 1L) {
-    counts <- .pw_count_matrix(counts)
-    cells <- .pw_ids(colnames(counts), "Column names of counts", TRUE)
+    counts <- .pb_count_matrix(counts)
+    cells <- .pb_ids(colnames(counts), "Column names of counts", TRUE)
     if (!is.data.frame(cell_data)) {
         stop("cell_data must be a data.frame with cell identifiers as row names.")
     }
@@ -60,7 +60,7 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     if (length(cells) != nrow(cell_data) || anyNA(idx)) {
         stop("cell_data row names must match the set of counts column names.")
     }
-    sample_id <- .pw_ids(cell_data[[sample_col]], "Sample IDs")[idx]
+    sample_id <- .pb_ids(cell_data[[sample_col]], "Sample IDs")[idx]
     time <- cell_data[[time_col]]
     if (!is.numeric(time) || !is.null(dim(time)) || any(!is.finite(time))) {
         stop("Each cell must have a finite numeric collection time.")
@@ -73,7 +73,7 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
     group_key <- sample_id
     cell_type <- NULL
     if (!is.null(cell_type_col)) {
-        cell_type <- .pw_ids(cell_data[[cell_type_col]], "Cell types")[idx]
+        cell_type <- .pb_ids(cell_data[[cell_type_col]], "Cell types")[idx]
         group_key <- paste(match(sample_id, unique(sample_id)),
                            match(cell_type, unique(cell_type)), sep = "/")
     }
@@ -109,7 +109,7 @@ pseudobulk_counts <- function(counts, cell_data, sample_col = "sample_id",
 
 normalize_counts <- function(counts, prior_count = 0.5,
                              method = c("library_size", "TMM"), return_details = FALSE) {
-    counts <- .pw_count_matrix(counts)
+    counts <- .pb_count_matrix(counts)
     method <- match.arg(method)
     if (!is.logical(return_details) || length(return_details) != 1L ||
         !is.null(dim(return_details)) || is.na(return_details))

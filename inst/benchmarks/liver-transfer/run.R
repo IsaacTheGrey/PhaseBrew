@@ -17,17 +17,17 @@ predict_blind <- function(reference, target) {
     x <- target[names(reference$peaks), , drop = FALSE]
     stopifnot(all(is.finite(x)), all(is.finite(reference$expression)))
     colnames(x) <- paste0("target", seq_len(ncol(x)))
-    pw <- infer_phase(x, reference$peaks, reference_expression = reference$expression,
-                      reference_time = reference$time)
-    stopifnot(identical(pw$sample, colnames(x)), all(pw$status == "ok"),
-              all(pw$n_genes == nrow(x)))
+    prediction <- infer_phase(x, reference$peaks, reference_expression = reference$expression,
+                              reference_time = reference$time)
+    stopifnot(identical(prediction$sample, colnames(x)), all(prediction$status == "ok"),
+              all(prediction$n_genes == nrow(x)))
     gene_sd <- apply(reference$expression, 1L, sd)
     stopifnot(all(is.finite(gene_sd) & gene_sd > 0))
     nearest <- vapply(seq_len(ncol(x)), function(j) {
         distances <- colSums(((reference$expression - x[, j]) / gene_sd)^2)
         reference$time[which.min(distances)]
     }, numeric(1L))
-    list(PhaseBrew = pw$phase, nearest = nearest)
+    list(calibrated = prediction$phase, nearest = nearest)
 }
 
 evaluate <- function(experiment, fold, reference, train, target, test, frozen = NULL) {
@@ -110,9 +110,9 @@ stopifnot(nrow(overall) == 24L, nrow(by_hour) == 144L)
 write.csv(predictions, file.path(outdir, "predictions.csv"), row.names = FALSE)
 write.csv(overall, file.path(outdir, "summary.csv"), row.names = FALSE)
 write.csv(by_hour, file.path(outdir, "by-time.csv"), row.names = FALSE)
-pw_version <- if (file.exists("R/phase.R") && file.exists("DESCRIPTION"))
+package_version <- if (file.exists("R/phase.R") && file.exists("DESCRIPTION"))
     read.dcf("DESCRIPTION")[1, "Version"] else as.character(packageVersion("PhaseBrew"))
-writeLines(c(R.version.string, paste("PhaseBrew", pw_version),
+writeLines(c(R.version.string, paste("PhaseBrew", package_version),
              paste("compareRhythms", packageVersion("compareRhythms")),
              paste("compareRhythms source SHA", packageDescription("compareRhythms", fields = "RemoteSha")),
              paste("Shared unambiguous genes", nrow(source_expr)),

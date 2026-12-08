@@ -1,11 +1,36 @@
+.pb_group_labels <- function(group, n, reference = NULL) {
+    if (!is.atomic(group) || !is.null(dim(group)) || length(group) != n || anyNA(group))
+        stop("group must contain one nonmissing label per specimen")
+    labels <- if (is.factor(group)) levels(droplevels(group)) else unique(as.character(group))
+    if (length(labels) < 2L || anyNA(labels) || any(!nzchar(trimws(labels))))
+        stop("group must contain at least two observed groups with nonempty labels")
+    if (is.null(reference)) {
+        if (length(labels) > 2L)
+            stop("Supply an explicit reference when comparing more than two groups.")
+        reference <- labels[1L]
+    }
+    if (!is.character(reference) || length(reference) != 1L || !is.null(dim(reference)) ||
+        !reference %in% labels)
+        stop("reference must name one of the observed groups")
+    c(unname(reference), setdiff(labels, reference))
+}
+
+# Extra weighted residual sum of squares when the selected coefficients are zero.
+.pb_wald_ss <- function(beta, unscaled_cov) {
+    sum(backsolve(chol(unscaled_cov), beta, transpose = TRUE)^2)
+}
+
 # Each group's two harmonic coefficients lie in the projection of a joint
 # confidence ellipsoid. Its enclosing disk gives bounds even near zero signal.
-.pw_wave_bounds <- function(beta, covariance, cutoff, period) {
+.pb_wave_bounds <- function(beta, unscaled_cov, variance_cutoff, roundoff_ss, period) {
     amplitude <- sqrt(sum(beta^2))
-    largest <- (sum(diag(covariance)) +
-        sqrt((covariance[1, 1] - covariance[2, 2])^2 + 4 * covariance[1, 2]^2)) / 2
-    radius <- sqrt(cutoff * largest)
-    phase <- if (amplitude > 0) (atan2(beta[2], beta[1]) / (2 * pi) * period) %% period else NA_real_
+    largest <- (sum(diag(unscaled_cov)) +
+        sqrt((unscaled_cov[1, 1] - unscaled_cov[2, 2])^2 + 4 * unscaled_cov[1, 2]^2)) / 2
+    radius <- sqrt(variance_cutoff * largest)
+    # A precise direction can retain a signal even when the orthogonal
+    # direction is poorly sampled. Test both on the weighted residual scale.
+    if (.pb_wald_ss(beta, unscaled_cov) <= roundoff_ss) amplitude <- 0
+    phase <- if (amplitude > 0) (((atan2(beta[2], beta[1]) / (2 * pi)) %% 1) * period) %% period else NA_real_
     halfwidth <- if (amplitude > radius) asin(radius / amplitude) * period / (2 * pi) else period / 2
     c(amplitude = amplitude, amp_low = max(0, amplitude - radius), amp_high = amplitude + radius,
       phase = unname(phase), phase_halfwidth = unname(halfwidth))
@@ -23,27 +48,50 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
         stop("period must be one finite positive number")
     if (!is.numeric(level) || length(level) != 1L || !is.finite(level) || level <= 0 || level >= 1)
         stop("level must be strictly between zero and one")
-    if (!is.atomic(group) || !is.null(dim(group)) || length(group) != n || anyNA(group))
-        stop("group must contain one nonmissing label per count column")
-    labels <- if (is.factor(group)) levels(droplevels(group)) else unique(as.character(group))
-    if (length(labels) != 2L || any(!nzchar(labels))) stop("group must contain exactly two observed groups")
-    if (is.null(reference)) reference <- labels[1L]
-    if (!is.character(reference) || length(reference) != 1L || !reference %in% labels)
-        stop("reference must name one of the observed groups")
-    comparison <- setdiff(labels, reference)
-    other <- as.character(group) == comparison
-    harmonic <- .pw_clock_basis(time, period)
+    labels <- .pb_group_labels(group, n, reference)
+    if (!is.null(covariates) && (!(is.data.frame(covariates) || is.matrix(covariates)) ||
+        nrow(covariates) != n)) stop("covariates must have one row per specimen")
+    if (!is.null(donor)) {
+        donor <- .pb_ids(donor, "Donor IDs")
+        if (length(donor) != n) stop("Supply one donor ID per specimen.")
+    }
+
+    reference <- labels[1L]
+    group <- as.character(group)
+    results <- lapply(labels[-1L], function(comparison) {
+        if (length(labels) > 2L) {
+            keep <- group %in% c(reference, comparison)
+            counts <- counts[, keep, drop = FALSE]
+            time <- time[keep]
+            group <- group[keep]
+            if (!is.null(covariates)) covariates <- covariates[keep, , drop = FALSE]
+            if (!is.null(donor)) donor <- donor[keep]
+        }
+        tryCatch(.pb_compare_pair(counts, time, group == comparison, period, reference,
+                                  comparison, covariates, donor, filter_low, level, allow_fractional),
+                 error = function(e) stop(comparison, " vs ", reference, ": ",
+                                          conditionMessage(e), call. = FALSE))
+    })
+    result <- do.call(rbind, results)
+    valid <- is.finite(result$p_diff)
+    result$q_diff[valid] <- stats::p.adjust(result$p_diff[valid], method = "BH")
+    result
+}
+
+.pb_compare_pair <- function(counts, time, other, period, reference, comparison,
+                             covariates, donor, filter_low, level, allow_fractional) {
+    n <- ncol(counts)
+    harmonic <- .pb_clock_basis(time, period)
     for (in_group in list(!other, other)) {
         intercept <- matrix(1, sum(in_group), 1L)
         if (nrow(intercept) < 3L ||
-            .pw_clock_rank(harmonic[in_group, , drop = FALSE], qr(intercept)) < 2L)
+            .pb_clock_rank(harmonic[in_group, , drop = FALSE], qr(intercept)) < 2L)
             stop("Each group must cover three identifiable phases of the supplied period.")
     }
-    design <- cbind(.pw_scale_nuisance(.pw_voom_covariates(covariates, n)), other = as.numeric(other),
-                    harmonic * !other, harmonic * other)
+    nuisance <- .pb_scale_nuisance(.pb_voom_covariates(covariates, n))
+    design <- .pb_group_clock_design(nuisance, harmonic, other)
     index <- seq.int(ncol(design) - 3L, ncol(design))
-    colnames(design)[index] <- c("ref_cos", "ref_sin", "comp_cos", "comp_sin")
-    model <- .pw_voom_fit(counts, design, 4L, donor, filter_low,
+    model <- .pb_voom_fit(counts, design, 4L, donor, filter_low,
                           allow_fractional = allow_fractional)
     result <- data.frame(gene = model$genes, reference = reference, comparison = comparison,
                          period = period, stringsAsFactors = FALSE)
@@ -57,15 +105,10 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
     if (length(rows)) {
         fit <- model$fit
         df <- rep_len(fit$df.total, length(rows))
-        joint_cutoff <- 4 * stats::qf(level, 4, df)
+        variance_cutoff <- 4 * stats::qf(level, 4, df) * fit$s2.post
         delta <- cbind(-diag(2), diag(2))
         # GLS whitens the weighted design by the shared donor correlation.
-        chol_cor <- NULL
-        if (!is.null(model$donor) && model$correlation != 0) {
-            cor <- outer(as.character(model$donor), as.character(model$donor), "==") * model$correlation
-            diag(cor) <- 1
-            chol_cor <- chol(cor)
-        }
+        chol_cor <- .pb_donor_chol(model)
         for (i in seq_along(rows)) {
             row <- rows[i]
             status[row] <- "nonestimable"
@@ -77,19 +120,17 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
                 !is.finite(fit$s2.post[i]) || fit$s2.post[i] <= 0) next
             positions <- match(index, decomposition$pivot)
             unscaled_cov <- chol2inv(qr.R(decomposition))[positions, positions]
-            covariance <- unscaled_cov * fit$s2.post[i]
             difference <- drop(delta %*% beta)
             difference_cov <- delta %*% unscaled_cov %*% t(delta)
-            standardized <- backsolve(chol(difference_cov), difference, transpose = TRUE)
             # The numerator is the extra sum of squares in the whitened fit.
             # A numerically zero interaction can look significant when both
             # this quantity and the residual variance are just roundoff.
-            extra_ss <- sum(standardized^2)
+            extra_ss <- .pb_wald_ss(difference, difference_cov)
             fitted_ss <- sum((weighted %*% fit$coefficients[i, ])^2)
-            roundoff_ss <- (max(16, n) * .Machine$double.eps)^2 * fitted_ss
+            roundoff_ss <- .pb_roundoff_ss(fitted_ss, n)
             statistic <- if (extra_ss <= roundoff_ss) 0 else extra_ss / (2 * fit$s2.post[i])
-            a <- .pw_wave_bounds(beta[1:2], covariance[1:2, 1:2], joint_cutoff[i], period)
-            b <- .pw_wave_bounds(beta[3:4], covariance[3:4, 3:4], joint_cutoff[i], period)
+            a <- .pb_wave_bounds(beta[1:2], unscaled_cov[1:2, 1:2], variance_cutoff[i], roundoff_ss, period)
+            b <- .pb_wave_bounds(beta[3:4], unscaled_cov[3:4, 3:4], variance_cutoff[i], roundoff_ss, period)
             shift <- ((b["phase"] - a["phase"] + period / 2) %% period) - period / 2
             width <- min(period / 2, a["phase_halfwidth"] + b["phase_halfwidth"])
             values[row, ] <- c(statistic, stats::pf(statistic, 2, df[i], lower.tail = FALSE),
@@ -99,7 +140,5 @@ compare_rhythms <- function(counts, time, group, period = 24, reference = NULL,
             status[row] <- if (width >= period / 2) "phase_unresolved" else "ok"
         }
     }
-    valid <- is.finite(values[, "p_diff"])
-    values[valid, "q_diff"] <- stats::p.adjust(values[valid, "p_diff"], method = "BH")
     cbind(result, as.data.frame(values), status = status)
 }

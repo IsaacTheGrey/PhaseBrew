@@ -2,7 +2,7 @@ library(PhaseBrew)
 
 # Replicates and off-grid times retain their observed units and gaps.
 d <- check_design(c(0, 0, 4.5, 12), periods = 24)
-stopifnot(d$model$n_samples == 4, d$model$n_times == 3,
+stopifnot(identical(class(d), "phasebrew_design"), d$model$n_samples == 4, d$model$n_times == 3,
           d$coverage$n_phases == 3, d$coverage$gap_start == 12,
           d$coverage$gap_end == 0, d$coverage$largest_gap == 12,
           d$coverage$phase_rank == 2, d$coverage$joint_rank_gain == 2,
@@ -35,6 +35,46 @@ stopifnot(distinct$alias$max_correlation < 1e-12,
           distinct$model$joint_rank == 5L,
           all(distinct$coverage$status == "estimable"))
 stopifnot(inherits(try(check_design(c(1, NA)), silent = TRUE), "try-error"))
+
+# Pooled phase coverage can mask a mutant collected at only two phases.
+plan <- expand.grid(time = c(0, 6, 12, 18), replicate = 1:2,
+                    genotype = c("WT", "mutA", "mutB"))
+plan$time[plan$genotype == "mutB"] <- rep(c(0, 12), 4L)
+outline <- check_design(plan, c(day = 24), group = "genotype", reference = "WT")
+stopifnot(outline$coverage$status == "estimable",
+          identical(outline$comparison$comparison, c("mutA", "mutB")),
+          identical(outline$comparison$n_phases_comp, c(4L, 2L)),
+          identical(outline$comparison$status, c("estimable", "insufficient_group_coverage")),
+          all(outline$comparison$n_ref == 8L), outline$comparison$residual_df[1L] == 10L,
+          identical(outline$comparison, check_design(plan$time, c(day = 24),
+                    group = plan$genotype, reference = "WT")$comparison),
+          inherits(try(check_design(plan, group = "genotype"), silent = TRUE), "try-error"))
+
+# Full rank in both genotypes can hide a large unsampled arc in the mutant.
+narrow <- plan[plan$genotype != "mutB", ]
+narrow$time[narrow$genotype == "mutA"] <- rep(0:3, 2L)
+window <- check_design(narrow, group = "genotype", reference = "WT")
+stopifnot(window$comparison$status == "estimable", window$coverage$largest_gap == 6,
+          window$comparison$largest_gap_ref == 6, window$comparison$largest_gap_comp == 21)
+
+# A chamber per genotype is confounded even with full phase coverage in both.
+ok <- plan[plan$genotype != "mutB", ]
+ok$chamber <- as.character(ok$genotype)
+stopifnot(check_design(ok, group = "genotype", covariates = "chamber")$comparison$status ==
+              "group_confounded_with_covariates")
+ok$chamber <- with(ok, genotype == "mutA" & time %in% c(6, 12))
+stopifnot(check_design(ok, group = "genotype", covariates = "chamber")$comparison$status ==
+              "rhythm_confounded_with_covariates")
+
+# One residual degree of freedom and duplicated nuisance effects fail voom.
+few <- data.frame(time = c(0, 6, 12, 18, 0, 6, 12), genotype = rep(c("WT", "mut"), c(4, 3)))
+stopifnot(check_design(few, group = "genotype")$comparison$status == "insufficient_residual_df",
+          check_design(few$time[1:4])$coverage$status == "insufficient_residual_df")
+ok$copy <- ok$replicate
+redundant <- check_design(ok, group = "genotype", covariates = c("replicate", "copy"))
+stopifnot(redundant$comparison$status == "redundant_covariates",
+          redundant$coverage$status == "redundant_covariates")
+
 grDevices::pdf(NULL)
 plot(distinct)
 stopifnot(identical(plot(distinct, main = "Collection schedule", xlab = "Hours",

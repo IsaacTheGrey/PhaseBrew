@@ -9,7 +9,7 @@ for (n in c(1L, 2L, 13L, 100L)) {
         if (i <= 2L) x[, i] <- 1
         tails <- matrix(apply(x, 2L, rank_test), n, 3L)
         minimum <- apply(tails, 1L, min)
-        observed <- PhaseBrew:::.pw_permutation_pvalues(x[, 1L], x[, 2L], x[, 3L])
+        observed <- PhaseBrew:::.pb_permutation_pvalues(x[, 1L], x[, 2L], x[, 3L])
         stopifnot(identical(observed, c(tails[1L, 2L], mean(minimum <= minimum[1L]))))
     }
 }

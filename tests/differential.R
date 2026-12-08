@@ -94,7 +94,9 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     offset <- matrix(sample(-30:30, length(background), replace = TRUE), nrow = 10)
     for (x in list(flat, rbind(flat, background + offset, background - offset))) {
         null <- compare_rhythms(x, times, groups)[seq_len(nrow(flat)), ]
-        stopifnot(all(null$F == 0), all(null$p_diff == 1), all(null$q_diff == 1))
+        stopifnot(all(null$F == 0), all(null$p_diff == 1), all(null$q_diff == 1),
+                  all(is.na(null$phase_ref)), all(is.na(null$phase_comp)),
+                  all(is.na(null$phase_shift)), all(null$phase_shift_halfwidth == 12))
     }
 
     # The same nonconstant waveform in both groups is also a null
@@ -116,4 +118,16 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     x[2, changed] <- x[2, changed] - 1
     tiny <- compare_rhythms(x, c(0, 8, 16)[phase_index], groups)
     stopifnot(all(tiny$q_diff[1:2] < 0.05), all(abs(tiny$amplitude_diff[1:2]) < 1e-8))
+
+    # Even on a nearly antipodal schedule, differences along its well-sampled
+    # cosine direction must survive the roundoff check on individual groups.
+    t0 <- rep(c(0, 12), 6) + rep(c(-0.00002, 0, 0.00002), 4)
+    t <- rep(t0, 2)
+    x <- outer((1:120) * 1e9, rep(1, length(t)))
+    wave <- round(2 * cos(2 * pi * t / 24))
+    x[1, ] <- x[1, ] + wave
+    x[2, ] <- x[2, ] - wave
+    pair <- compare_rhythms(x, t, rep(c("A", "B"), each = length(t0)))
+    stopifnot(all(pair$amplitude_ref[1:2] > 1e-9), all(pair$amplitude_comp[1:2] > 1e-9),
+              all(is.finite(pair$phase_ref[1:2])), all(is.na(pair$phase_ref[-(1:2)])))
 }

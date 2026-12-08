@@ -10,7 +10,8 @@ infer_phase_interval(expression, gene_phases, calibration_expression,
 }
 \arguments{
 \item{expression}{Normalized expression, markers in rows, unknown specimens
-in columns, or a named numeric vector for a single specimen.}
+in columns, or a named numeric vector for a single specimen. Numeric sparse
+matrices from \pkg{Matrix} are supported.}
 \item{gene_phases}{Named numeric vector of expected peak times. The
 within-specimen method also accepts a character vector of marker IDs.}
 \item{calibration_expression}{Normalized expression of independent specimens with
@@ -66,7 +67,9 @@ subgroup or interval width. Wide intervals flag low precision. Selective
 reporting of narrow intervals, domain shifts and pooling dependent samples
 require separate validation. Supply one independent biological specimen per
 column. Disjoint column IDs help detect accidental reuse but do not establish
-biological independence.
+biological independence. Multiple cell barcodes from one animal share a
+biological unit. Counting each barcode as an independent calibration specimen
+can invalidate the reported coverage.
 }
 \value{
 A data frame containing all \code{\link{infer_phase}} columns plus inclusive

@@ -54,6 +54,20 @@ if (requireNamespace("limma", quietly = TRUE) && requireNamespace("edgeR", quiet
     flat <- detect_rhythms_voom(outer((1:60) * 10, rep(1, 12)), runif(12, 0, 24),
                                 filter_low = FALSE)
     stopifnot(all(flat$F == 0), all(flat$p_voom == 1), all(is.na(flat$phase)))
+    # Clustered collections amplify coefficient roundoff even for an exactly
+    # constant assay. Its reduced-model RSS remains at numerical precision.
+    set.seed(145)
+    t <- 4 * sort(runif(18))
+    constants <- outer((1:120) * 5, rep(1, length(t)))
+    flat <- detect_rhythms_voom(constants, t, filter_low = FALSE)
+    stopifnot(all(flat$F == 0), all(flat$q_voom == 1), all(is.na(flat$phase)))
+    # A genuine, one-count deterministic rhythm remains detectable.
+    t <- rep(c(0, 8, 16), 6)
+    tiny <- constants * 1e6
+    tiny[1, ] <- tiny[1, ] + (t == 0)
+    tiny[2, ] <- tiny[2, ] - (t == 0)
+    weak <- detect_rhythms_voom(tiny, t, filter_low = FALSE)
+    stopifnot(all(weak$q_voom[1:2] < 0.05), all(is.finite(weak$phase[1:2])))
     if (requireNamespace("statmod", quietly = TRUE)) {
         # Coincident observations from each subject share stable gene-specific offsets.
         offsets <- matrix(rnorm(nrow(counts) * 13, sd = 0.5), nrow(counts))

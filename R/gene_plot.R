@@ -5,19 +5,20 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     method <- match.arg(method)
     if (length(dim(expression)) != 2L || any(dim(expression) == 0L))
         stop("expression must be a nonempty genes-by-specimens matrix.")
-    design <- .pw_clock_design(time, ncol(expression), periods, covariates,
+    design <- .pb_clock_design(time, ncol(expression), periods, covariates,
                                scale_nuisance = method == "voom")
     samples <- colnames(expression)
     if (is.null(samples)) samples <- paste0("sample", seq_along(time))
-    samples <- .pw_ids(samples, "Specimen names", TRUE)
-    coefficients <- weights <- NULL
+    samples <- .pb_ids(samples, "Specimen names", TRUE)
+    coefficients <- weights <- correlation <- NULL
     if (method == "voom") {
-        model <- .pw_voom_fit(expression, design, 2L * length(periods), donor, filter_low,
+        model <- .pb_voom_fit(expression, design, 2L * length(periods), donor, filter_low,
                               keep_expression = TRUE, allow_fractional = allow_fractional)
         if (is.null(model$fit)) stop("All genes were filtered by the voom model.")
         expression <- model$expression
         coefficients <- model$fit$coefficients
         weights <- model$weights
+        correlation <- model$correlation
         genes <- model$genes
     } else {
         if (!isFALSE(allow_fractional) || !is.null(dim(allow_fractional)))
@@ -27,21 +28,21 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
             stop("Supply a numeric matrix of normalized expression with finite or missing values.")
         genes <- rownames(expression)
         if (is.null(genes)) genes <- as.character(seq_len(nrow(expression)))
-        rownames(expression) <- .pw_ids(genes, "Gene IDs", TRUE)
+        rownames(expression) <- .pb_ids(genes, "Gene IDs", TRUE)
     }
     structure(list(time = as.numeric(time), periods = periods, design = design,
                    method = method, genes = genes, expression = expression,
                    coefficients = coefficients, weights = weights, sample_id = samples,
-                   donor = donor), class = c("phasebrew_profile_fit", "phaseweave_profile_fit"))
+                   donor = donor, correlation = correlation), class = "phasebrew_profile_fit")
 }
 
 # Redundant nuisance columns in a gene's complete cases can be discarded;
 # all the requested clock coefficients must still be separately identifiable.
-.pw_profile_lm <- function(y, design, n_nuisance) {
+.pb_profile_lm <- function(y, design, n_nuisance) {
     ok <- is.finite(y)
     nuisance <- seq_len(n_nuisance)
     if (!any(ok)) stop("Gene has no observed values.")
-    design[, nuisance] <- .pw_scale_nuisance(design[, nuisance, drop = FALSE], ok)
+    design[, nuisance] <- .pb_scale_nuisance(design[, nuisance, drop = FALSE], ok)
     qr0 <- qr(design[ok, nuisance, drop = FALSE])
     kept <- qr0$pivot[seq_len(qr0$rank)]
     columns <- c(kept, seq.int(n_nuisance + 1L, ncol(design)))
@@ -50,7 +51,7 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
     fitted <- stats::lm.fit(subdesign, y[ok] - center)
     harmonic <- design[ok, -nuisance, drop = FALSE]
     if (fitted$rank < ncol(subdesign) || fitted$df.residual < 1L ||
-        .pw_clock_rank(harmonic, qr0) < ncol(harmonic))
+        .pb_clock_rank(harmonic, qr0) < ncol(harmonic))
         stop("Observed specimens cannot estimate these clocks with residual degrees of freedom.")
     beta <- numeric(ncol(design))
     beta[columns] <- fitted$coefficients
@@ -71,7 +72,7 @@ fit_rhythm_profiles <- function(expression, time, periods = 24,
 }
 
 gene_profile <- function(fit, gene, period = fit$periods[1L]) {
-    if (!inherits(fit, c("phasebrew_profile_fit", "phaseweave_profile_fit"))) stop("Supply a fit from fit_rhythm_profiles().")
+    if (!inherits(fit, "phasebrew_profile_fit")) stop("Supply a fit from fit_rhythm_profiles().")
     if (!is.character(gene) || length(gene) != 1L || is.na(gene) || !gene %in% fit$genes)
         stop("gene must name one input gene.")
     if (length(period) != 1L || !is.numeric(period) || !period %in% fit$periods)
@@ -87,7 +88,7 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
         beta <- as.numeric(fit$coefficients[row, ])
         estimable <- rep(TRUE, nrow(d))
     } else {
-        model <- .pw_profile_lm(y, d, n_nuisance)
+        model <- .pb_profile_lm(y, d, n_nuisance)
         d <- model$design
         beta <- model$beta
         estimable <- model$estimable
@@ -110,29 +111,44 @@ gene_profile <- function(fit, gene, period = fit$periods[1L]) {
     n_grid <- min(100001, max(241, ceiling(diff(span) / min(periods) * 32) + 1))
     elapsed <- seq(span[1], span[2], length.out = n_grid)
     elapsed_curve <- data.frame(time = elapsed,
-        value = baseline + drop(.pw_clock_basis(elapsed, periods) %*% as.vector(clock_beta)))
+        value = baseline + drop(.pb_clock_basis(elapsed, periods) %*% as.vector(clock_beta)))
     folded <- seq(0, period, length.out = 241L)
     phase_curve <- data.frame(phase = folded,
-        value = baseline + drop(.pw_clock_basis(folded, period) %*% clock_beta[, j]))
+        value = baseline + drop(.pb_clock_basis(folded, period) %*% clock_beta[, j]))
     # Scale before squaring so amplitude stays accurate in the input units.
     size <- apply(abs(clock_beta), 2L, max)
     scaled <- sweep(clock_beta, 2L, ifelse(size > 0, size, 1), "/")
     amp <- size * sqrt(colSums(scaled^2))
     peak <- (((atan2(clock_beta[2, ], clock_beta[1, ]) / (2*pi)) %% 1) * periods) %% periods
     scale <- if (fit$method == "voom") max(1, abs(beta[1L])) else max(abs(y), na.rm = TRUE)
-    peak[amp <= 16 * .Machine$double.eps * scale] <- NA_real_
+    negligible <- amp <= 16 * .Machine$double.eps * scale
+    if (fit$method == "voom") {
+        # A partial clock's coefficients can be numerically unstable on a
+        # narrow arc. Check the same reduced-model residual as the voom test.
+        root_weights <- sqrt(fit$weights[row, ])
+        weighted <- cbind(y, d) * root_weights
+        chol_cor <- .pb_donor_chol(fit)
+        if (!is.null(chol_cor)) weighted <- backsolve(chol_cor, weighted, transpose = TRUE)
+        roundoff_ss <- .pb_roundoff_ss(sum(weighted[, 1L]^2), nrow(d))
+        for (i in seq_len(k)) {
+            cols <- 1L + n_nuisance + 2L * (i - 1L) + 1:2
+            reduced <- qr(weighted[, -c(1L, cols), drop = FALSE])
+            if (sum(qr.resid(reduced, weighted[, 1L])^2) <= roundoff_ss) negligible[i] <- TRUE
+        }
+    }
+    peak[negligible] <- NA_real_
     components <- data.frame(period = periods, cosine = clock_beta[1, ], sine = clock_beta[2, ],
                              amplitude = amp, peak = peak)
     metadata <- data.frame(gene = gene, method = fit$method, period = unname(period),
                            baseline = baseline, n_observed = sum(is.finite(y)),
                            n_missing = sum(is.na(y)), nuisance_terms = n_nuisance - 1L)
     structure(list(samples = samples, elapsed_curve = elapsed_curve, phase_curve = phase_curve,
-                   components = components, metadata = metadata), class = c("phasebrew_gene_profile", "phaseweave_gene_profile"))
+                   components = components, metadata = metadata), class = "phasebrew_gene_profile")
 }
 
 # Dodge replicated times deterministically on the display only, preserving the
 # exact x positions in all export tables. Keep adjacent time groups disjoint.
-.pw_plot_positions <- function(x, limits) {
+.pb_plot_positions <- function(x, limits) {
     distinct <- sort(unique(x))
     left <- c(Inf, diff(distinct))
     right <- c(diff(distinct), Inf)
@@ -180,7 +196,7 @@ plot.phasebrew_gene_profile <- function(x, y = NULL, view = c("both", "elapsed",
         graphics::abline(h = m$baseline, col = "grey83", lty = 3)
         graphics::lines(curve[[xvar]], curve$value, col = "#1D5F73", lwd = 2)
         observed <- is.finite(yy)
-        positions <- .pw_plot_positions(xx, limits)
+        positions <- .pb_plot_positions(xx, limits)
         graphics::points(positions[observed], yy[observed], pch = 21, bg = "#DEA35C",
                          col = "#633F20", cex = 0.85)
         if (any(!observed)) graphics::rug(positions[!observed], col = "grey45")

@@ -90,8 +90,8 @@ score_method <- function(method, score, p, truth) {
 
 compare_methods <- function(counts, time, truth, period, seed) {
     expr <- normalize_counts(counts)
-    pw <- detect_rhythms(expr, time, period, permutations = 999, seed = seed)
-    stopifnot(identical(pw$gene, truth$gene), all(pw$status == "ok"))
+    rhythms <- detect_rhythms(expr, time, period, permutations = 999, seed = seed)
+    stopifnot(identical(rhythms$gene, truth$gene), all(rhythms$status == "ok"))
     angle <- 2 * pi * time / period
     design <- cbind(intercept = 1, cosine = cos(angle), sine = sin(angle))
     dge <- edgeR::normLibSizes(edgeR::DGEList(counts))
@@ -103,10 +103,10 @@ compare_methods <- function(counts, time, truth, period, seed) {
                               timepoints = time, minper = period, maxper = period, cycMethod = "LS",
                               outputFile = FALSE, outIntegration = "noIntegration", releaseNote = FALSE)
     ls_p <- meta$LS$p[match(truth$gene, meta$LS$CycID)]
-    pvalues <- list("PhaseBrew omnibus" = pw$p_omnibus, "PhaseBrew harmonic" = pw$p_harmonic,
-                    "PhaseBrew rank" = pw$p_rank, "limma-voom" = voom_p, "MetaCycle LS" = ls_p)
+    pvalues <- list("omnibus" = rhythms$p_omnibus, "harmonic" = rhythms$p_harmonic,
+                    "rank" = rhythms$p_rank, "limma-voom" = voom_p, "MetaCycle LS" = ls_p)
     out <- lapply(names(pvalues), function(m) score_method(m, -pvalues[[m]], pvalues[[m]], truth))
-    out[[length(out) + 1L]] <- score_method("PhaseBrew log BF", pw$log_bf, rep(NA_real_, nrow(truth)), truth)
+    out[[length(out) + 1L]] <- score_method("log BF", rhythms$log_bf, rep(NA_real_, nrow(truth)), truth)
     do.call(rbind, out)
 }
 
@@ -128,7 +128,7 @@ phase_outcomes <- function(truth, training, time, period) {
     test_z <- (test - center) / spread
     nearest <- apply(test_z, 2, function(x) time[which.min(colSums((train_z - x)^2))] %% period)
     circular_error <- function(pred) abs(((pred - future_time + period / 2) %% period) - period / 2)
-    errors <- list("PhaseBrew" = circular_error(estimate$phase),
+    errors <- list("calibrated" = circular_error(estimate$phase),
                    "nearest reference" = circular_error(nearest))
     do.call(rbind, lapply(names(errors), function(name) {
         data.frame(method = name, test_sample = seq_along(future_time),

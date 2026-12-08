@@ -1,6 +1,6 @@
 # Mouse liver RNA-seq holdout
 
-PhaseWeave estimated collection time in six held-out control livers with a median absolute circular error of 1.18 hours. A second analysis withheld all specimens at two clock times. Its median error at those previously unseen times was 0.90 hours. A nearest-reference predictor performed best by median error when transferring to high-fat-fed animals on the original six-time grid.
+The calibrated marker predictor estimated collection time in six held-out control livers with a median absolute circular error of 1.18 hours. A second analysis withheld all specimens at two clock times. Its median error at those previously unseen times was 0.90 hours. A nearest-reference predictor performed best by median error when transferring to high-fat-fed animals on the original six-time grid.
 
 ## Study and blinding
 
@@ -8,9 +8,9 @@ Quagliarini et al. collected liver tissue from male mice on a control or high-fa
 
 This retrospective analysis masks test labels from both predictors. In the primary split, normal-chow replicates 1 and 2 at all six times trained the model. Replicate 3 at each time and all high-fat-fed specimens were held out. In a separate analysis, all control specimens at ZT8 and ZT20 were held out and the remaining four times trained a fresh model. Test specimens were shuffled and given neutral IDs before prediction. Training times and independent, per-specimen library sizes were the only timing and normalization information available to the predictor.
 
-For each split the fixed recipe retained genes expressed at one CPM or more in at least half the training specimens. It fitted a 24-hour harmonic test and selected the four lowest p-values in each four-hour bin of fitted peak times. PhaseWeave used these 24 training-derived markers and peak times with gene-specific levels and amplitudes calibrated on the training specimens. The comparator used the same markers and assigned the collection time of the nearest training specimen in standardized expression space. Test labels entered only scoring, using the shortest distance around a 24-hour circle.
+For each split the fixed recipe retained genes expressed at one CPM or more in at least half the training specimens. It fitted a 24-hour harmonic test and selected the four lowest p-values in each four-hour bin of fitted peak times. The calibrated predictor used these 24 training-derived markers and peak times with gene-specific levels and amplitudes calibrated on the training specimens. The comparator used the same markers and assigned the collection time of the nearest training specimen in standardized expression space. Test labels entered only scoring, using the shortest distance around a 24-hour circle.
 
-| Held-out specimens | n | PhaseWeave median error | Nearest-reference median error | PhaseWeave mean error | Nearest-reference mean error |
+| Held-out specimens | n | Calibrated predictor median error | Nearest-reference median error | Calibrated predictor mean error | Nearest-reference mean error |
 |---|---:|---:|---:|---:|---:|
 | Normal chow, third specimen at each trained time | 6 | 1.18 h | 2.00 h | 1.16 h | 2.00 h |
 | High fat, all specimens at trained times | 18 | 1.80 h | 0.00 h | 1.64 h | 1.33 h |
@@ -32,4 +32,4 @@ Run from a PhaseBrew checkout with compareRhythms, limma and edgeR installed. Th
 Rscript --vanilla inst/benchmarks/biological/run.R biological-output
 ```
 
-The [recorded outputs](results) include individual phase predictions, marker panels, circular errors, gene-level replication summaries and dependency versions.
+The [outputs recorded with package version 0.2.0](results) include individual phase predictions, marker panels, circular errors, gene-level replication summaries and dependency versions.
